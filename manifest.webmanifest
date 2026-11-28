@@ -20,10 +20,16 @@
   ],
   "icons": [
     {
-      "src": "/riehle/assets/images/riehle-family-crest.webp",
+      "src": "/riehle/assets/images/riehle-app-icon.svg",
       "sizes": "any",
-      "type": "image/webp",
+      "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "/riehle/assets/images/riehle-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
