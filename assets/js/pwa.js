@@ -45,7 +45,7 @@
     alert("Install Riehle Family on iPhone or iPad:\n1. Open this page in Safari.\n2. Tap the Share button.\n3. Choose Add to Home Screen.\n4. Tap Add.\n\nThe app will appear on your home screen; it is not an App Store download.");
   });
 
-  if (isIOS()) {
+  if (isIOS) {
     iphone.classList.add("pwa-platform-highlight");
   }
 
