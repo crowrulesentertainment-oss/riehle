@@ -99,3 +99,15 @@ body{background:var(--page-bg);color:var(--text-main)}
 .today-empty{display:grid;gap:6px;padding:12px 0}
 .today-empty strong{font-size:13px}
 @media(max-width:700px){.today-chores-card{width:100%!important;max-height:190px}.today-task-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.today-task{min-width:0}.today-task-copy strong{overflow-wrap:anywhere}}
+
+
+/* Goals page: mission ideas with the live goals board in a side column */
+.goals-board-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,.85fr);gap:26px;align-items:start;margin-top:24px}
+.goals-ideas-column,.goals-sidebar{min-width:0}
+.goals-sidebar{position:sticky;top:22px;padding:18px;border:1px solid var(--border-main);border-radius:18px;background:var(--surface-soft)}
+.goals-sidebar .section-title{margin-top:0}
+.goals-sidebar-list{display:grid;grid-template-columns:1fr;gap:12px}
+.goals-sidebar-list .goal-card{padding:16px}
+.goals-sidebar-list .empty{padding:22px 14px;text-align:center}
+@media(max-width:900px){.goals-board-layout{grid-template-columns:minmax(0,1fr) minmax(230px,.8fr);gap:16px}}
+@media(max-width:700px){.goals-board-layout{grid-template-columns:1fr}.goals-sidebar{position:static;grid-row:1}.goals-ideas-column{grid-row:2}}
