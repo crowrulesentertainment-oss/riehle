@@ -334,3 +334,24 @@ body{background:var(--page-bg);color:var(--text-main)}
 .occasion-copy p{margin:0;color:var(--text-muted);font-size:10px;line-height:1.6}
 @media(max-width:760px){.occasion-columns{grid-template-columns:1fr}.occasion-section>.section-title{align-items:flex-start;flex-direction:column}.occasion-section>.section-title>a{align-self:flex-start}}
 @media(max-width:420px){.occasion-card{grid-template-columns:57px minmax(0,1fr);gap:9px}.occasion-columns>.panel{padding:15px}}
+
+
+/* Stars & rewards: three family-friendly reward areas */
+.rewards-page .reward-section{margin:32px 0}
+.rewards-page .reward-section>.section-title{margin-bottom:14px}
+.rewards-page .reward-section>.section-title h2{margin:4px 0;font:600 27px "Playfair Display",Georgia,serif}
+.rewards-page .reward-section>.section-title p{margin:5px 0;font-size:12px}
+.reward-card{min-height:185px}
+.reward-card .reward-icon{font-size:28px;color:#b28a4c}
+.achievement-subtitle{margin:22px 0 12px;font:600 18px "Playfair Display",Georgia,serif}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.achievement-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px}
+.achievement-icon{font-size:27px}
+.achievement-copy{min-width:0}
+.achievement-copy h3{margin:0 0 4px;font:600 16px "Playfair Display",Georgia,serif}
+.achievement-copy p{margin:0 0 10px;font-size:11px;color:var(--text-muted)}
+.achievement-copy small{display:block;margin-top:6px;font-size:10px;color:var(--text-muted)}
+.achievement-progress{height:6px;border-radius:10px;background:var(--surface-soft);overflow:hidden}
+.achievement-progress span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#b28a4c,#e6c98e)}
+.achievement-card.is-earned{border-color:#c5a56d;background:linear-gradient(120deg,var(--surface),var(--surface-soft))}
+@media(max-width:700px){.achievement-grid{grid-template-columns:1fr}.achievement-card{grid-template-columns:34px minmax(0,1fr);gap:9px}.achievement-card>.tag{grid-column:2;justify-self:start}}
