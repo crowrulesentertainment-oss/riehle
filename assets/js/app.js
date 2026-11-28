@@ -34,7 +34,7 @@ async function loadData(){
   db.from('calendar_events').select('*').eq('household_id',h).order('starts_at')
  ];
  const rs=await Promise.all(jobs);const err=rs.find(x=>x.error);if(err)throw err.error;
- [lists.members,lists.chores,lists.assignments,lists.stars,lists.rewards,lists.requests,lists.goals,lists.announcements,lists.events]=rs.map(x=>x.data||[]);
+ [lists.members,lists.chores,lists.assignments,lists.stars,lists.rewards,lists.requests,lists.goals,lists.announcements,lists.events]=rs.map(x=>x.data||[]);lists.stars=lists.stars.map(x=>({member_id:x.member_id,amount:Number(x.balance)||0}));
 }
 async function getContext(){
  const {data:{session},error}=await db.auth.getSession();if(error)throw error;user=session?.user;if(!user)return false;
