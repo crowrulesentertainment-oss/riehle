@@ -1,0 +1,41 @@
+{
+  "id": "/riehle/",
+  "name": "Riehle Family",
+  "short_name": "Riehle Family",
+  "description": "The Riehle family home, calendar, goals, rewards, and shout-outs.",
+  "start_url": "/riehle/",
+  "scope": "/riehle/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#101010",
+  "theme_color": "#20382d",
+  "categories": [
+    "lifestyle",
+    "family",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/riehle/assets/images/riehle-family-crest.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Family Dashboard",
+      "short_name": "Home",
+      "url": "/riehle/"
+    },
+    {
+      "name": "Family Shout-Outs",
+      "short_name": "Shout-Outs",
+      "url": "/riehle/?page=shoutouts"
+    }
+  ]
+}
