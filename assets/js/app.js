@@ -44,7 +44,7 @@ function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4
 function holidayEvents(y){
 const fixed=[
 ["New Year's Day",1,1,"Start a family reset: choose one shared goal and a fun first meal."],
-["Lunar New Year",2,6,"Explore a new culture together with a themed dinner, decorations, and family wishes."],
+
 ["Valentine's Day",2,14,"Exchange kind notes, make dessert, or plan a family kindness challenge."],
 ["International Women's Day",3,8,"Celebrate women in your family and community with appreciation notes."],
 ["St. Patrick's Day",3,17,"Try a green-themed dinner, scavenger hunt, or family game night."],
@@ -53,7 +53,7 @@ const fixed=[
 ["Juneteenth",6,19,"Learn together about freedom and history, read a story, and support a local business."],
 ["Independence Day",7,4,"Plan a picnic or cookout, decorate together, and enjoy a fireworks or movie night."],
 ["Halloween",10,31,"Choose costumes early, decorate, plan treats, and host a family story night."],
-["Diwali",10,28,"Celebrate light with safe LED candles, colorful decorations, sweets, and a conversation about renewal."],
+
 ["Veterans Day",11,11,"Write thank-you notes, learn about service, or recognize a veteran in your community."],
 ["Christmas Eve",12,24,"Plan a cozy meal, hot chocolate, a favorite movie, and one special family tradition."],
 ["Christmas Day",12,25,"Share a meal and make a memory ornament or family photo."],
@@ -70,9 +70,18 @@ out.push({id:"fathers-"+y,title:"Father's Day",type:"holiday",date:nthDay(y,6,0,
 out.push({id:"labor-"+y,title:"Labor Day",type:"holiday",date:nthDay(y,9,1,1),idea:"Enjoy a low-pressure rest day and plan for the season ahead."});
 out.push({id:"thanksgiving-"+y,title:"Thanksgiving",type:"holiday",date:nthDay(y,11,4,4),idea:"Start a gratitude jar, choose a shared menu, and invite everyone to help."});
 if(y===2027){
+out.push({id:"lunar-new-year-"+y,title:"Lunar New Year",type:"holiday",date:"2027-02-06",idea:"Explore a new culture together with a themed dinner, decorations, and family wishes."});
 out.push({id:"ramadan-"+y,title:"Ramadan begins (tentative)",type:"holiday",date:"2027-02-08",idea:"Learn about reflection, generosity, and fasting traditions; dates may vary by location."});
 out.push({id:"eid-"+y,title:"Eid al-Fitr (tentative)",type:"holiday",date:"2027-03-10",idea:"Explore the celebration through a family meal, greetings, and learning about generosity."});
 out.push({id:"holi-"+y,title:"Holi",type:"holiday",date:"2027-03-22",idea:"Celebrate color and kindness with an art project or outdoor spring activity."});
+
+out.push({id:"purim-"+y,title:"Purim",type:"holiday",date:"2027-03-23",idea:"Share a story, make a festive treat, and enjoy a creative costume or craft activity."});
+out.push({id:"passover-"+y,title:"Passover begins (evening)",type:"holiday",date:"2027-04-21",idea:"Learn about the story and traditions, and plan a thoughtful family meal."});
+out.push({id:"vesak-"+y,title:"Vesak / Buddha Day",type:"holiday",date:"2027-05-20",idea:"Explore compassion and mindfulness with a quiet nature walk or kindness activity."});
+out.push({id:"pride-"+y,title:"Pride Month begins",type:"holiday",date:"2027-06-01",idea:"Celebrate belonging and kindness; learn about inclusion and support a welcoming community."});
+out.push({id:"eid-adha-"+y,title:"Eid al-Adha (tentative)",type:"holiday",date:"2027-05-17",idea:"Learn about generosity and community through a shared meal or family act of giving."});
+out.push({id:"diwali-"+y,title:"Diwali",type:"holiday",date:"2027-10-29",idea:"Celebrate light with safe LED candles, colorful decorations, sweets, and a conversation about renewal."});
+out.push({id:"hanukkah-"+y,title:"Hanukkah begins (evening)",type:"holiday",date:"2027-12-24",idea:"Learn about the Festival of Lights, prepare a favorite food, and share a story or family activity."});
 }
 return out;
 }
