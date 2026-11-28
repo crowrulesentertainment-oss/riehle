@@ -439,3 +439,13 @@ body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
 
 /* Personal planner recurrence selector */
 #plannerForm select[name="repeat"]{min-width:0}
+
+/* Slide 4 — family togetherness and shared goals */
+.teamwork-slide{background:linear-gradient(90deg,rgba(18,31,24,.94),rgba(18,31,24,.72)),url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac") center/cover no-repeat}
+.teamwork-card{background:rgba(255,255,255,.13)!important}
+.teamwork-card>strong{font-size:21px!important;line-height:1.35}
+.teamwork-steps{display:grid;gap:10px;margin:7px 0}
+.teamwork-steps>div{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff35}
+.teamwork-steps b{color:#e9c98b;font-size:11px;letter-spacing:.12em}
+.teamwork-steps small{color:#fff;font-size:11px}
+@media(max-width:700px){.teamwork-slide{background-position:center}.teamwork-card{width:100%!important}}
