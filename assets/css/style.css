@@ -370,3 +370,8 @@ body{background:var(--page-bg);color:var(--text-main)}
 .weekly-assignment-row:last-child{border-bottom:0}
 .weekly-assignment-action{padding-left:44px}
 .weekly-assignment-action .weekly-chore-check{margin-top:2px}
+
+/* Monthly money rewards */
+.money-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 22px}
+.money-stats .stat strong{font-size:clamp(18px,2.4vw,26px)}
+@media(max-width:650px){.money-stats{grid-template-columns:1fr}}
