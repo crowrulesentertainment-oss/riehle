@@ -449,3 +449,19 @@ body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
 .teamwork-steps b{color:#e9c98b;font-size:11px;letter-spacing:.12em}
 .teamwork-steps small{color:#fff;font-size:11px}
 @media(max-width:700px){.teamwork-slide{background-position:center}.teamwork-card{width:100%!important}}
+
+
+/* Family meal suggestion and approval flow */
+.meal-suggest-panel{margin:1.4rem 0;padding:1.35rem;background:linear-gradient(125deg,rgba(255,253,248,.95),rgba(255,253,248,.84)),url("https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1400&q=82");background-size:cover;background-position:center}
+.meal-suggest-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.meal-suggest-heading h2{margin:.25rem 0 0}
+.meal-request-form{max-width:720px}
+.meal-request-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.meal-request-form textarea{min-height:88px}
+.meal-request-history-list{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line,#d8d2c7)}
+.meal-request-history-list h3{margin:.1rem 0 .65rem}
+.meal-request-history .tag{white-space:nowrap}
+.meal-approved{background:rgba(52,125,82,.14);color:#28633d}
+.meal-declined{background:rgba(160,65,65,.12);color:#8c3838}
+:root[data-theme="dark"] .meal-suggest-panel{background:linear-gradient(125deg,rgba(25,33,27,.96),rgba(25,33,27,.9)),url("https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1400&q=82")}
+@media(max-width:620px){.meal-request-fields{grid-template-columns:1fr}.meal-suggest-heading{align-items:flex-start}}
