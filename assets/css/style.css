@@ -311,3 +311,26 @@ body{background:var(--page-bg);color:var(--text-main)}
   .nav-dropdown>summary{padding:8px 9px;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.nav-caret{transition:none}}
+
+
+/* Family celebrations calendar on the dashboard */
+.occasion-section{margin:30px 0 34px}
+.occasion-section>.section-title{align-items:flex-end;gap:16px;margin:0 0 15px}
+.occasion-section>.section-title h2{margin:4px 0}
+.occasion-section>.section-title p{margin:5px 0 0;font-size:11px}
+.occasion-section>.section-title>a{white-space:nowrap;font-size:11px;color:#94713b;text-decoration:none}
+.occasion-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.occasion-columns>.panel{min-width:0;padding:20px}
+.occasion-columns>.panel>h3{margin:0 0 13px;font:600 20px "Playfair Display",Georgia,serif;color:var(--text-main)}
+.occasion-list{display:grid;gap:0}
+.occasion-card{display:grid;grid-template-columns:65px minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid var(--border-main)}
+.occasion-card:first-child{border-top:0;padding-top:3px}
+.occasion-date{align-self:start;padding:9px 5px;border-radius:10px;background:var(--surface-soft);text-align:center;color:var(--text-main)}
+.occasion-date b{display:block;font:600 14px "Playfair Display",Georgia,serif}
+.occasion-date small{display:block;margin-top:2px;color:var(--text-muted);font-size:9px}
+.occasion-copy{min-width:0}
+.occasion-copy .tag{margin-bottom:5px}
+.occasion-copy h3{margin:2px 0 4px;font:600 16px "Playfair Display",Georgia,serif;color:var(--text-main)}
+.occasion-copy p{margin:0;color:var(--text-muted);font-size:10px;line-height:1.6}
+@media(max-width:760px){.occasion-columns{grid-template-columns:1fr}.occasion-section>.section-title{align-items:flex-start;flex-direction:column}.occasion-section>.section-title>a{align-self:flex-start}}
+@media(max-width:420px){.occasion-card{grid-template-columns:57px minmax(0,1fr);gap:9px}.occasion-columns>.panel{padding:15px}}
