@@ -153,6 +153,7 @@ async function passcodeAdmin(){
  login();
 }
 \nasync function main(){
+ if(page==='admin'){await passcodeAdmin();return}
  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!supa){$('#app').innerHTML='<main class="content"><h1>Configuration required</h1><p>Supabase client configuration is missing.</p></main>';return}
  db=supa(cfg.supabaseUrl,cfg.supabaseAnonKey,{db:{schema:cfg.schema||'riehle'},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  if(page==='login'){loginView();const {data:{session}}=await db.auth.getSession();if(session)await afterLogin(session.user,new URLSearchParams(location.search).get('invite')||'');return}
