@@ -6,6 +6,7 @@ Riehle Family Home uses the existing CrowRules Supabase project but stores all f
 - Project URL: `https://cevylpnoexugwgygvtgu.supabase.co`
 - Data schema: `riehle`
 - Browser credential: publishable key only, stored in `assets/js/config.js`
+- First household administrator email: `crowrulesentertainment@gmail.com`
 
 ## Live database foundation
 
@@ -27,4 +28,4 @@ The database foundation and public publishable-key configuration are in place. T
 
 ## First administrator
 
-After the sign-in flow is implemented, the first household administrator will create the household. The database trigger automatically creates that user's membership with the `admin` role. Additional family accounts are added by an administrator; users cannot promote themselves.
+The intended first administrator is `crowrulesentertainment@gmail.com`. After the sign-in flow is implemented, that account will create the household. The database trigger automatically creates that user's membership with the `admin` role. This email setting is a configuration reference only; it does not create an Auth user, send an invitation, or grant administrator access by itself. Additional family accounts are added by an administrator; users cannot promote themselves.
