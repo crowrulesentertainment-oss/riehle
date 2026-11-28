@@ -355,3 +355,8 @@ body{background:var(--page-bg);color:var(--text-main)}
 .achievement-progress span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#b28a4c,#e6c98e)}
 .achievement-card.is-earned{border-color:#c5a56d;background:linear-gradient(120deg,var(--surface),var(--surface-soft))}
 @media(max-width:700px){.achievement-grid{grid-template-columns:1fr}.achievement-card{grid-template-columns:34px minmax(0,1fr);gap:9px}.achievement-card>.tag{grid-column:2;justify-self:start}}
+
+/* Admin celebration lists */
+.admin-grid .admin-list{max-height:none}
+.admin-grid .admin-item{align-items:flex-start}
+.admin-grid .admin-item small{line-height:1.55}
