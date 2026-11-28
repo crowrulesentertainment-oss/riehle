@@ -86,3 +86,16 @@ body{background:var(--page-bg);color:var(--text-main)}
 @keyframes heroFadeIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.hero-slide,.hero-slide.is-active{min-height:470px;align-items:flex-start;flex-direction:column;justify-content:center;padding:38px 7% 65px;gap:18px}.hero-carousel .hero-aside{width:100%;max-width:100%;padding:15px}.hero-carousel .hero-copy{max-width:100%}.hero-carousel .hero-copy h1{font-size:clamp(36px,10vw,52px)}.hero-pagination{bottom:17px;left:7%}}
 @media(prefers-reduced-motion:reduce){.hero-slide.is-active{animation:none}}
+
+/* Daily chores hero slide */
+.today-chores-card{width:min(330px,38%)!important;max-height:275px;overflow:auto}
+.today-chores-card>strong{display:block;font-size:23px;margin:5px 0 14px}
+.today-task-list{display:grid;gap:9px;width:100%}
+.today-task{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid #ffffff35}
+.today-task-check{color:#e9c98b;font-size:15px;line-height:1.3}
+.today-task-copy{display:grid;gap:3px;min-width:0}
+.today-task-copy strong{font-size:12px;line-height:1.35}
+.today-task-copy small,.today-empty small{font-size:10px;color:#ffffffb8}
+.today-empty{display:grid;gap:6px;padding:12px 0}
+.today-empty strong{font-size:13px}
+@media(max-width:700px){.today-chores-card{width:100%!important;max-height:190px}.today-task-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.today-task{min-width:0}.today-task-copy strong{overflow-wrap:anywhere}}
