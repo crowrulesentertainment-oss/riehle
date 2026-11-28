@@ -360,3 +360,13 @@ body{background:var(--page-bg);color:var(--text-main)}
 .admin-grid .admin-list{max-height:none}
 .admin-grid .admin-item{align-items:flex-start}
 .admin-grid .admin-item small{line-height:1.55}
+
+/* Weekly chore completion checklist */
+.weekly-chore-check{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--text-main);cursor:pointer}
+.weekly-chore-check input{width:17px;height:17px;accent-color:#a77b3f;flex:0 0 auto;cursor:pointer}
+.weekly-chore-check input:disabled{cursor:default;opacity:.8}
+.weekly-day-date{display:block;margin-top:3px;font:400 10px Inter,Arial,sans-serif;color:var(--text-muted)}
+.weekly-assignment-row{padding:10px 0;border-bottom:1px solid var(--border-main)}
+.weekly-assignment-row:last-child{border-bottom:0}
+.weekly-assignment-action{padding-left:44px}
+.weekly-assignment-action .weekly-chore-check{margin-top:2px}
