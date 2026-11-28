@@ -516,8 +516,6 @@ body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
 .pwa-install-button[hidden]{display:none}
 .pwa-install-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:600px){.pwa-install-button{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:.78rem 1rem;font-size:.84rem}}
-@media(display-mode:standalone){.pwa-install-button{display:none}}
-
 /* Android and iPhone install links */
 .pwa-install-links{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9999;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px;max-width:calc(100vw - 24px)}
 .pwa-install-links[hidden]{display:none}
@@ -525,4 +523,3 @@ body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
 .pwa-install-links .pwa-iphone-button{background:linear-gradient(135deg,#343434,#171717);border-color:rgba(255,255,255,.3)}
 .pwa-install-links .pwa-platform-highlight{outline:2px solid #d9b45d;outline-offset:2px}
 @media(max-width:600px){.pwa-install-links{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));gap:7px}.pwa-install-links .pwa-install-button{padding:.72rem .85rem;font-size:.78rem}}
-@media(display-mode:standalone){.pwa-install-links{display:none}}
