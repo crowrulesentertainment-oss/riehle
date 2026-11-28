@@ -377,3 +377,24 @@ body{background:var(--page-bg);color:var(--text-main)}
 @media(max-width:650px){.money-stats{grid-template-columns:1fr}}
 
 .money-member-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}.money-tracker .panel{margin-top:12px}@media(max-width:760px){.money-member-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.money-member-stats{grid-template-columns:1fr}}
+
+
+/* Sitewide cinematic, photorealistic family-home atmosphere */
+body{position:relative;isolation:isolate;background:var(--page-bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(115deg,rgba(20,31,24,.28),rgba(30,39,31,.10) 48%,rgba(24,34,28,.24)),url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=88");background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.015)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(248,246,239,.78),rgba(248,246,239,.88) 42%,rgba(248,246,239,.94))}
+.site{position:relative}
+.header{background:linear-gradient(100deg,rgba(255,253,248,.82),rgba(255,253,248,.58));border:1px solid rgba(255,255,255,.48);border-top:0;border-radius:0 0 18px 18px;padding-left:15px;padding-right:15px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.stat,.panel,.card,.day,.planner-summary>div,.planner-shortcut{background:rgba(255,253,248,.86);border-color:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(25,39,29,.10);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.nav-dropdown{background:rgba(255,253,248,.36);backdrop-filter:blur(8px)}
+.hero,.hero-slide{box-shadow:0 24px 60px rgba(15,28,20,.24)}
+.hero-slide:nth-child(2){background-image:linear-gradient(90deg,rgba(14,31,23,.94),rgba(20,39,29,.74) 55%,rgba(23,39,30,.30)),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=88");background-position:center;background-size:cover}
+.hero-slide:nth-child(3){background-image:linear-gradient(90deg,rgba(14,31,23,.94),rgba(20,39,29,.74) 55%,rgba(23,39,30,.30)),url("https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=2000&q=88");background-position:center;background-size:cover}
+.goals-banner{box-shadow:0 22px 55px rgba(20,34,25,.20)}
+.page>h1,.admin-heading h1{ text-shadow:0 1px 0 rgba(255,255,255,.45)}
+:root[data-theme="dark"] body::after{background:linear-gradient(180deg,rgba(9,15,11,.76),rgba(10,16,12,.86) 42%,rgba(10,16,12,.93))}
+:root[data-theme="dark"] body::before{background-image:linear-gradient(115deg,rgba(5,12,8,.48),rgba(7,14,10,.24) 48%,rgba(5,12,8,.52)),url("https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=2400&q=88")}
+:root[data-theme="dark"] .header{background:rgba(20,28,22,.78);border-color:rgba(255,255,255,.10)}
+:root[data-theme="dark"] .stat,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .card,:root[data-theme="dark"] .day,:root[data-theme="dark"] .planner-summary>div,:root[data-theme="dark"] .planner-shortcut{background:rgba(25,33,27,.88);border-color:rgba(255,255,255,.10);box-shadow:0 16px 42px rgba(0,0,0,.22)}
+@media(max-width:650px){.header{padding-left:9px;padding-right:9px}.hero-slide:nth-child(2),.hero-slide:nth-child(3){background-position:60% center}}
+@media(prefers-reduced-motion:no-preference){.stat,.panel,.card,.day{transition:transform .22s ease,box-shadow .22s ease}.card:hover{transform:translateY(-3px);box-shadow:0 20px 48px rgba(25,39,29,.16)}}
