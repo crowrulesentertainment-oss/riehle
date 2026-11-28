@@ -71,3 +71,18 @@ body{background:var(--page-bg);color:var(--text-main)}
 .goal-edit label{font-size:10px;white-space:nowrap}
 .goal-edit input{width:62px}
 @media(max-width:650px){.admin-item{align-items:flex-start;flex-direction:column}.admin-actions{justify-content:flex-start}.goal-edit{justify-content:flex-start}.admin-grid .admin-list{max-height:none}}
+
+/* Dashboard hero carousel */
+.hero-carousel{position:relative;display:block;min-height:390px;padding:0;overflow:hidden}
+.hero-slide{display:none;min-height:390px;align-items:center;justify-content:space-between;gap:35px;padding:55px 6%;color:white}
+.hero-slide.is-active{display:flex;animation:heroFadeIn .35s ease both}
+.hero-carousel .hero-copy{max-width:660px}
+.hero-carousel .hero-aside{width:250px}
+.hero-pagination{position:absolute;left:6%;bottom:20px;display:flex;align-items:center;gap:9px}
+.hero-dot{width:9px;height:9px;padding:0;border:1px solid #fff;background:#ffffff55;border-radius:50%;cursor:pointer}
+.hero-dot.is-active{width:25px;border-radius:10px;background:#e9c98b;border-color:#e9c98b}
+.hero-slide-count{margin-left:5px;color:#fff;font-size:9px;letter-spacing:.14em}
+.leader-period{padding-top:8px;border-top:1px solid #ffffff40;letter-spacing:.12em;font-size:9px!important}
+@keyframes heroFadeIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.hero-slide,.hero-slide.is-active{min-height:470px;align-items:flex-start;flex-direction:column;justify-content:center;padding:38px 7% 65px;gap:18px}.hero-carousel .hero-aside{width:100%;max-width:100%;padding:15px}.hero-carousel .hero-copy{max-width:100%}.hero-carousel .hero-copy h1{font-size:clamp(36px,10vw,52px)}.hero-pagination{bottom:17px;left:7%}}
+@media(prefers-reduced-motion:reduce){.hero-slide.is-active{animation:none}}
