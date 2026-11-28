@@ -488,3 +488,6 @@ body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
 .meal-admin-fields label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--text-main)}
 .meal-admin-fields select{min-width:0;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text-main);font:inherit;font-size:14px}
 @media(max-width:520px){.meal-admin-fields{grid-template-columns:1fr}}
+
+/* Riehle Family crest used consistently in the site header */
+.brand{gap:13px}.brand-logo{display:block;width:54px;height:54px;flex:0 0 54px;object-fit:contain;border-radius:50%;background:#080808;box-shadow:0 2px 12px rgba(0,0,0,.16)}.brand>span:last-child{line-height:1.25}.brand small{font-size:8px;letter-spacing:.19em}@media(max-width:700px){.brand-logo{width:46px;height:46px;flex-basis:46px}.brand{font-size:12px;gap:9px}}
