@@ -219,7 +219,16 @@ form("mealForm",d=>{state.mealPlan=state.mealPlan||[];state.mealPlan.push({id:ui
 form("groceryForm",d=>{state.groceryList=state.groceryList||[];state.groceryList.push({id:uid(),item:d.item.trim(),category:d.category.trim()})});
 form("rewardForm",d=>state.rewards.push({id:uid(),title:d.title.trim(),description:d.description.trim(),category:d.category==="family"?"family":"individual",cost:Number(d.cost)||1,active:true}));
 form("goalForm",d=>state.goals.push({id:uid(),title:d.title.trim(),description:d.description.trim(),memberId:d.memberId||null,targetDate:d.targetDate||"",progress:0,status:"in progress"}));
-form("familyEventForm",d=>{state.familyEvents=state.familyEvents||[];state.familyEvents.push({id:uid(),type:d.type,title:d.title.trim(),date:d.date,recurring:d.recurring==="yes",notes:d.notes.trim(),idea:occasionIdeas(d.type,d.title)})});
+$("#familyEventForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget, d=fd(form), button=form.querySelector('button[type="submit"],button:not([type])');
+ if(button){button.disabled=true;button.textContent="Saving…"}
+ try{
+  await call("family_event_save",{type:d.type,title:d.title.trim(),date:d.date,recurring:d.recurring==="yes",notes:(d.notes||"").trim()},true);
+  await refresh();
+  notice("Family date saved and synced across the household.");
+ }catch(err){notice("Could not save this family date: "+err.message,true);if(button){button.disabled=false;button.textContent="Add family date"}}
+});
 form("announcementForm",d=>state.announcements.unshift({id:uid(),title:d.title.trim(),message:d.message.trim(),createdAt:new Date().toISOString()}));
 form("starForm",d=>{state.stars=state.stars||[];state.stars.push({id:uid(),memberId:d.memberId,amount:Number(d.amount),reason:d.reason.trim(),createdAt:new Date().toISOString()})});
 document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const id=b.dataset.approve;if(!id||b.disabled)return;b.disabled=true;const label=b.textContent;b.textContent="Approving…";try{const result=await call("family_approve",{assignmentId:id},true);await refresh();notice(result.alreadyApproved?"This chore was already approved.":("Approved successfully — "+Number(result.starsAwarded||0)+" star"+(Number(result.starsAwarded||0)===1?"":"s")+" awarded to "+(result.memberName||"the family member")+"."));}catch(e){notice(e.message,true);b.disabled=false;b.textContent=label}});
@@ -229,7 +238,11 @@ document.querySelectorAll("[data-rm-member]").forEach(b=>b.onclick=async()=>{let
 document.querySelectorAll("[data-rm-chore]").forEach(b=>b.onclick=async()=>{let c=state.chores.find(x=>x.id===b.dataset.rmChore);if(c)c.active=false;await mutate()});
 document.querySelectorAll("[data-approve-goal]").forEach(b=>b.onclick=async()=>{const id=b.dataset.approveGoal;if(!id||b.disabled)return;b.disabled=true;const label=b.textContent;b.textContent="Approving…";try{await call("family_goal_review",{goalId:id,decision:"approve"},true);await refresh();notice("Goal suggestion approved and added to the goals board.")}catch(e){notice(e.message,true);b.disabled=false;b.textContent=label}});document.querySelectorAll("[data-reject-goal]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rejectGoal;if(!id||b.disabled)return;if(!confirm("Decline this goal suggestion?"))return;b.disabled=true;try{await call("family_goal_review",{goalId:id,decision:"reject"},true);await refresh();notice("Goal suggestion declined.")}catch(e){notice(e.message,true);b.disabled=false}});document.querySelectorAll("[data-rm-goal]").forEach(b=>b.onclick=async()=>{state.goals=state.goals.filter(g=>g.id!==b.dataset.rmGoal);await mutate()});
 document.querySelectorAll("[data-edit-weekly]").forEach(b=>b.onclick=async()=>{let x=(state.weeklySchedule||[]).find(v=>v.id===b.dataset.editWeekly);if(!x)return;let day=prompt("Day of week (Monday–Sunday):",x.day);if(day===null)return;day=day.trim();let days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];if(!days.some(d=>d.toLowerCase()===day.toLowerCase())){alert("Please enter a valid weekday.");return}let time=prompt("Time (HH:MM, or leave blank):",x.time||"");if(time===null)return;let choreName=prompt("Chore name:",ch(x.choreId).title||"");if(choreName===null)return;let memberName=prompt("Assigned family member:",nm(x.memberId));if(memberName===null)return;let c=active(state.chores).find(v=>v.title.toLowerCase()===choreName.trim().toLowerCase()),m=active(state.members).find(v=>v.name.toLowerCase()===memberName.trim().toLowerCase());if(!c||!m){alert("That chore or family member was not found. No changes were saved.");return}x.day=days.find(d=>d.toLowerCase()===day.toLowerCase());x.time=time.trim();x.choreId=c.id;x.memberId=m.id;await mutate()});
-document.querySelectorAll("[data-rm-event]").forEach(b=>{state.familyEvents=(state.familyEvents||[]).filter(x=>x.id!==b.dataset.rmEvent);mutate()});
+document.querySelectorAll("[data-rm-event]").forEach(b=>b.onclick=async()=>{
+ const id=b.dataset.rmEvent;if(!id||b.disabled)return;b.disabled=true;
+ try{await call("family_event_delete",{eventId:id},true);await refresh();notice("Family date deleted and synced across the household.");}
+ catch(err){notice("Could not delete this family date: "+err.message,true);b.disabled=false}
+});
 document.querySelectorAll("[data-rm-meal]").forEach(b=>{state.mealPlan=(state.mealPlan||[]).filter(x=>x.id!==b.dataset.rmMeal);mutate()});
 document.querySelectorAll("[data-rm-grocery]").forEach(b=>{state.groceryList=(state.groceryList||[]).filter(x=>x.id!==b.dataset.rmGrocery);mutate()});
 document.querySelectorAll("[data-rm-weekly]").forEach(b=>b.onclick=async()=>{state.weeklySchedule=(state.weeklySchedule||[]).filter(x=>x.id!==b.dataset.rmWeekly);await mutate()});
