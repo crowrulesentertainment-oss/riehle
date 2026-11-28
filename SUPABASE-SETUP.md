@@ -10,7 +10,7 @@ Riehle Family Home uses the existing CrowRules Supabase project but stores all f
 
 ## Live database foundation
 
-The deployed schema contains households, memberships, chores, assignments, star transactions, rewards, reward requests, announcements, goals, calendar events, and activity log tables. RLS is enabled on all 11 tables. The schema has 26 policies, no anonymous table privileges, and membership/admin helper functions. Assignment updates are guarded so a member can submit their own assigned chore but cannot approve it or award themselves stars.
+The deployed schema contains households, memberships, chores, assignments, star transactions, rewards, reward requests, announcements, goals, calendar events, activity log, and invitations. RLS is enabled on all 11 tables. The schema has 26 policies, no anonymous table privileges, and membership/admin helper functions. Assignment updates are guarded so a member can submit their own assigned chore but cannot approve it or award themselves stars.
 
 ## One-time Supabase Dashboard setting
 
