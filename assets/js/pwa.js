@@ -20,9 +20,7 @@
   bar.append(android, iphone);
   document.body.appendChild(bar);
 
-  const isInstalled = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (isInstalled()) bar.hidden = true;
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
@@ -31,7 +29,6 @@
   });
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
-    bar.hidden = true;
   });
 
   android.addEventListener("click", async () => {
