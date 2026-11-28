@@ -13,7 +13,7 @@ function shell(body){applyMemberTheme();let nav=[["Home","dashboard"],["Daily pl
 function hero(){
 const now=new Date(),weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
 const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);
-const approved=(state.assignments||[]).filter(a=>a.status==="approved").map(a=>({a,when:new Date((a.approvedAt||a.completedAt||a.dueDate||"")+"T12:00:00")})).filter(x=>!isNaN(x.when)&&x.when>=weekStart&&x.when<weekEnd);
+const approved=(state.assignments||[]).filter(a=>a.status==="approved").map(a=>({a,when:new Date(a.approvedAt||a.completedAt||(a.dueDate? a.dueDate+"T12:00:00":""))})).filter(x=>!isNaN(x.when)&&x.when>=weekStart&&x.when<weekEnd);
 const totals={};approved.forEach(({a})=>{totals[a.memberId]=(totals[a.memberId]||0)+1});
 const ranking=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
 const leader=ranking.length?nm(ranking[0][0]):"The week is still unfolding";
