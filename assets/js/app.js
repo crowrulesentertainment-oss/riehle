@@ -152,7 +152,8 @@ async function passcodeAdmin(){
  if(token){try{await call('session_check');await roster();return}catch{sessionStorage.removeItem('riehle_admin_token');token=''}}
  login();
 }
-\nasync function main(){
+
+async function main(){
  if(page==='admin'){await passcodeAdmin();return}
  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!supa){$('#app').innerHTML='<main class="content"><h1>Configuration required</h1><p>Supabase client configuration is missing.</p></main>';return}
  db=supa(cfg.supabaseUrl,cfg.supabaseAnonKey,{db:{schema:cfg.schema||'riehle'},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
