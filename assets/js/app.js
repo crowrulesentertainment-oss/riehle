@@ -26,7 +26,7 @@ async function loadData(){
   db.from('memberships').select('*').eq('household_id',h).eq('is_active',true).order('created_at'),
   db.from('chores').select('*').eq('household_id',h).eq('active',true).order('created_at',{ascending:false}),
   db.from('assignments').select('*').eq('household_id',h).order('due_date'),
-  db.from('star_transactions').select('*').eq('household_id',h).order('created_at',{ascending:false}),
+  db.rpc('family_star_balances'),
   db.from('rewards').select('*').eq('household_id',h).eq('active',true),
   db.from('reward_requests').select('*').eq('household_id',h).order('created_at',{ascending:false}),
   db.from('goals').select('*').eq('household_id',h).order('created_at',{ascending:false}),
