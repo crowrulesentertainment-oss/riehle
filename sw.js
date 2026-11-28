@@ -1,4 +1,4 @@
-const CACHE_NAME = "riehle-family-shell-v3";
+const CACHE_NAME = "riehle-family-shell-v4";
 const APP_SHELL = [
   "/riehle/",
   "/riehle/index.html",
@@ -6,7 +6,7 @@ const APP_SHELL = [
   "/riehle/assets/css/style.css?v=20261128-install-links-v2",
   "/riehle/assets/js/config.js?v=20261128-membership",
   "/riehle/assets/js/app.js?v=20261128-shoutouts-v3",
-  "/riehle/assets/js/pwa.js?v=20261128-install-links-v2",
+  "/riehle/assets/js/pwa.js?v=20261128-install-links-v3",
   "/riehle/assets/images/riehle-app-icon.svg",
   "/riehle/assets/images/riehle-family-crest.webp"
 ];
