@@ -126,7 +126,7 @@ async function refresh(){await loadData();render();await bind()}
 function render(){let content=({dashboard,chores:choresPage,weekly:weeklyPage,'daily-planner':dailyPlannerPage,rewards:rewardsPage,family:familyPage,goals:goalsPage,admin:adminPage})[page]||dashboard;shell(content())}
 
 async function passcodeAdmin(){
- const endpoint=cfg.familyApiUrl||((cfg.supabaseUrl||'').replace(/\\/$/,'')+'/functions/v1/riehle-family-api');
+ const endpoint=cfg.familyApiUrl;
  let token=sessionStorage.getItem('riehle_admin_token')||'';
  const call=async(action,data={})=>{
   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data})});
