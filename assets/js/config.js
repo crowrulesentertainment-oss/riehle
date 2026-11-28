@@ -4,5 +4,6 @@
 window.RIEHLE_CONFIG = {
   supabaseUrl: "https://cevylpnoexugwgygvtgu.supabase.co",
   supabaseAnonKey: "sb_publishable_AdfM5y6RqvF3tbvEVzDZSg_JuGTQLD-",
-  schema: "riehle"
+  schema: "riehle",
+  firstAdminEmail: "crowrulesentertainment@gmail.com"
 };
