@@ -398,3 +398,31 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 :root[data-theme="dark"] .stat,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .card,:root[data-theme="dark"] .day,:root[data-theme="dark"] .planner-summary>div,:root[data-theme="dark"] .planner-shortcut{background:rgba(25,33,27,.88);border-color:rgba(255,255,255,.10);box-shadow:0 16px 42px rgba(0,0,0,.22)}
 @media(max-width:650px){.header{padding-left:9px;padding-right:9px}.hero-slide:nth-child(2),.hero-slide:nth-child(3){background-position:60% center}}
 @media(prefers-reduced-motion:no-preference){.stat,.panel,.card,.day{transition:transform .22s ease,box-shadow .22s ease}.card:hover{transform:translateY(-3px);box-shadow:0 20px 48px rgba(25,39,29,.16)}}
+
+
+/* Additional rotating cinematic backdrops and page-specific photo scenes */
+body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
+@keyframes riehleBackdropCycle{
+  0%,24.99%{background-image:linear-gradient(115deg,rgba(20,31,24,.28),rgba(30,39,31,.10) 48%,rgba(24,34,28,.24)),url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=88")}
+  25%,49.99%{background-image:linear-gradient(115deg,rgba(20,31,24,.30),rgba(30,39,31,.12) 48%,rgba(24,34,28,.26)),url("https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=2400&q=88")}
+  50%,74.99%{background-image:linear-gradient(115deg,rgba(20,31,24,.32),rgba(30,39,31,.12) 48%,rgba(24,34,28,.28)),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=88")}
+  75%,100%{background-image:linear-gradient(115deg,rgba(20,31,24,.30),rgba(30,39,31,.12) 48%,rgba(24,34,28,.25)),url("https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=2400&q=88")}
+}
+/* Different areas get their own cinematic photographic setting */
+.planner-shortcut{background-image:linear-gradient(105deg,rgba(255,253,248,.94),rgba(255,253,248,.78)),url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1500&q=85");background-size:cover;background-position:center}
+.goals-banner{background-image:linear-gradient(100deg,rgba(20,40,29,.94),rgba(31,58,41,.72)),url("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1900&q=88")}
+.occasion-section>.panel,.occasion-section>.card{background-image:linear-gradient(115deg,rgba(255,253,248,.93),rgba(255,253,248,.79)),url("https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=85");background-size:cover;background-position:center}
+.rewards-page .reward-section .reward-card:nth-child(3n+1){background-image:linear-gradient(145deg,rgba(255,253,248,.94),rgba(255,253,248,.80)),url("https://images.unsplash.com/photo-1511988623025-2b4d1b6b3e5d?auto=format&fit=crop&w=1100&q=82");background-size:cover;background-position:center}
+.rewards-page .reward-section .reward-card:nth-child(3n+2){background-image:linear-gradient(145deg,rgba(255,253,248,.94),rgba(255,253,248,.80)),url("https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1100&q=82");background-size:cover;background-position:center}
+.meal-week .day:nth-child(odd){background-image:linear-gradient(145deg,rgba(255,253,248,.94),rgba(255,253,248,.82)),url("https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=82");background-size:cover;background-position:center}
+.meal-week .day:nth-child(even){background-image:linear-gradient(145deg,rgba(255,253,248,.94),rgba(255,253,248,.82)),url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=82");background-size:cover;background-position:center}
+.admin-grid .panel:nth-child(4n+1){background-image:linear-gradient(145deg,rgba(255,253,248,.95),rgba(255,253,248,.86)),url("https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=82");background-size:cover;background-position:center}
+.admin-grid .panel:nth-child(4n+2){background-image:linear-gradient(145deg,rgba(255,253,248,.95),rgba(255,253,248,.86)),url("https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=82");background-size:cover;background-position:center}
+.admin-grid .panel:nth-child(4n+3){background-image:linear-gradient(145deg,rgba(255,253,248,.95),rgba(255,253,248,.86)),url("https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=82");background-size:cover;background-position:center}
+:root[data-theme="dark"] .planner-shortcut{background-image:linear-gradient(105deg,rgba(20,28,22,.95),rgba(20,28,22,.82)),url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1500&q=85")}
+:root[data-theme="dark"] .occasion-section>.panel,:root[data-theme="dark"] .occasion-section>.card,:root[data-theme="dark"] .rewards-page .reward-section .reward-card,:root[data-theme="dark"] .meal-week .day,:root[data-theme="dark"] .admin-grid .panel{background-blend-mode:normal}
+:root[data-theme="dark"] .occasion-section>.panel,:root[data-theme="dark"] .occasion-section>.card{background-image:linear-gradient(115deg,rgba(25,33,27,.95),rgba(25,33,27,.87)),url("https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=85")}
+:root[data-theme="dark"] .rewards-page .reward-section .reward-card:nth-child(3n+1),:root[data-theme="dark"] .rewards-page .reward-section .reward-card:nth-child(3n+2){background-image:linear-gradient(145deg,rgba(25,33,27,.95),rgba(25,33,27,.87)),url("https://images.unsplash.com/photo-1511988623025-2b4d1b6b3e5d?auto=format&fit=crop&w=1100&q=82")}
+:root[data-theme="dark"] .meal-week .day:nth-child(odd),:root[data-theme="dark"] .meal-week .day:nth-child(even){background-image:linear-gradient(145deg,rgba(25,33,27,.95),rgba(25,33,27,.87)),url("https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=82")}
+:root[data-theme="dark"] .admin-grid .panel{background-image:linear-gradient(145deg,rgba(25,33,27,.96),rgba(25,33,27,.89)),url("https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=82")}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
