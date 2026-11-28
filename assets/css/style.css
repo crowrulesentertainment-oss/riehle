@@ -436,3 +436,6 @@ body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
 
 /* Explicit calendar launcher for the daily planner */
 .daily-date-picker-label{min-width:0}.daily-date-picker-control{display:flex;align-items:stretch;gap:.45rem}.daily-date-picker-control input[type=date]{flex:1;min-width:0}.daily-calendar-button{width:48px;min-width:48px;min-height:44px;border:1px solid var(--line,#d8d2c7);border-radius:12px;background:rgba(255,255,255,.94);color:inherit;font-size:1.45rem;line-height:1;cursor:pointer;display:grid;place-items:center}.daily-calendar-button:hover{background:rgba(226,190,111,.28);border-color:#b9944e}.daily-calendar-button:focus-visible{outline:3px solid rgba(185,148,78,.55);outline-offset:2px}:root[data-theme="dark"] .daily-calendar-button{background:rgba(16,22,18,.9)}
+
+/* Personal planner recurrence selector */
+#plannerForm select[name="repeat"]{min-width:0}
