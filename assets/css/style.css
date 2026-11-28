@@ -57,3 +57,17 @@ body{background:var(--page-bg);color:var(--text-main)}
 :root[data-theme="dark"] .theme-toggle{background:#252d27;border-color:#465348;color:#f2e6c9}
 :root[data-theme="dark"] .btn.ghost{color:#e5eadf;border-color:#566258}
 @media(max-width:1000px){.theme-toggle{margin-left:auto}}@media(max-width:650px){.theme-toggle{padding:7px 10px;font-size:9px}}
+
+/* Expanded family admin controls */
+.admin-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.admin-item>span:first-child{min-width:0;flex:1}
+.admin-item small{display:block;font-size:10px;margin-top:3px}
+.admin-grid .panel{min-width:0}
+.admin-grid .stack label{display:grid;gap:5px}
+.admin-grid .stack label input{margin-top:3px}
+.admin-grid .admin-list{max-height:390px;overflow:auto;padding-right:4px}
+.admin-grid .admin-item{align-items:center}
+.goal-edit{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.goal-edit label{font-size:10px;white-space:nowrap}
+.goal-edit input{width:62px}
+@media(max-width:650px){.admin-item{align-items:flex-start;flex-direction:column}.admin-actions{justify-content:flex-start}.goal-edit{justify-content:flex-start}.admin-grid .admin-list{max-height:none}}
