@@ -102,3 +102,6 @@ Builds on the existing adult-only Phase 7 budget, transaction, bill and savings 
 ## Phase 17 — Family Home & Property Management
 
 Expanded Home Management with recurring maintenance schedules (monthly interval and next-due roll-forward), household asset/appliance inventory and warranty dates, and utility/provider records with monthly estimates and due days. Existing family_home_tasks remains the shared one-off repair, cleaning, seasonal project and safety task list. New tables family_home_maintenance, family_home_assets and family_home_utilities have RLS: all active family members can read, only owner/admin/adult roles can create, update or delete. Anonymous table grants are revoked. No bank login credentials or utility passwords should be stored.
+
+
+Phase 17 schema reference: `database/phase17-family-home-property-reference.sql`.
