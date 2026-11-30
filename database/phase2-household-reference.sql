@@ -123,3 +123,22 @@ grant select,insert,update,delete on public.family_chores to authenticated;
 grant select,insert,delete on public.family_chore_completions to authenticated;
 grant select,insert,update,delete on public.family_meal_plans to authenticated;
 grant select,insert,update,delete on public.family_grocery_items to authenticated;
+
+-- Phase 2 follow-up hardening and foreign-key indexes.
+create index if not exists family_chore_completions_completed_by_idx on public.family_chore_completions(completed_by);
+create index if not exists family_chores_created_by_idx on public.family_chores(created_by);
+create index if not exists family_grocery_items_added_by_idx on public.family_grocery_items(added_by);
+create index if not exists family_grocery_items_checked_by_idx on public.family_grocery_items(checked_by);
+create index if not exists family_meal_plans_created_by_idx on public.family_meal_plans(created_by);
+drop policy if exists "authors and admins can update meal plans" on public.family_meal_plans;
+create policy "authors and admins can update meal plans" on public.family_meal_plans
+for update to authenticated
+using (private.is_family_member(family_id) and (created_by=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])))
+with check (private.is_family_member(family_id) and (created_by=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+drop policy if exists "adults can add chores" on public.family_chores;
+create policy "adults can add chores" on public.family_chores
+for insert to authenticated with check (
+ private.has_family_role(family_id,array['owner','admin','adult'])
+ and created_by=(select auth.uid())
+ and (assigned_to is null or exists(select 1 from public.family_members m where m.family_id=family_chores.family_id and m.user_id=family_chores.assigned_to and m.status='active'))
+);
