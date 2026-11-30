@@ -112,12 +112,70 @@
 
       <div class="section-heading"><div><div class="eyebrow">OUR SHARED SPACE</div><h2>Family essentials</h2></div><p>More rooms will open as the Hub grows.</p></div>
       <div class="module-grid">
-        <article class="module-card"><span>☷</span><h3>Daily life</h3><p>Chores, cleaning and household routines.</p><small>COMING IN PHASE 2</small></article>
-        <article class="module-card"><span>♨</span><h3>Meals & groceries</h3><p>Recipes, meal plans and shared shopping.</p><small>COMING IN PHASE 2</small></article>
+        <a class="module-card module-link" href="#chores-section"><span>☷</span><h3>Daily life</h3><p>Chores, cleaning and household routines.</p><small>OPEN HOUSEHOLD TOOLS</small></a>
+        <a class="module-card module-link" href="#meals-section"><span>♨</span><h3>Meals & groceries</h3><p>Meal plans and shared shopping.</p><small>OPEN HOUSEHOLD TOOLS</small></a>
         <article class="module-card"><span>▦</span><h3>Family calendar</h3><p>Events, appointments and celebrations.</p><small>COMING IN PHASE 3</small></article>
         <article class="module-card"><span>✧</span><h3>Goals & traditions</h3><p>Resolutions, milestones and family traditions.</p><small>COMING IN PHASE 3</small></article>
       </div>
 
+
+      <div class="section-heading" id="phase2-tools"><div><div class="eyebrow">PHASE 2 · EVERYDAY HOUSEHOLD</div><h2>Our home, organized</h2></div><p>Shared tools for the everyday things that keep a family running.</p></div>
+      <nav class="hub-tabs" aria-label="Household tools">
+        <a href="#chores-section">Chores & cleaning</a><a href="#meals-section">Meals</a><a href="#groceries-section">Groceries</a>
+      </nav>
+      <div class="phase2-grid">
+        <section class="panel household-panel" id="chores-section">
+          <div class="card-top"><div><div class="eyebrow">SHARED RESPONSIBILITIES</div><h2>Chores & cleaning</h2></div><span class="soft-icon">☷</span></div>
+          <p class="muted">Assign household jobs, build routines and celebrate completed work.</p>
+          <form id="chore-form" class="household-form">
+            <label>Chore or task<input id="chore-title" maxlength="120" required placeholder="e.g. Clean kitchen counters"></label>
+            <label>Details<textarea id="chore-description" rows="2" placeholder="What needs to be done?"></textarea></label>
+            <div class="form-row">
+              <label>Category<select id="chore-category"><option value="cleaning">Cleaning</option><option value="kitchen">Kitchen</option><option value="laundry">Laundry</option><option value="yard">Yard</option><option value="pets">Pet care</option><option value="general">General</option></select></label>
+              <label>Assign to<select id="chore-assignee"><option value="">Anyone in the family</option></select></label>
+            </div>
+            <div class="form-row">
+              <label>Repeat<select id="chore-recurrence"><option value="one_time">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+              <label>Due date<input id="chore-due" type="date"></label>
+            </div>
+            <button class="button button-primary" type="submit">Add chore</button>
+          </form>
+          <div class="household-subhead"><strong>Open chores</strong><span id="chore-open-count" class="meta">—</span></div>
+          <div id="chore-list" class="household-list"><p class="muted">Loading chores…</p></div>
+          <div class="household-subhead"><strong>Recent completions</strong></div>
+          <div id="chore-history" class="household-list"><p class="muted">No completions yet.</p></div>
+        </section>
+        <section class="panel household-panel" id="meals-section">
+          <div class="card-top"><div><div class="eyebrow">AROUND THE TABLE</div><h2>Meal planner</h2></div><span class="soft-icon">♨</span></div>
+          <p class="muted">Plan breakfast, lunch, dinner and snacks together.</p>
+          <form id="meal-form" class="household-form">
+            <label>Meal or dish<input id="meal-title" maxlength="120" required placeholder="e.g. Sunday roast chicken"></label>
+            <div class="form-row">
+              <label>Date<input id="meal-date" type="date" required></label>
+              <label>Meal<select id="meal-type"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner" selected>Dinner</option><option value="snack">Snack</option></select></label>
+            </div>
+            <label>Notes or recipe link<input id="meal-notes" maxlength="500" placeholder="Ingredients, notes or recipe URL"></label>
+            <button class="button button-primary" type="submit">Add to meal plan</button>
+          </form>
+          <div class="household-subhead"><strong>Upcoming meals</strong></div>
+          <div id="meal-list" class="household-list"><p class="muted">Loading meals…</p></div>
+        </section>
+        <section class="panel household-panel" id="groceries-section">
+          <div class="card-top"><div><div class="eyebrow">THE FAMILY SHOPPING LIST</div><h2>Groceries & supplies</h2></div><span class="soft-icon">▤</span></div>
+          <p class="muted">Everyone can add items and check them off while shopping.</p>
+          <form id="grocery-form" class="household-form">
+            <label>Item<input id="grocery-name" maxlength="120" required placeholder="e.g. Milk"></label>
+            <div class="form-row">
+              <label>Quantity<input id="grocery-quantity" maxlength="60" value="1" placeholder="1, 2 bags, 1 carton"></label>
+              <label>Category<select id="grocery-category"><option value="produce">Produce</option><option value="dairy">Dairy</option><option value="meat">Meat</option><option value="bakery">Bakery</option><option value="frozen">Frozen</option><option value="pantry">Pantry</option><option value="household">Household</option><option value="other">Other</option></select></label>
+            </div>
+            <label>List name<input id="grocery-list-name" maxlength="80" value="Family shopping"></label>
+            <button class="button button-primary" type="submit">Add to shopping list</button>
+          </form>
+          <div class="household-subhead"><strong>Shopping list</strong><span id="grocery-count" class="meta">—</span></div>
+          <div id="grocery-list" class="household-list"><p class="muted">Loading shopping list…</p></div>
+        </section>
+      </div>
       <div class="content-columns">
         <article id="family-announcements" class="panel">
           <div class="card-top"><div><div class="eyebrow">KEEP EVERYONE IN THE LOOP</div><h2>Family announcements</h2></div><span class="soft-icon">✎</span></div>
