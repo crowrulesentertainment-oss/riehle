@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f3eee4">
+  <meta name="theme-color" content="#f3eee4">\n  <meta name="mobile-web-app-capable" content="yes">\n  <meta name="apple-mobile-web-app-capable" content="yes">\n  <meta name="apple-mobile-web-app-status-bar-style" content="default">\n  <link rel="manifest" href="manifest.webmanifest">\n  <link rel="apple-touch-icon" href="icons/family-hub-192.png">
   <meta name="description" content="A private family home for planning, organizing and staying connected.">
   <title>Riehle Family Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,6 +122,31 @@
           <button class="button button-primary" type="submit">Save my preferences</button>
         </form>
         <div id="personal-shortcuts" class="phase12-shortcuts" aria-live="polite"></div>
+      </section>
+\n
+      <section class="panel phase13-panel" id="mobile-settings">
+        <div class="card-top"><div><div class="eyebrow">PHASE 13 · STAY CONNECTED</div><h2>Mobile & notification settings</h2></div><span class="soft-icon">♧</span></div>
+        <p class="muted">Make the Hub easier to use on your phone and choose which reminders may appear as browser notifications.</p>
+        <div class="phase13-install-row"><div><strong>Install the Family Hub</strong><small>Add the Hub to your home screen for an app-like experience.</small></div><button class="button button-primary" id="install-app" type="button" disabled>Install app</button></div>
+        <div class="phase13-install-row"><div><strong>Browser notifications</strong><small id="notification-permission-status">Permission has not been requested.</small></div><button class="button button-quiet" id="enable-browser-notifications" type="button">Enable notifications</button></div>
+        <form id="notification-preferences-form" class="household-form">
+          <div class="phase13-toggle-grid">
+            <label><input type="checkbox" id="notify-reminders" checked> Family smart reminders</label>
+            <label><input type="checkbox" id="notify-calendar" checked> Family calendar alerts</label>
+            <label><input type="checkbox" id="notify-chores" checked> Chore due alerts</label>
+            <label><input type="checkbox" id="notify-care" checked> Care task alerts</label>
+            <label><input type="checkbox" id="notify-announcements" checked> Family announcements</label>
+          </div>
+          <label>Alert me before events and reminders
+            <select id="notify-lead"><option value="0">At the scheduled time</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15" selected>15 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option></select>
+          </label>
+          <div class="phase13-toggle-grid">
+            <label>Quiet hours start<input type="time" id="notify-quiet-start"></label>
+            <label>Quiet hours end<input type="time" id="notify-quiet-end"></label>
+          </div>
+          <button class="button button-primary" type="submit">Save notification preferences</button>
+        </form>
+        <p class="fine-print">Browser alerts are delivered while the Hub is open or active in a supported browser. Background push delivery, email and SMS alerts require a separate push or messaging service and are not enabled by this phase.</p>
       </section>
 \n      <section id="personal-dashboard" class="personal-dashboard">
         <div class="section-heading personal-heading"><div><div class="eyebrow">PHASE 5 · YOUR PERSONAL SPACE</div><h2>My day at a glance</h2></div><p>A personal view of your family plans, responsibilities and reminders.</p></div>
@@ -533,7 +558,15 @@
       </details>
     </section>
 
-    <div id="global-message" class="toast hidden" role="status"></div>
+
+      <nav class="phase13-mobile-nav" id="mobile-bottom-nav" aria-label="Quick navigation">
+        <a href="#personal-dashboard"><span>⌂</span><small>Home</small></a>
+        <a href="#chores-section"><span>✓</span><small>Chores</small></a>
+        <a href="#calendar-section"><span>▦</span><small>Calendar</small></a>
+        <a href="#meals-section"><span>♡</span><small>Meals</small></a>
+        <a href="#mobile-settings"><span>⚙</span><small>Settings</small></a>
+      </nav>
+\n    <div id="global-message" class="toast hidden" role="status"></div>
   </main>
   <footer><span>Riehle Family Hub</span><span>Made for the moments that matter.</span></footer>
 </body>
