@@ -1,4 +1,4 @@
-# Riehle Family Hub — Phase 2
+# Riehle Family Hub — Phase 3
 
 Private family organization platform built as a GitHub Pages static site with Supabase Auth, Postgres and Row Level Security.
 
@@ -23,7 +23,7 @@ Private family organization platform built as a GitHub Pages static site with Su
 - Family activity log
 - Responsive elegant/traditional design and light/dark theme
 
-Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Later modules (calendar, goals, journals, photos, budget, vacations, documents, pets) are not enabled yet.
+Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries.
 
 ## Files
 
@@ -31,11 +31,11 @@ Phase 2 adds shared chores and cleaning, chore assignments and completion histor
 - `styles.css` — responsive visual system
 - `app.js` — authentication, household chores, meal planning and grocery list interactions
 - `config.js` — public Supabase URL and publishable key
-- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies\n- `database/phase1-security-reference.sql` — reference snapshot of the security hardening and column-level permissions\n- `database/phase2-household-reference.sql` — Phase 2 chores, completion history, meals and grocery schema/policies
+- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies\n- `database/phase1-security-reference.sql` — reference snapshot of the security hardening and column-level permissions\n- `database/phase2-household-reference.sql` — Phase 2 chores, completion history, meals and grocery schema/policies\n- `database/phase3-family-life-reference.sql` — Phase 3 calendar, goals, journals and privacy policies
 
 ## Supabase setup
 
-The Phase 1 and Phase 2 database objects were applied directly to the Riehle Family Supabase project and verified. The SQL reference snapshots are stored under `database/` for review. They are not registered as Supabase CLI migrations: the project already has eight historical migration records, so do not run `supabase db push` until a clean, ordered migration history is generated and reconciled.
+The Phase 1, Phase 2 and Phase 3 database objects were applied directly to the Riehle Family Supabase project and verified. The SQL reference snapshots are stored under `database/` for review. They are not registered as Supabase CLI migrations: the project already has eight historical migration records, so do not run `supabase db push` until a clean, ordered migration history is generated and reconciled.
 
 The browser config contains a publishable key. Publishable keys are intentionally public; security is enforced through Supabase Auth, database grants and RLS. Never add a secret or service-role key to this repository.
 
@@ -64,7 +64,7 @@ The invite link is a bearer credential. Send it privately and do not post it pub
 
 ## Security notes
 
-- RLS is enabled on all Phase 1 and Phase 2 public tables.
+- RLS is enabled on all Phase 1, Phase 2 and Phase 3 public tables.
 - Private journals, documents and financial details are planned for later phases.
 - Member roles cannot be self-edited through the client.
 - The family member list is visible only to active members of that family.
