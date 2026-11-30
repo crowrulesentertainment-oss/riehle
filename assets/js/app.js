@@ -265,16 +265,42 @@ async function loadShoutouts(){const feed=$("#shoutoutFeed"),adminList=$("#shout
 
 function bindShoutoutAdminActions(){const host=$("#shoutoutAdminList");if(!host)return;host.onclick=async ev=>{const b=ev.target.closest("[data-shoutout-approve],[data-shoutout-reject],[data-shoutout-edit],[data-shoutout-delete]");if(!b)return;const id=b.dataset.shoutoutApprove||b.dataset.shoutoutReject||b.dataset.shoutoutEdit||b.dataset.shoutoutDelete;if(b.dataset.shoutoutDelete){if(!confirm("Permanently delete this shout-out and its uploaded file?"))return;try{await shoutoutCall("admin_delete",{id});await loadShoutouts()}catch(e){notice(e.message,true)}return}const card=b.closest(".shoutout-card"),title=card?.querySelector("h3")?.textContent||"",message=card?.querySelector(".shoutout-message")?.textContent||"";let nextTitle=title,nextMessage=message,status=b.dataset.shoutoutApprove?"approved":b.dataset.shoutoutReject?"rejected":(card?.dataset.status||"pending");if(b.dataset.shoutoutEdit){nextTitle=prompt("Edit shout-out title:",title);if(nextTitle===null)return;nextMessage=prompt("Edit written message or caption:",message);if(nextMessage===null)return}try{await shoutoutCall("admin_update",{id,status,title:nextTitle,message:nextMessage});await loadShoutouts()}catch(e){notice(e.message,true)}}}
 function bindCollapsiblePanels(){
-document.querySelectorAll(".content.page .panel").forEach((panel,i)=>{
-const heading=panel.querySelector(":scope > h2");if(!heading||panel.querySelector(":scope > .admin-panel-toggle"))return;
-const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-panel-toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls","site-panel-content-"+i);
-const title=document.createElement("span");title.textContent=heading.textContent;
-const icon=document.createElement("span");icon.className="admin-panel-chevron";icon.setAttribute("aria-hidden","true");icon.textContent="›";
+let cardIndex=0;
+const selector="#view .panel, #view .card, #view .wellness-card, #view .shoutout-card, #view .occasion-card";
+document.querySelectorAll(selector).forEach(card=>{
+if(card.querySelector(":scope > .admin-panel-toggle"))return;
+const headings=[...card.querySelectorAll(":scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > div h1, :scope > div h2, :scope > div h3, :scope > div h4")];
+const heading=headings.find(el=>!el.closest(".admin-panel-content"));
+if(!heading)return;
+const headerBlock=[...card.children].find(child=>child===heading||child.contains(heading));
+if(!headerBlock)return;
+const content=document.createElement("div");
+content.className="admin-panel-content";
+content.id="site-card-content-"+(++cardIndex);
+content.hidden=true;
+const toggle=document.createElement("button");
+toggle.type="button";
+toggle.className="admin-panel-toggle";
+toggle.setAttribute("aria-expanded","false");
+toggle.setAttribute("aria-controls",content.id);
+const title=document.createElement("span");
+title.textContent=heading.textContent.trim();
+const icon=document.createElement("span");
+icon.className="admin-panel-chevron";
+icon.setAttribute("aria-hidden","true");
+icon.textContent="›";
 toggle.append(title,icon);
-const content=document.createElement("div");content.className="admin-panel-content";content.id="site-panel-content-"+i;content.hidden=true;
-while(heading.nextSibling)content.appendChild(heading.nextSibling);
-heading.replaceWith(toggle);panel.appendChild(content);
-toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!open));content.hidden=open;icon.textContent=open?"›":"⌄";});
+heading.replaceWith(toggle);
+let next=headerBlock.nextSibling;
+while(next){const following=next.nextSibling;content.appendChild(next);next=following;}
+if(content.childNodes.length){card.appendChild(content);}
+else return;
+toggle.addEventListener("click",()=>{
+const open=toggle.getAttribute("aria-expanded")==="true";
+toggle.setAttribute("aria-expanded",String(!open));
+content.hidden=open;
+icon.textContent=open?"›":"⌄";
+});
 });
 }
 function render(){let body=page==="daily"?dailyPlanner():page==="chores"?chores():page==="weekly"?weekly():page==="meals"?mealPlanPage():page==="goals"?goals():page==="rewards"?rewards():page==="family"?family():page==="shoutouts"?shoutoutsPage():page==="admin"?admin():dashboard();shell(body);bindCollapsiblePanels();bind()}
