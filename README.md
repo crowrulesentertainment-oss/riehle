@@ -152,3 +152,8 @@ Adds shared family activity planning for movie nights, game nights, hobbies, spo
 ## Phase 26 — Family Community, Volunteering & Giving Center
 
 Adds family community projects and opportunities, including volunteer projects, community service, fundraisers, helping relatives and family giving goals. Projects can track status, dates, organizations, locations, donation targets and volunteer-hour goals. A contribution log records volunteer hours, donations, fundraising, help for relatives, community service and acts of kindness, optionally linked to a project and family member. A family impact summary totals recorded volunteer hours, donations and logged acts. All records are family-shared and protected by RLS; project/log creation is attributed to the signed-in member, and edits/deletions are restricted by creator/adult role policies. Donation totals represent entries explicitly categorized as donations, not all monetary activity.
+
+
+## Phase 27 — Family Skills, Talents & Knowledge Sharing Center
+
+Adds family member skills and talents with experience levels and teach/share availability; a shared family knowledge library for guides, how-to notes, documents, videos, links, recipes and tips; and a schedule for workshops, mentoring, skill-sharing and family learning sessions. Sessions can be linked to a family skill, teacher and learner. Data is shared only with active family members through RLS; records are attributed to the creator, with creator/adult role controls for edits and deletion.
