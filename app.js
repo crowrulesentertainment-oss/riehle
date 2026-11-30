@@ -83,7 +83,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -113,7 +113,7 @@
       await loadPhase5();
       await loadPhase6();
       await loadPhase7();
-      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14();
+      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15();
     };
   }
   async function loadDashboard() {
@@ -602,6 +602,64 @@
 
 
 
+
+  async function loadPhase15(){
+    if(!activeFamily||!user)return;
+    const fid=activeFamily.id;
+    const [albums,media,timeline,stories,members]=await Promise.all([
+      client.from("family_memory_albums").select("id,title,description,created_by,created_at").eq("family_id",fid).order("created_at",{ascending:false}),
+      client.from("family_archive_media").select("id,album_id,media_type,file_path,file_name,mime_type,file_size,caption,taken_on,created_by,created_at").eq("family_id",fid).order("taken_on",{ascending:false}).order("created_at",{ascending:false}).limit(100),
+      client.from("family_timeline_events").select("id,title,description,event_type,event_date,member_id,repeats_yearly,created_by").eq("family_id",fid).order("event_date",{ascending:false}).limit(100),
+      client.from("family_stories").select("id,title,story,storyteller_name,story_date,created_by,created_at").eq("family_id",fid).order("story_date",{ascending:false}).order("created_at",{ascending:false}).limit(100),
+      client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active").order("display_name")
+    ]);
+    for(const x of [albums,media,timeline,stories,members])if(x.error)throw x.error;
+    const people=Object.fromEntries(members.data.map(x=>[x.user_id,x.display_name]));
+    $("legacy-media-album").innerHTML='<option value="">Unsorted family archive</option>'+albums.data.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.title)+'</option>').join("");
+    $("legacy-timeline-member").innerHTML='<option value="">Whole family</option>'+members.data.map(x=>'<option value="'+escapeHtml(x.user_id)+'">'+escapeHtml(x.display_name)+'</option>').join("");
+    $("legacy-album-list").innerHTML=albums.data.map(x=>'<article class="legacy-album-card"><strong>'+escapeHtml(x.title)+'</strong>'+(x.description?'<p>'+escapeHtml(x.description)+'</p>':'')+'<small>'+media.data.filter(m=>m.album_id===x.id).length+' saved items</small></article>').join("")||'<p class="muted">Create your first album to organize the family archive.</p>';
+    $("legacy-media-count").textContent=media.data.length+" saved items";
+    $("legacy-media-list").innerHTML=await Promise.all(media.data.map(async x=>{
+      let url="";try{const signed=await client.storage.from("family-memories").createSignedUrl(x.file_path,3600);if(!signed.error)url=signed.data.signedUrl;}catch{}
+      const preview=!url?'<div class="legacy-media-placeholder">Preview unavailable</div>':x.media_type==="video"?'<video controls preload="metadata" src="'+escapeHtml(url)+'"></video>':'<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+escapeHtml(url)+'" alt="'+escapeHtml(x.caption||x.file_name||"Family photo")+'"></a>';
+      return '<article class="legacy-media-card">'+preview+'<div><strong>'+escapeHtml(x.caption||x.file_name||"Family memory")+'</strong><small>'+escapeHtml(x.taken_on||niceDate(x.created_at))+' · '+escapeHtml(x.media_type)+' · '+escapeHtml(albums.data.find(a=>a.id===x.album_id)?.title||"Unsorted")+'</small>'+(x.created_by===user.id||["owner","admin","adult"].includes(activeFamily.role)?'<button type="button" class="text-button small-button" data-legacy-media-delete="'+escapeHtml(x.id)+'" data-legacy-path="'+escapeHtml(x.file_path)+'">Remove</button>':'')+'</div></article>';
+    })).then(x=>x.join(""))||'<p class="muted">Add the first photograph or family video.</p>';
+    $("legacy-timeline-list").innerHTML=timeline.data.map(x=>'<article class="legacy-timeline-item"><div class="legacy-timeline-date">'+escapeHtml(x.event_date)+'</div><div><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.event_type.replace("_"," "))+(x.member_id?" · "+escapeHtml(people[x.member_id]||"Family member"):" · Whole family")+(x.repeats_yearly?" · Every year":"")+'</small>'+(x.description?'<p>'+escapeHtml(x.description)+'</p>':'')+((x.created_by===user.id||["owner","admin","adult"].includes(activeFamily.role))?'<button type="button" class="text-button small-button" data-legacy-timeline-delete="'+escapeHtml(x.id)+'">Remove</button>':'')+'</div></article>').join("")||'<p class="muted">Add the dates and milestones your family wants to remember.</p>';
+    $("legacy-story-list").innerHTML=stories.data.map(x=>'<article class="legacy-story-card"><strong>'+escapeHtml(x.title)+'</strong><small>'+(x.storyteller_name?escapeHtml(x.storyteller_name)+" · ":"")+escapeHtml(x.story_date||niceDate(x.created_at))+'</small><p>'+escapeHtml(x.story)+'</p>'+(x.created_by===user.id||["owner","admin","adult"].includes(activeFamily.role)?'<button type="button" class="text-button small-button" data-legacy-story-delete="'+escapeHtml(x.id)+'">Remove story</button>':'')+'</article>').join("")||'<p class="muted">Invite relatives to preserve the stories only they can tell.</p>';
+  }
+  $("legacy-album-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{const {error}=await client.from("family_memory_albums").insert({family_id:activeFamily.id,title:$("legacy-album-title").value.trim(),description:$("legacy-album-description").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();await loadPhase15();message("Family album created.");}catch(err){fail(err);}
+  });
+  $("legacy-media-form").addEventListener("submit",async e=>{
+    e.preventDefault();let path=null;
+    try{
+      const file=$("legacy-media-file").files[0];if(!file)throw new Error("Choose a photo or video.");
+      const photoTypes=["image/jpeg","image/png","image/webp","image/gif"],videoTypes=["video/mp4","video/webm","video/quicktime"];
+      if(!photoTypes.includes(file.type)&&!videoTypes.includes(file.type))throw new Error("Choose a JPG, PNG, WebP, GIF, MP4, WebM or MOV file.");
+      if(file.size>100*1024*1024)throw new Error("Each archive item must be 100 MB or smaller.");
+      const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120),type=videoTypes.includes(file.type)?"video":"photo";
+      path=activeFamily.id+"/"+user.id+"/legacy/"+crypto.randomUUID()+"-"+safe;
+      const {error:uploadError}=await client.storage.from("family-memories").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+      const {error}=await client.from("family_archive_media").insert({family_id:activeFamily.id,album_id:$("legacy-media-album").value||null,media_type:type,file_path:path,file_name:file.name,mime_type:file.type,file_size:file.size,caption:$("legacy-media-caption").value.trim(),taken_on:$("legacy-media-date").value||null,created_by:user.id});
+      if(error){await client.storage.from("family-memories").remove([path]);path=null;throw error;}
+      e.target.reset();await loadPhase15();message(type==="video"?"Family video added to the archive.":"Photo added to the family archive.");
+    }catch(err){if(path)await client.storage.from("family-memories").remove([path]);fail(err);}
+  });
+  $("legacy-timeline-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{const {error}=await client.from("family_timeline_events").insert({family_id:activeFamily.id,title:$("legacy-timeline-title").value.trim(),description:$("legacy-timeline-description").value.trim(),event_date:$("legacy-timeline-date").value,event_type:$("legacy-timeline-type").value,member_id:$("legacy-timeline-member").value||null,repeats_yearly:$("legacy-timeline-repeat").checked,created_by:user.id});if(error)throw error;e.target.reset();await loadPhase15();message("Family milestone added.");}catch(err){fail(err);}
+  });
+  $("legacy-story-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{const {error}=await client.from("family_stories").insert({family_id:activeFamily.id,title:$("legacy-story-title").value.trim(),story:$("legacy-story-body").value.trim(),storyteller_name:$("legacy-storyteller").value.trim(),story_date:$("legacy-story-date").value||null,created_by:user.id});if(error)throw error;e.target.reset();await loadPhase15();message("Family story preserved.");}catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{
+    const media=e.target.closest("[data-legacy-media-delete]"),timeline=e.target.closest("[data-legacy-timeline-delete]"),story=e.target.closest("[data-legacy-story-delete]");
+    try{
+      if(media){const {error}=await client.from("family_archive_media").delete().eq("id",media.dataset.legacyMediaDelete).eq("family_id",activeFamily.id);if(error)throw error;const removed=await client.storage.from("family-memories").remove([media.dataset.legacyPath]);if(removed.error)console.warn(removed.error);await loadPhase15();message("Archive item removed.");}
+      else if(timeline){const {error}=await client.from("family_timeline_events").delete().eq("id",timeline.dataset.legacyTimelineDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase15();message("Timeline entry removed.");}
+      else if(story){const {error}=await client.from("family_stories").delete().eq("id",story.dataset.legacyStoryDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase15();message("Family story removed.");}
+    }catch(err){fail(err);}
+  });
+
   let phase14Recording=null,phase14Recorder=null,phase14Chunks=[],phase14DirectChannel=null;
   async function phase14Upload(file,kind){
     if(!file)throw new Error("Choose a file first.");
@@ -937,7 +995,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
@@ -954,7 +1012,7 @@
           if(notices.error)throw notices.error;
         }
       }
-      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); await loadPhase14(); message("Family announcement posted.");
+      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); await loadPhase14(); await loadPhase15(); message("Family announcement posted.");
     } catch(err){fail(err);}
   });
   $("invitation-form").addEventListener("submit",async e=>{
