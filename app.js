@@ -64,6 +64,8 @@
     $("care-date").value=localToday();
     await loadPhase4();
     await loadPhase5();
+    await loadPhase6();
+    await loadPhase7();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -90,6 +92,8 @@
       $("care-date").value=localToday();
       await loadPhase4();
       await loadPhase5();
+      await loadPhase6();
+      await loadPhase7();
     };
   }
   async function loadDashboard() {
@@ -409,6 +413,40 @@
   $("tradition-form").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await client.from("family_traditions").insert({family_id:activeFamily.id,title:$("tradition-title").value.trim(),description:$("tradition-description").value.trim(),season:$("tradition-season").value.trim()||"Anytime",tradition_date:$("tradition-date").value||null,repeats_annually:$("tradition-repeat").checked,created_by:user.id});if(error)throw error;e.target.reset();$("tradition-repeat").checked=true;await loadPhase6();message("Tradition saved.");}catch(err){fail(err);}});
   document.addEventListener("click",async e=>{const sd=e.target.closest("[data-sd-delete]"),wd=e.target.closest("[data-wish-delete]"),wr=e.target.closest("[data-wish-received]"),td=e.target.closest("[data-tradition-delete]");try{if(sd){const {error}=await client.from("family_special_dates").delete().eq("id",sd.dataset.sdDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Date removed.");}if(wd){const {error}=await client.from("family_wishlists").delete().eq("id",wd.dataset.wishDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Wish removed.");}if(wr){const {error}=await client.from("family_wishlists").update({status:"received"}).eq("id",wr.dataset.wishReceived).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Marked received.");}if(td){const {error}=await client.from("family_traditions").delete().eq("id",td.dataset.traditionDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Tradition removed.");}}catch(err){fail(err);}});
 
+
+  const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(value)||0);
+  const financeAdult=()=>!!activeFamily&&["owner","admin","adult"].includes(activeFamily.role);
+  async function loadPhase7(){
+    const section=$("family-finance");if(!section)return;
+    section.classList.toggle("finance-hidden",!financeAdult());
+    if(!financeAdult())return;
+    const fid=activeFamily.id,month=$("budget-month").value||localToday().slice(0,7),monthStart=month+"-01",monthEnd=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).toISOString().slice(0,10);
+    const [budgets,entries,bills,savings]=await Promise.all([
+      client.from("family_monthly_budgets").select("id,month_start,category,planned_amount").eq("family_id",fid).eq("month_start",monthStart).order("category"),
+      client.from("family_budget_entries").select("id,entry_type,category,amount,entry_date,description,created_by").eq("family_id",fid).gte("entry_date",monthStart).lte("entry_date",monthEnd).order("entry_date",{ascending:false}).limit(100),
+      client.from("family_bills").select("id,title,amount,due_date,recurrence,status,paid_at,notes").eq("family_id",fid).order("due_date").limit(100),
+      client.from("family_savings_goals").select("id,title,target_amount,current_amount,target_date,notes").eq("family_id",fid).order("target_date")]);
+    for(const result of [budgets,entries,bills,savings])if(result.error)throw result.error;
+    const planned=budgets.data.reduce((s,x)=>s+Number(x.planned_amount),0),spent=entries.data.filter(x=>x.entry_type==="expense").reduce((s,x)=>s+Number(x.amount),0),income=entries.data.filter(x=>x.entry_type==="income").reduce((s,x)=>s+Number(x.amount),0);
+    $("finance-planned").textContent=money(planned);$("finance-spent").textContent=money(spent);$("finance-income").textContent=money(income);$("finance-remaining").textContent=money(planned-spent);
+    $("budget-count").textContent=budgets.data.length+" categories";
+    $("budget-list").innerHTML=budgets.data.map(x=>{const actual=entries.data.filter(e=>e.entry_type==="expense"&&e.category.toLowerCase()===x.category.toLowerCase()).reduce((s,e)=>s+Number(e.amount),0),pct=Number(x.planned_amount)>0?Math.min(100,actual/Number(x.planned_amount)*100):0;return '<div class="finance-row"><div class="finance-row-main"><strong>'+escapeHtml(x.category)+'</strong><small>'+money(actual)+' spent of '+money(x.planned_amount)+'</small><div class="finance-progress"><span style="width:'+pct+'%"></span></div></div><div class="finance-actions"><span class="finance-amount">'+money(x.planned_amount-actual)+'</span><button type="button" class="text-button small-button" data-budget-delete="'+escapeHtml(x.id)+'">×</button></div></div>';}).join("")||'<p class="muted">Add monthly categories to build your household budget.</p>';
+    $("entry-count").textContent=entries.data.length+" this month";
+    $("budget-entry-list").innerHTML=entries.data.map(x=>'<div class="finance-row"><div class="finance-row-main"><strong>'+escapeHtml(x.category)+'</strong><small>'+escapeHtml(x.entry_date)+(x.description?' · '+escapeHtml(x.description):'')+'</small></div><div class="finance-actions"><span class="finance-amount '+(x.entry_type==="income"?"finance-positive":"finance-negative")+'">'+(x.entry_type==="income"?"+":"−")+money(x.amount)+'</span><button type="button" class="text-button small-button" data-entry-delete="'+escapeHtml(x.id)+'">×</button></div></div>').join("")||'<p class="muted">No transactions recorded for this month.</p>';
+    const today=localToday();
+    $("bill-count").textContent=bills.data.filter(x=>x.status==="unpaid").length+" unpaid";
+    $("bill-list").innerHTML=bills.data.map(x=>'<div class="finance-row"><div class="finance-row-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+money(x.amount)+' · Due '+escapeHtml(x.due_date)+' · '+escapeHtml(x.recurrence.replace("_"," "))+'</small></div><div class="finance-actions"><span class="finance-status '+(x.status==="paid"?"paid":x.due_date<today?"overdue":"")+'">'+(x.status==="paid"?"Paid":x.due_date<today?"Overdue":"Unpaid")+'</span>'+(x.status==="unpaid"?'<button type="button" class="text-button small-button" data-bill-paid="'+escapeHtml(x.id)+'">Mark paid</button>':'<button type="button" class="text-button small-button" data-bill-unpaid="'+escapeHtml(x.id)+'">Undo</button>')+'<button type="button" class="text-button small-button" data-bill-delete="'+escapeHtml(x.id)+'">×</button></div></div>').join("")||'<p class="muted">No bills added yet.</p>';
+    $("savings-count").textContent=savings.data.length+" goals";
+    $("savings-list").innerHTML=savings.data.map(x=>{const pct=Math.min(100,Number(x.current_amount)/Number(x.target_amount)*100);return '<div class="finance-row"><div class="finance-row-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+money(x.current_amount)+' saved of '+money(x.target_amount)+(x.target_date?' · Target '+escapeHtml(x.target_date):'')+'</small><div class="finance-progress"><span style="width:'+pct+'%"></span></div>'+(x.notes?'<small>'+escapeHtml(x.notes)+'</small>':'')+'</div><div class="finance-actions"><span class="finance-amount">'+Math.round(pct)+'%</span><button type="button" class="text-button small-button" data-savings-add="'+escapeHtml(x.id)+'">Add funds</button><button type="button" class="text-button small-button" data-savings-delete="'+escapeHtml(x.id)+'">×</button></div></div>';}).join("")||'<p class="muted">Create a shared savings goal for something your family is looking forward to.</p>';
+  }
+  $("budget-month").value=localToday().slice(0,7);$("entry-date").value=localToday();
+  $("budget-month").addEventListener("change",()=>loadPhase7().catch(fail));
+  $("budget-form").addEventListener("submit",async e=>{e.preventDefault();try{if(!financeAdult())throw new Error("Adult family access is required.");const month=$("budget-month").value+"-01",category=$("budget-category").value.trim(),amount=Number($("budget-amount").value);const {error}=await client.from("family_monthly_budgets").upsert({family_id:activeFamily.id,month_start:month,category,planned_amount:amount,created_by:user.id},{onConflict:"family_id,month_start,category"});if(error)throw error;e.target.reset();$("budget-month").value=month.slice(0,7);await loadPhase7();message("Budget category saved.");}catch(err){fail(err);}});
+  $("budget-entry-form").addEventListener("submit",async e=>{e.preventDefault();try{if(!financeAdult())throw new Error("Adult family access is required.");const {error}=await client.from("family_budget_entries").insert({family_id:activeFamily.id,entry_type:$("entry-type").value,category:$("entry-category").value.trim(),amount:Number($("entry-amount").value),entry_date:$("entry-date").value,description:$("entry-description").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();$("entry-date").value=localToday();await loadPhase7();message("Transaction recorded.");}catch(err){fail(err);}});
+  $("bill-form").addEventListener("submit",async e=>{e.preventDefault();try{if(!financeAdult())throw new Error("Adult family access is required.");const {error}=await client.from("family_bills").insert({family_id:activeFamily.id,title:$("bill-title").value.trim(),amount:Number($("bill-amount").value),due_date:$("bill-due").value,recurrence:$("bill-recurrence").value,notes:$("bill-notes").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();await loadPhase7();message("Bill added.");}catch(err){fail(err);}});
+  $("savings-form").addEventListener("submit",async e=>{e.preventDefault();try{if(!financeAdult())throw new Error("Adult family access is required.");const {error}=await client.from("family_savings_goals").insert({family_id:activeFamily.id,title:$("savings-title").value.trim(),target_amount:Number($("savings-target").value),current_amount:Number($("savings-current").value||0),target_date:$("savings-date").value||null,notes:$("savings-notes").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();$("savings-current").value="0";await loadPhase7();message("Savings goal created.");}catch(err){fail(err);}});
+  document.addEventListener("click",async e=>{const bd=e.target.closest("[data-budget-delete]"),ed=e.target.closest("[data-entry-delete]"),bp=e.target.closest("[data-bill-paid]"),bu=e.target.closest("[data-bill-unpaid]"),bx=e.target.closest("[data-bill-delete]"),sa=e.target.closest("[data-savings-add]"),sx=e.target.closest("[data-savings-delete]");try{if(bd){const {error}=await client.from("family_monthly_budgets").delete().eq("id",bd.dataset.budgetDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Budget category removed.");}if(ed){const {error}=await client.from("family_budget_entries").delete().eq("id",ed.dataset.entryDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Transaction removed.");}if(bp||bu){const id=(bp||bu).dataset.billPaid||(bp||bu).dataset.billUnpaid,{error}=await client.from("family_bills").update({status:bp?"paid":"unpaid",paid_at:bp?new Date().toISOString():null}).eq("id",id).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message(bp?"Bill marked paid.":"Payment status reset.");}if(bx){const {error}=await client.from("family_bills").delete().eq("id",bx.dataset.billDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Bill removed.");}if(sa){const amount=Number(prompt("How much would you like to add to this savings goal?"));if(!Number.isFinite(amount)||amount<=0)return;const {data,error}=await client.from("family_savings_goals").select("current_amount").eq("id",sa.dataset.savingsAdd).eq("family_id",activeFamily.id).single();if(error)throw error;const updated=await client.from("family_savings_goals").update({current_amount:Number(data.current_amount)+amount}).eq("id",sa.dataset.savingsAdd).eq("family_id",activeFamily.id);if(updated.error)throw updated.error;await loadPhase7();message("Savings progress updated.");}if(sx){const {error}=await client.from("family_savings_goals").delete().eq("id",sx.dataset.savingsDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Savings goal removed.");}}catch(err){fail(err);}});
+
   async function loadPhase5(){
     if(!activeFamily||!user)return;
     const fid=activeFamily.id,today=localToday(),now=new Date().toISOString();
@@ -489,7 +527,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
@@ -506,7 +544,7 @@
           if(notices.error)throw notices.error;
         }
       }
-      e.target.reset(); await loadDashboard(); await loadPhase5(); message("Family announcement posted.");
+      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); message("Family announcement posted.");
     } catch(err){fail(err);}
   });
   $("invitation-form").addEventListener("submit",async e=>{
