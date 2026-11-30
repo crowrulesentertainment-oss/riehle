@@ -1,4 +1,4 @@
-const CACHE_NAME = "riehle-family-shell-v39";
+const CACHE_NAME = "riehle-family-shell-v40";
 const APP_SHELL = [
   "/riehle/",
   "/riehle/index.html",
@@ -20,17 +20,50 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith("/riehle/")) return;
+
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put("/riehle/index.html", response.clone()));
-      return response;
-    }).catch(async () => (await caches.match("/riehle/index.html")) || (await caches.match("/riehle/"))));
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          // Clone immediately, then cache the independent body before returning
+          // the original response to the browser.
+          const cacheCopy = response.clone();
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put("/riehle/index.html", cacheCopy);
+          } catch (cacheError) {
+            console.warn("Riehle offline page cache skipped:", cacheError);
+          }
+        }
+        return response;
+      } catch (networkError) {
+        return (await caches.match("/riehle/index.html")) ||
+          (await caches.match("/riehle/")) ||
+          new Response("You are offline. Please reconnect and try again.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+      }
+    })());
     return;
   }
+
   if (APP_SHELL.some(path => url.pathname === path.split("?")[0])) {
-    event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) {
+        const cacheCopy = response.clone();
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, cacheCopy);
+        } catch (cacheError) {
+          console.warn("Riehle asset cache skipped:", cacheError);
+        }
+      }
       return response;
-    })));
+    })());
   }
 });
