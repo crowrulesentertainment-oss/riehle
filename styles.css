@@ -207,3 +207,5 @@ footer{background:#090a0b;color:#bdb19b;border-top:1px solid rgba(222,174,65,.22
 .phase3-profile-edit textarea{min-height:90px;resize:vertical}
 .phase3-relationships{margin-top:14px;padding:12px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff06}
 .phase3-relationships p{margin:7px 0 0;color:#c9c0b1;font-size:13px}
+
+.phase3-family-tree{margin-top:20px;padding:18px;border:1px solid rgba(214,174,74,.2);border-radius:14px;background:linear-gradient(145deg,#171819,#101112)}.phase3-family-tree h3{margin:5px 0 14px;color:#f4d98e;font-family:Georgia,serif;font-size:21px}.phase3-tree-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.phase3-tree-person{display:grid;gap:6px;padding:12px;border:1px solid #ffffff20;border-top:2px solid #caa34c;border-radius:9px;background:#ffffff06}.phase3-tree-person strong{color:#f3e6c4}.phase3-tree-person small{color:#b9b0a0;line-height:1.5}
