@@ -141,3 +141,9 @@ footer{background:#090a0b;color:#bdb19b;border-top:1px solid rgba(222,174,65,.22
 .crest-seal{width:150px;height:150px;border:0;border-radius:14px;padding:0;overflow:hidden;background:#050506;box-shadow:0 0 0 2px #d7aa43,0 0 0 6px rgba(143,29,29,.7),0 16px 42px #0009}
 .crest-seal img{display:block;width:100%;height:100%;object-fit:cover}
 @media(max-width:760px){.brand-mark{width:46px;height:46px}.crest-seal{display:none}}
+
+/* Multi-page family navigation and route isolation */
+.page-route-hidden{display:none!important}
+.site-navigation a.active{color:#f5d477;border-bottom-color:#b52c2d;background:linear-gradient(0deg,rgba(181,44,45,.12),transparent)}
+.site-navigation a:focus-visible{outline:2px solid #f0c65a;outline-offset:-3px;border-radius:5px}
+@media(max-width:760px){.site-navigation-inner{padding-bottom:1px}.site-navigation a{font-size:10px}}
