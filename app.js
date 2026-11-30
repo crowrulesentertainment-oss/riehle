@@ -39,7 +39,7 @@
     $("auth-message").textContent="";
   }
   const memberLoginEmail=name=>{
-    const login=String(name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\\.+|\\.+$/g,"");
+    const login=String(name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"");
     if(login.length<2||login.length>40)throw new Error("Enter the family name assigned in your invitation.");
     return login+"@members.riehle.invalid";
   };
@@ -87,12 +87,13 @@
     show("dashboard-view");
   }
   async function handleInvitation() {
-    const hash = new URLSearchParams(location.hash.replace(/^#/,""));
-    const token = hash.get("invite");
-    if (!token) return;
-    history.replaceState(null, "", location.pathname + location.search);
-    const { data, error } = await client.rpc("accept_family_invitation",{p_token:token});
-    if (error) throw error;
+    const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+    const token=hash.get("invite");
+    if(!token)return;
+    const {data,error}=await client.rpc("accept_family_invitation",{p_token:token});
+    if(error)throw error;
+    invitationFamilyId=data;
+    history.replaceState(null,"",location.pathname+location.search);
     message("Your invitation was accepted. Welcome to the family!");
   }
   function renderFamilySwitcher() {
@@ -131,8 +132,8 @@
     $("member-list").innerHTML = members.data.map(m=>`<div class="member-row"><div class="avatar">${escapeHtml(initials(m.display_name))}</div><div class="member-info"><strong>${escapeHtml(m.display_name)}</strong><small>Joined ${niceDate(m.joined_at)}</small></div><span class="role-tag">${escapeHtml(m.role)}</span></div>`).join("") || '<p class="muted">No members yet.</p>';
     $("announcement-list").innerHTML = announcements.data.map(a=>`<div class="announcement-item"><span class="priority ${a.priority==="urgent"?"urgent":""}">${escapeHtml(a.priority)}</span><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.body)}</p><span class="meta">${niceDate(a.created_at)}</span></div>`).join("") || '<p class="muted">No announcements yet. Share the first family update.</p>';
     $("invitation-list").innerHTML = invitations.data.map(i=>`<div class="invite-row"><div class="member-info"><strong>${escapeHtml(i.display_name||i.login_name||"Family invitation")}</strong><small>${i.accepted_at?"Accepted":i.revoked_at?"Revoked":new Date(i.expires_at)<new Date()?"Expired":"Awaiting response"} · ${escapeHtml(i.role)}</small></div></div>`).join("");
-    const canAdmin = ["owner","admin"].includes(activeFamily.role);
-    $("invitation-form").closest("details").classList.toggle("hidden",!canAdmin);
+    const canAdmin=activeFamily.role==="owner";
+    $("family-invitations").classList.toggle("hidden",!canAdmin);
     $("announcement-form").classList.toggle("hidden",!["owner","admin","adult"].includes(activeFamily.role));
   }
 
