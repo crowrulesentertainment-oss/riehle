@@ -488,6 +488,6 @@ $("#signUpForm")?.addEventListener("submit",async e=>{e.preventDefault();const f
 }
 async function start(){$("#app").innerHTML='<div class="loading"><span>✦</span><h1>Welcome home.</h1><p>Loading the family space…</p></div>';try{if(!token&&refreshToken)await refreshAuthSession();if(!token){renderAuthGate();return}const me=await call("membership_me");adminName=me.displayName;role=me.role;authEmail=me.email;authMemberId=me.memberId||"";sessionStorage.setItem("riehle_display_name",adminName);sessionStorage.setItem("riehle_role",role);sessionStorage.setItem("riehle_email",authEmail);sessionStorage.setItem("riehle_member_id",authMemberId);await refresh()}catch(e){clearAuth();renderAuthGate()}}
 start();
-if(page!=="admin")setInterval(()=>{if(document.visibilityState==="visible")refresh().catch(()=>{})},45000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&page!=="admin")refresh().catch(()=>{})});
+// Automatic background polling and tab-focus refresh are intentionally disabled sitewide.
+// Data loads on initial startup and through explicit user actions only.
 })();
