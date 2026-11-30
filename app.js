@@ -83,7 +83,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase21();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -113,7 +113,7 @@
       await loadPhase5();
       await loadPhase6();
       await loadPhase7();
-      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21();
+      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22();
     };
   }
   async function loadDashboard() {
@@ -689,6 +689,48 @@ document.addEventListener("click",async e=>{const v=e.target.closest("[data-phas
     else if(c)r=await client.from("family_trip_checklist").update({is_done:c.dataset.done!=="true"}).eq("id",c.dataset.phase20CheckToggle).eq("family_id",activeFamily.id);
     else return;if(r.error)throw r.error;await loadPhase20();}catch(err){fail(err);}
   });
+
+  async function loadPhase22(){
+    if(!activeFamily||!user)return;
+    const fid=activeFamily.id,adult=["owner","admin","adult"].includes(activeFamily.role);
+    const [plans,steps,members]=await Promise.all([
+      client.from("family_future_plans").select("*").eq("family_id",fid).order("created_at",{ascending:false}),
+      client.from("family_future_project_steps").select("*").eq("family_id",fid).order("due_date",{ascending:true}),
+      client.from("family_members").select("user_id,display_name,role").eq("family_id",fid).eq("status","active").order("display_name")
+    ]);
+    for(const r of [plans,steps,members])if(r.error)throw r.error;
+    const people=members.data,visiblePeople=adult?people:people.filter(m=>m.user_id===user.id);
+    const memberOpts=visiblePeople.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    $("phase22-assignee").innerHTML='<option value="">Shared family plan</option>'+memberOpts;
+    $("phase22-step-assignee").innerHTML='<option value="">Unassigned</option>'+memberOpts;
+    const name=id=>people.find(m=>m.user_id===id)?.display_name||"Family member";
+    const labels={dream:"Family dream",bucket_list:"Bucket list",vision:"Vision board",project:"Family project",milestone:"Personal milestone"};
+    const statusLabels={planned:"Planned",in_progress:"In progress",completed:"Completed",paused:"Paused"};
+    const planById=id=>plans.data.find(p=>p.id===id);
+    const stepMarkup=step=>'<article class="phase22-step '+(step.is_completed?'is-done':'')+'"><label class="phase22-step-check"><input type="checkbox" data-phase22-step-toggle="'+step.id+'" '+(step.is_completed?'checked':'')+'><span>'+escapeHtml(step.title)+'</span></label><small>'+(step.assigned_to?escapeHtml(name(step.assigned_to)):"Unassigned")+(step.due_date?' · Due '+escapeHtml(step.due_date):'')+'</small>'+(adult||step.created_by===user.id?'<button class="text-button" data-phase22-step-delete="'+step.id+'">Remove</button>':'')+'</article>';
+    const selectedType=$("phase22-filter").value,selectedStatus=$("phase22-status-filter").value;
+    const filtered=plans.data.filter(p=>(selectedType==="all"||p.plan_type===selectedType)&&(selectedStatus==="all"||p.status===selectedStatus));
+    $("phase22-plan-list").innerHTML=filtered.map(p=>{
+      const psteps=steps.data.filter(s=>s.plan_id===p.id),done=psteps.filter(s=>s.is_completed).length;
+      return '<article class="phase22-plan-card">'+(p.image_url?'<img class="phase22-inspiration" src="'+escapeHtml(p.image_url)+'" alt="Inspiration for '+escapeHtml(p.title)+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<div class="phase22-plan-head"><div><span class="phase22-type">'+escapeHtml(labels[p.plan_type]||p.plan_type)+'</span><h4>'+escapeHtml(p.title)+'</h4></div><span class="phase22-status">'+escapeHtml(statusLabels[p.status]||p.status)+'</span></div>'+(p.description?'<p>'+escapeHtml(p.description)+'</p>':'')+'<small>'+escapeHtml(p.category)+' · '+escapeHtml(p.assigned_to?name(p.assigned_to):"Shared family plan")+(p.target_date?' · Target '+escapeHtml(p.target_date):'')+'</small><div class="phase22-progress"><span style="width:'+p.progress+'%"></span></div><div class="phase22-progress-row"><small>'+p.progress+'% progress</small><small>'+done+'/'+psteps.length+' steps complete</small></div><div class="phase22-actions">'+(adult||p.created_by===user.id||p.assigned_to===user.id?'<button class="text-button" data-phase22-progress="'+p.id+'" data-progress="'+p.progress+'">+10% progress</button>':'')+(adult||p.created_by===user.id?'<button class="text-button" data-phase22-status="'+p.id+'">Change status</button><button class="text-button" data-phase22-delete="'+p.id+'">Remove</button>':'')+'</div>'+(psteps.length?'<div class="phase22-nested-steps"><strong>Project steps</strong>'+psteps.map(stepMarkup).join("")+'</div>':'')+'</article>';
+    }).join("")||'<p class="muted">No plans in this view yet. Add a dream or goal to get started.</p>';
+    const available=plans.data.filter(p=>p.plan_type==="project"&&p.status!=="completed");
+    $("phase22-step-plan").innerHTML=available.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.title)+'</option>').join("")||'<option value="">Create a family project first</option>';
+    const openSteps=steps.data.filter(s=>!s.is_completed);
+    $("phase22-step-list").innerHTML=openSteps.map(step=>'<article class="phase22-step"><label class="phase22-step-check"><input type="checkbox" data-phase22-step-toggle="'+step.id+'"><span>'+escapeHtml(step.title)+'</span></label><small>'+escapeHtml(planById(step.plan_id)?.title||"Family project")+' · '+(step.assigned_to?escapeHtml(name(step.assigned_to)):"Unassigned")+(step.due_date?' · '+escapeHtml(step.due_date):'')+'</small>'+(adult||step.created_by===user.id?'<button class="text-button" data-phase22-step-delete="'+step.id+'">Remove</button>':'')+'</article>').join("")||'<p class="muted">No outstanding project steps.</p>';
+    const milestones=plans.data.filter(p=>p.status==="completed"||p.plan_type==="milestone");
+    $("phase22-milestone-list").innerHTML=milestones.map(p=>'<article class="phase22-milestone"><strong>✧ '+escapeHtml(p.title)+'</strong><small>'+escapeHtml(labels[p.plan_type]||p.plan_type)+' · '+escapeHtml(p.assigned_to?name(p.assigned_to):"Family")+(p.target_date?' · '+escapeHtml(p.target_date):'')+'</small></article>').join("")||'<p class="muted">Your family milestones will appear here.</p>';
+    $("phase22-total").textContent=plans.data.length;
+    $("phase22-active").textContent=plans.data.filter(p=>p.status==="in_progress").length;
+    $("phase22-complete").textContent=plans.data.filter(p=>p.status==="completed").length;
+    $("phase22-steps").textContent=openSteps.length;
+  }
+  $("phase22-plan-form").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await client.from("family_future_plans").insert({family_id:activeFamily.id,plan_type:$("phase22-type").value,title:$("phase22-title").value.trim(),description:$("phase22-description").value.trim(),category:$("phase22-category").value,assigned_to:$("phase22-assignee").value||null,target_date:$("phase22-date").value||null,progress:Math.max(0,Math.min(100,Number($("phase22-progress").value)||0)),image_url:$("phase22-image").value.trim()||null,status:Number($("phase22-progress").value)>=100?"completed":"planned",created_by:user.id});if(error)throw error;e.target.reset();$("phase22-progress").value=0;await loadPhase22();message("Your family plan has been saved.");}catch(err){fail(err);}});
+  $("phase22-step-form").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await client.from("family_future_project_steps").insert({family_id:activeFamily.id,plan_id:$("phase22-step-plan").value,title:$("phase22-step-title").value.trim(),assigned_to:$("phase22-step-assignee").value||null,due_date:$("phase22-step-date").value||null,created_by:user.id});if(error)throw error;e.target.reset();await loadPhase22();message("Project step added.");}catch(err){fail(err);}});
+  $("phase22-filter").addEventListener("change",loadPhase22);
+  $("phase22-status-filter").addEventListener("change",loadPhase22);
+  document.addEventListener("click",async e=>{const progress=e.target.closest("[data-phase22-progress]"),status=e.target.closest("[data-phase22-status]"),del=e.target.closest("[data-phase22-delete]"),stepDel=e.target.closest("[data-phase22-step-delete]");try{let r;if(progress){const n=Math.min(100,Number(progress.dataset.progress)+10);r=await client.from("family_future_plans").update({progress:n,status:n===100?"completed":"in_progress"}).eq("id",progress.dataset.phase22Progress).eq("family_id",activeFamily.id);}else if(status){const p=(await client.from("family_future_plans").select("status").eq("id",status.dataset.phase22Status).eq("family_id",activeFamily.id).single()).data;if(!p)return;const next={planned:"in_progress",in_progress:"paused",paused:"completed",completed:"planned"}[p.status];r=await client.from("family_future_plans").update({status:next,progress:next==="completed"?100:0}).eq("id",status.dataset.phase22Status).eq("family_id",activeFamily.id);}else if(del)r=await client.from("family_future_plans").delete().eq("id",del.dataset.phase22Delete).eq("family_id",activeFamily.id);else if(stepDel)r=await client.from("family_future_project_steps").delete().eq("id",stepDel.dataset.phase22StepDelete).eq("family_id",activeFamily.id);else return;if(r.error)throw r.error;await loadPhase22();}catch(err){fail(err);}});
+  document.addEventListener("change",async e=>{const t=e.target.closest("[data-phase22-step-toggle]");if(!t)return;try{const {error}=await client.from("family_future_project_steps").update({is_completed:t.checked}).eq("id",t.dataset.phase22StepToggle).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase22();}catch(err){fail(err);}});
 
   async function loadPhase21(){
     if(!activeFamily||!user)return;
