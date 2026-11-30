@@ -90,7 +90,40 @@
         <div><div class="eyebrow">YOUR FAMILY HOME</div><h1 id="family-heading">Welcome home</h1><p id="member-greeting" class="lead">A place to plan, share and stay connected.</p></div>
         <div class="hero-seal">R<span>FAMILY</span></div>
       </div>
-      <section id="personal-dashboard" class="personal-dashboard">
+
+      <section class="panel phase12-panel" id="personalization-section">
+        <div class="card-top"><div><div class="eyebrow">PHASE 12 · MAKE IT YOURS</div><h2>Personalize your family space</h2></div><span class="soft-icon">✧</span></div>
+        <p class="muted">Choose your own colors, dashboard cards, profile details and favorite shortcuts. These preferences are private to your account in this family.</p>
+        <form id="personalization-form" class="household-form">
+          <div class="phase12-grid">
+            <label>Display name<input id="pref-display-name" maxlength="100" placeholder="How your family sees you"></label>
+            <label>Profile photo URL<input id="pref-avatar-url" type="url" maxlength="500" placeholder="https://… (optional)"></label>
+            <label>Personal theme<select id="pref-theme"><option value="classic">Classic family</option><option value="sage">Garden sage</option><option value="rose">Warm rose</option><option value="midnight">Midnight</option></select></label>
+            <label>Dashboard spacing<select id="pref-density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+          </div>
+          <div class="phase12-subhead"><strong>My dashboard cards</strong><span class="meta">Choose what appears on your personal dashboard</span></div>
+          <div class="phase12-widget-grid">
+            <label><input type="checkbox" data-pref-widget="tasks"> My open tasks</label>
+            <label><input type="checkbox" data-pref-widget="goals"> My active goals</label>
+            <label><input type="checkbox" data-pref-widget="agenda"> My daily agenda</label>
+            <label><input type="checkbox" data-pref-widget="reminders"> My reminders</label>
+            <label><input type="checkbox" data-pref-widget="notifications"> My notifications</label>
+            <label><input type="checkbox" data-pref-widget="activity"> Family activity</label>
+          </div>
+          <div class="phase12-subhead"><strong>Favorite shortcuts</strong><span class="meta">Pick up to six quick links</span></div>
+          <div class="phase12-widget-grid">
+            <label><input type="checkbox" data-pref-shortcut="#chores-section"> Chores & cleaning</label>
+            <label><input type="checkbox" data-pref-shortcut="#calendar-section"> Family calendar</label>
+            <label><input type="checkbox" data-pref-shortcut="#goals-section"> Goals & resolutions</label>
+            <label><input type="checkbox" data-pref-shortcut="#meals-section"> Meals & groceries</label>
+            <label><input type="checkbox" data-pref-shortcut="#memories-section"> Photos & memories</label>
+            <label><input type="checkbox" data-pref-shortcut="#family-reminders"> Family reminders</label>
+          </div>
+          <button class="button button-primary" type="submit">Save my preferences</button>
+        </form>
+        <div id="personal-shortcuts" class="phase12-shortcuts" aria-live="polite"></div>
+      </section>
+\n      <section id="personal-dashboard" class="personal-dashboard">
         <div class="section-heading personal-heading"><div><div class="eyebrow">PHASE 5 · YOUR PERSONAL SPACE</div><h2>My day at a glance</h2></div><p>A personal view of your family plans, responsibilities and reminders.</p></div>
         <div class="personal-stats">
           <article class="personal-stat"><span>☷</span><strong id="my-chore-count">—</strong><small>My open tasks</small></article>
