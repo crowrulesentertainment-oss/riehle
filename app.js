@@ -376,8 +376,10 @@
   async function loadPhase5(){
     if(!activeFamily||!user)return;
     const fid=activeFamily.id,today=localToday(),now=new Date().toISOString();
-    const [chores,goals,events,meals,reminders,notifications,activity,members]=await Promise.all([
+    const [chores,completions,homeTasks,goals,events,meals,reminders,notifications,activity,members]=await Promise.all([
       client.from("family_chores").select("id,title,category,due_date,recurrence").eq("family_id",fid).eq("assigned_to",user.id).eq("is_active",true).order("due_date",{ascending:true}).limit(20),
+      client.from("family_chore_completions").select("chore_id,completion_date").eq("family_id",fid).order("created_at",{ascending:false}).limit(300),
+      client.from("family_home_tasks").select("id,title,category,due_date,status").eq("family_id",fid).eq("assigned_to",user.id).neq("status","completed").order("due_date",{ascending:true}).limit(20),
       client.from("family_goals").select("id,title,target_date,progress,goal_type").eq("family_id",fid).eq("assigned_to",user.id).neq("status","completed").order("target_date",{ascending:true}).limit(20),
       client.from("family_events").select("id,title,event_type,starts_at,location").eq("family_id",fid).gte("starts_at",now).order("starts_at").limit(8),
       client.from("family_meal_plans").select("id,title,meal_type,plan_date").eq("family_id",fid).eq("plan_date",today).order("meal_type"),
@@ -386,10 +388,13 @@
       client.from("family_activity_log").select("id,actor_user_id,activity_type,summary,created_at").eq("family_id",fid).order("created_at",{ascending:false}).limit(10),
       client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active")
     ]);
-    for(const result of [chores,goals,events,meals,reminders,notifications,activity,members])if(result.error)throw result.error;
+    for(const result of [chores,completions,homeTasks,goals,events,meals,reminders,notifications,activity,members])if(result.error)throw result.error;
+    const latestCompletion=new Map();completions.data.forEach(x=>{if(!latestCompletion.has(x.chore_id))latestCompletion.set(x.chore_id,x.completion_date);});
+    const todayDate=new Date(today+"T00:00:00Z");
+    const openChores=chores.data.filter(c=>{const last=latestCompletion.get(c.id);if(!last)return true;if(c.recurrence==="one_time")return false;if(c.recurrence==="daily")return last!==today;const lastDate=new Date(last+"T00:00:00Z");if(c.recurrence==="weekly")return Math.floor((todayDate-lastDate)/86400000)>=7;if(c.recurrence==="monthly")return last.slice(0,7)!==today.slice(0,7);return true;});
     const openReminders=reminders.data.filter(x=>!x.completed_at);
     const unread=notifications.data.filter(x=>!x.read_at);
-    $("my-chore-count").textContent=chores.data.length;
+    $("my-chore-count").textContent=openChores.length+homeTasks.data.length;
     $("my-goal-count").textContent=goals.data.length;
     $("my-event-count").textContent=events.data.length;
     $("my-unread-count").textContent=unread.length;
@@ -397,7 +402,8 @@
     const timeLabel=value=>new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",month:"short",day:"numeric"}).format(new Date(value));
     const agenda=[];
     meals.data.forEach(m=>agenda.push({sort:m.meal_type==="breakfast"?1:m.meal_type==="lunch"?2:m.meal_type==="dinner"?3:4,title:m.title,meta:"Today's "+m.meal_type,kind:"Meal"}));
-    chores.data.filter(c=>!c.due_date||c.due_date<=today).forEach(c=>agenda.push({sort:5,title:c.title,meta:"Chore"+(c.due_date?" · Due "+dateLabel(c.due_date):" · No due date"),kind:"Chore"}));
+    openChores.filter(c=>!c.due_date||c.due_date<=today).forEach(c=>agenda.push({sort:5,title:c.title,meta:"Chore"+(c.due_date?" · Due "+dateLabel(c.due_date):" · No due date"),kind:"Chore"}));
+    homeTasks.data.filter(t=>!t.due_date||t.due_date<=today).forEach(t=>agenda.push({sort:5,title:t.title,meta:"Home task · "+t.category+(t.due_date?" · Due "+dateLabel(t.due_date):""),kind:"Home"}));
     goals.data.filter(g=>g.target_date===today).forEach(g=>agenda.push({sort:6,title:g.title,meta:"Goal due today · "+g.progress+"% complete",kind:"Goal"}));
     events.data.filter(ev=>ev.starts_at.slice(0,10)===today).forEach(ev=>agenda.push({sort:7,title:ev.title,meta:timeLabel(ev.starts_at)+" · "+ev.event_type,kind:"Event"}));
     openReminders.filter(r=>r.remind_at&&r.remind_at.slice(0,10)===today).forEach(r=>agenda.push({sort:8,title:r.title,meta:"Reminder · "+timeLabel(r.remind_at),kind:"Reminder"}));
