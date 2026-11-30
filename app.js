@@ -66,7 +66,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -119,7 +119,58 @@
     $("announcement-form").classList.toggle("hidden",!["owner","admin","adult"].includes(activeFamily.role));
   }
 
-  const localToday = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+
+  const phase12DefaultWidgets={tasks:true,goals:true,agenda:true,reminders:true,notifications:true,activity:true};
+  const phase12DefaultShortcuts=["#chores-section","#calendar-section","#goals-section","#meals-section"];
+  let phase12Preferences=null;
+  const phase12Targets={tasks:"my-chore-count",goals:"my-goal-count",agenda:"my-agenda",reminders:"my-reminders",notifications:"my-notifications",activity:"family-activity-feed"};
+  function applyPhase12Preferences(){
+    const p=phase12Preferences||{};
+    document.body.classList.remove("theme-sage","theme-rose","theme-midnight","density-compact");
+    if(p.theme&&p.theme!=="classic")document.body.classList.add("theme-"+p.theme);
+    if(p.dashboard_density==="compact")document.body.classList.add("density-compact");
+    Object.entries(phase12Targets).forEach(([key,id])=>{
+      const el=$(id); if(!el)return;
+      const target=key==="tasks"||key==="goals"?el.closest(".personal-stat"):el.closest(".household-panel");
+      if(target)target.classList.toggle("hidden",p.widgets?.[key]===false);
+    });
+    const shortcuts=Array.isArray(p.shortcuts)?p.shortcuts:phase12DefaultShortcuts;
+    $("personal-shortcuts").innerHTML=shortcuts.map(href=>{
+      const link=document.querySelector('.module-link[href="'+href+'"], a[href="'+href+'"]');
+      return link?'<a class="button button-quiet" href="'+href+'">'+escapeHtml(link.querySelector("h3")?.textContent||link.textContent.trim())+'</a>':"";
+    }).join("");
+  }
+  async function loadPhase12(){
+    if(!activeFamily||!user)return;
+    const {data,error}=await client.from("family_member_preferences").select("display_name,avatar_url,theme,dashboard_density,widgets,shortcuts").eq("family_id",activeFamily.id).eq("user_id",user.id).maybeSingle();
+    if(error)throw error;
+    phase12Preferences=data||{display_name:activeFamily.memberName,avatar_url:"",theme:"classic",dashboard_density:"comfortable",widgets:phase12DefaultWidgets,shortcuts:phase12DefaultShortcuts};
+    const p=phase12Preferences;
+    $("pref-display-name").value=p.display_name||activeFamily.memberName||"";
+    $("pref-avatar-url").value=p.avatar_url||"";
+    $("pref-theme").value=p.theme||"classic";
+    $("pref-density").value=p.dashboard_density||"comfortable";
+    document.querySelectorAll("[data-pref-widget]").forEach(el=>el.checked=(p.widgets||phase12DefaultWidgets)[el.dataset.prefWidget]!==false);
+    document.querySelectorAll("[data-pref-shortcut]").forEach(el=>el.checked=(p.shortcuts||phase12DefaultShortcuts).includes(el.dataset.prefShortcut));
+    applyPhase12Preferences();
+    const avatar=$("profile-avatar-preview");
+    if(avatar)avatar.src=p.avatar_url||"";
+  }
+  $("personalization-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const widgets={};document.querySelectorAll("[data-pref-widget]").forEach(el=>widgets[el.dataset.prefWidget]=el.checked);
+      const shortcuts=[...document.querySelectorAll("[data-pref-shortcut]:checked")].map(el=>el.dataset.prefShortcut);
+      if(shortcuts.length>6)throw new Error("Choose no more than six shortcuts.");
+      const payload={family_id:activeFamily.id,user_id:user.id,display_name:$("pref-display-name").value.trim()||activeFamily.memberName,avatar_url:$("pref-avatar-url").value.trim(),theme:$("pref-theme").value,dashboard_density:$("pref-density").value,widgets,shortcuts,updated_at:new Date().toISOString()};
+      const {error}=await client.from("family_member_preferences").upsert(payload,{onConflict:"family_id,user_id"});
+      if(error)throw error;
+      phase12Preferences=payload;applyPhase12Preferences();
+      $("member-greeting").textContent="Welcome, "+payload.display_name+". Here’s what’s happening in your family space.";
+      message("Your personal family space has been updated.");
+    }catch(err){fail(err);}
+  });
+\n  const localToday = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
   const familyMembersCache = [];
   async function loadPhase2() {
     if (!activeFamily) return;
