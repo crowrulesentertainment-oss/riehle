@@ -1,4 +1,4 @@
-# Riehle Family Hub — Phase 9
+# Riehle Family Hub — Phase 10
 
 Private family organization platform built as a GitHub Pages static site with Supabase Auth, Postgres and Row Level Security.
 
@@ -23,7 +23,7 @@ Private family organization platform built as a GitHub Pages static site with Su
 - Family activity log
 - Responsive elegant/traditional design and light/dark theme
 
-Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private private in-app personal reminders, unread family notifications and the shared family activity feed. Family announcements from owners/admins also create in-app notifications for the rest of the family. Phase 6 adds built-in US holiday countdowns, custom family birthdays/anniversaries/milestones, personal wish lists, and a shared traditions collection. Phase 7 adds private adult-only household budgets, expense and income tracking, bill due dates and payments, and shared savings goals. Phase 8 adds family chat with Realtime updates, shared notes, polls and voting, emergency contacts, a private document library, and a family directory. Phase 9 adds owner-private health appointments, medication/refill records and wellness logs, plus shared practical caregiving tasks. Phase 9 adds owner-private health appointments, medication and refill records, personal wellness logs, and shared practical caregiving tasks.
+Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private private in-app personal reminders, unread family notifications and the shared family activity feed. Family announcements from owners/admins also create in-app notifications for the rest of the family. Phase 6 adds built-in US holiday countdowns, custom family birthdays/anniversaries/milestones, personal wish lists, and a shared traditions collection. Phase 7 adds private adult-only household budgets, expense and income tracking, bill due dates and payments, and shared savings goals. Phase 8 adds family chat with Realtime updates, shared notes, polls and voting, emergency contacts, a private document library, and a family directory. Phase 9 adds owner-private health appointments, medication and refill records, personal wellness logs, and shared practical caregiving tasks. Phase 10 adds family smart reminders assigned to everyone or one member, plus a seven-day daily briefing that combines reminders, family events, due chores and care tasks. Existing recurring chore schedules remain part of the household task system.
 
 ## Files
 
@@ -41,6 +41,7 @@ Phase 2 adds shared chores and cleaning, chore assignments and completion histor
 - `database/phase8-family-communication-reference.sql` — Phase 8 family communication, polls, contacts, documents and storage policies
 - `database/phase9-health-wellness-care-reference.sql` — Phase 9 private health records, wellness logs, caregiving tasks and RLS policies
 - `database/phase9-health-wellness-care-reference.sql` — Phase 9 health, wellness and caregiving schema and RLS policies
+- `database/phase10-family-smart-reminders-reference.sql` — Phase 10 family reminder schema, indexes and RLS policies
 
 ## Supabase setup
 
@@ -84,5 +85,5 @@ The invite link is a bearer credential. Send it privately and do not post it pub
 
 - Email delivery of invitations is not configured; the owner copies and sends the generated link.
 - Supabase Auth email confirmation and redirect settings must be verified in the Dashboard.
-- No automated email reminders or background scheduler are included yet.
+- Phase 10 reminders and the seven-day briefing are in-app and refresh when the family dashboard loads; background delivery, push notifications and automated email scheduling are not configured.
 - Production security review and a second-user invitation test are required before sharing with relatives.
