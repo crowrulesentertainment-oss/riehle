@@ -122,9 +122,19 @@
     $("chore-form").classList.toggle("hidden",!canManage);
     $("meal-form").classList.remove("hidden");
     $("grocery-form").classList.remove("hidden");
-    const completedToday=new Set(completions.data.filter(c=>c.completion_date===localToday()).map(c=>c.chore_id));
-    const completedOnce=new Set(completions.data.map(c=>c.chore_id));
-    const openChores=chores.data.filter(c=>c.recurrence==="one_time"?!completedOnce.has(c.id):!completedToday.has(c.id));
+    const latestCompletion=new Map();
+    completions.data.forEach(c=>{if(!latestCompletion.has(c.chore_id))latestCompletion.set(c.chore_id,c.completion_date);});
+    const todayDate=new Date(localToday()+"T00:00:00Z");
+    const openChores=chores.data.filter(c=>{
+      const last=latestCompletion.get(c.id);
+      if(!last)return true;
+      if(c.recurrence==="one_time")return false;
+      if(c.recurrence==="daily")return last!==localToday();
+      const lastDate=new Date(last+"T00:00:00Z");
+      if(c.recurrence==="weekly")return Math.floor((todayDate-lastDate)/86400000)>=7;
+      if(c.recurrence==="monthly")return last.slice(0,7)!==localToday().slice(0,7);
+      return true;
+    });
     $("chore-open-count").textContent=openChores.length+" open";
     $("chore-list").innerHTML=openChores.map(c=>{
       const assigned=members.data.find(m=>m.user_id===c.assigned_to);
