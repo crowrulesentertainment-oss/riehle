@@ -57,6 +57,8 @@
     activeFamily = families.find(f => f.id === invitationFamilyId) || families[0];
     renderFamilySwitcher();
     await loadDashboard();
+    $("meal-date").value=localToday();
+    await loadPhase2();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -76,6 +78,8 @@
     select.onchange = async () => {
       activeFamily = families.find(f => f.id === select.value);
       await loadDashboard();
+      $("meal-date").value=localToday();
+      await loadPhase2();
     };
   }
   async function loadDashboard() {
@@ -107,7 +111,7 @@
     const [members,chores,completions,meals,groceries]=await Promise.all([
       client.from("family_members").select("user_id,display_name,role,status").eq("family_id",fid).eq("status","active").order("display_name"),
       client.from("family_chores").select("id,title,description,category,assigned_to,recurrence,due_date,points,created_by").eq("family_id",fid).eq("is_active",true).order("due_date",{ascending:true}),
-      client.from("family_chore_completions").select("id,chore_id,completion_date,completed_by,note,created_at,family_chores(title),family_members!family_chore_completions_completed_by_fkey(display_name)").eq("family_id",fid).order("created_at",{ascending:false}).limit(8),
+      client.from("family_chore_completions").select("id,chore_id,completion_date,completed_by,note,created_at,family_chores(title),family_members!family_chore_completions_completed_by_fkey(display_name)").eq("family_id",fid).order("created_at",{ascending:false}),
       client.from("family_meal_plans").select("id,plan_date,meal_type,title,notes,recipe_url").eq("family_id",fid).gte("plan_date",localToday()).order("plan_date").order("meal_type").limit(30),
       client.from("family_grocery_items").select("id,item_name,quantity,category,list_name,is_checked,created_at").eq("family_id",fid).order("is_checked").order("category").order("item_name")
     ]);
@@ -118,14 +122,17 @@
     $("chore-form").classList.toggle("hidden",!canManage);
     $("meal-form").classList.remove("hidden");
     $("grocery-form").classList.remove("hidden");
-    $("chore-open-count").textContent=chores.data.length+" open";
-    $("chore-list").innerHTML=chores.data.map(c=>{
+    const completedToday=new Set(completions.data.filter(c=>c.completion_date===localToday()).map(c=>c.chore_id));
+    const completedOnce=new Set(completions.data.map(c=>c.chore_id));
+    const openChores=chores.data.filter(c=>c.recurrence==="one_time"?!completedOnce.has(c.id):!completedToday.has(c.id));
+    $("chore-open-count").textContent=openChores.length+" open";
+    $("chore-list").innerHTML=openChores.map(c=>{
       const assigned=members.data.find(m=>m.user_id===c.assigned_to);
       const isAssigned=c.assigned_to===user.id;
       const canComplete=!c.assigned_to||isAssigned||canManage;
       return '<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(c.title)+'</strong><small>'+escapeHtml(c.category)+' · '+escapeHtml(c.recurrence.replace("_"," "))+(assigned?' · '+escapeHtml(assigned.display_name):' · Family task')+(c.due_date?' · Due '+escapeHtml(c.due_date):'')+'</small>'+(c.description?'<p>'+escapeHtml(c.description)+'</p>':'')+'</div>'+(canComplete?'<button type="button" class="button button-quiet small-button" data-complete-chore="'+escapeHtml(c.id)+'">Complete</button>':'<span class="meta">Assigned</span>')+'</div>';
     }).join("")||'<p class="muted">No chores yet. Add the first household task.</p>';
-    $("chore-history").innerHTML=completions.data.map(c=>'<div class="history-item"><span>✓</span><div><strong>'+escapeHtml(c.family_chores?.title||"Chore completed")+'</strong><small>'+escapeHtml(c.family_members?.display_name||"Family member")+' · '+escapeHtml(c.completion_date)+'</small></div></div>').join("")||'<p class="muted">Completed chores will appear here.</p>';
+    $("chore-history").innerHTML=completions.data.slice(0,8).map(c=>'<div class="history-item"><span>✓</span><div><strong>'+escapeHtml(c.family_chores?.title||"Chore completed")+'</strong><small>'+escapeHtml(c.family_members?.display_name||"Family member")+' · '+escapeHtml(c.completion_date)+'</small></div></div>').join("")||'<p class="muted">Completed chores will appear here.</p>';
     $("meal-list").innerHTML=meals.data.map(m=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(m.title)+'</strong><small>'+escapeHtml(m.plan_date)+' · '+escapeHtml(m.meal_type)+'</small>'+(m.notes?'<p>'+escapeHtml(m.notes)+'</p>':'')+'</div><button type="button" class="text-button small-button" data-delete-meal="'+escapeHtml(m.id)+'">Remove</button></div>').join("")||'<p class="muted">No upcoming meals planned. Add one above.</p>';
     const unchecked=groceries.data.filter(g=>!g.is_checked), checked=groceries.data.filter(g=>g.is_checked);
     $("grocery-count").textContent=unchecked.length+" to buy · "+checked.length+" checked";
