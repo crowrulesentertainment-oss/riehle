@@ -560,7 +560,7 @@
       ...awards.data.map(a=>({date:new Date(a.awarded_at),title:a.title,detail:(names.get(a.member_id)||"A family member")+" · "+(Number(a.points)||0)+" points",type:"Achievement"})),
       ...completions.data.slice(0,20).map(c=>({date:new Date(c.created_at||c.completion_date),title:c.family_chores?.title||"Household task completed",detail:names.get(c.completed_by)||"Family member",type:"Chore"}))
     ].sort((a,b)=>b.date-a.date).slice(0,12);
-    $("family-highlights-list").innerHTML=highlights.map(x=>'<article class="health-record"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.type)+' · '+escapeHtml(x.detail)+' · '+escapeHtml(x.date.toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</small></article>').join("")||'<p class="muted">Your family's next highlight is waiting to happen.</p>';
+    $("family-highlights-list").innerHTML=highlights.map(x=>'<article class="health-record"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.type)+' · '+escapeHtml(x.detail)+' · '+escapeHtml(x.date.toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</small></article>').join("")||'<p class="muted">Your family&#39;s next highlight is waiting to happen.</p>';
   }
   $("family-report-range").addEventListener("change",()=>loadPhase11().catch(fail));
 
