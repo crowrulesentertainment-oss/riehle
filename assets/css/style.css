@@ -903,3 +903,15 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(211,173,104,.12),transpare
 @media(max-width:620px){.site-v3{padding-inline:12px}.site-v3 .v3-header{min-height:66px}.site-v3 .brand{font-size:10px;gap:7px}.site-v3 .brand-logo{width:37px;height:37px}.site-v3 .brand small{font-size:7px}.site-v3 .account-profile{display:none}.site-v3 .theme-toggle,.site-v3 .sign-out-v2,.v3-sidebar-toggle{padding:8px 10px;font-size:9px}.life-dashboard-hero{min-height:0;padding:26px 21px}.life-hero-symbol{flex-basis:70px;width:70px;height:70px;font-size:42px;box-shadow:0 0 0 10px rgba(255,255,255,.025)}.life-pillar-grid{grid-template-columns:1fr}.life-pillar{min-height:145px}.life-module-grid{grid-template-columns:1fr 1fr;gap:8px}.life-module-card{min-height:165px;padding:12px}.life-module-card strong{font-size:14px}.life-module-card p{font-size:10px}.life-two-col{grid-template-columns:1fr}.life-welcome{padding:23px 18px}.life-big-icon{flex-basis:60px;width:60px;height:60px;font-size:31px}.life-summary-grid{gap:7px}.life-summary-grid article{padding:11px}.life-summary-grid strong{font-size:22px}.life-form-row{grid-template-columns:1fr}.life-record{display:grid}.life-record-actions{justify-content:flex-start}.life-quick-strip{gap:12px}.life-quick-strip a{margin-left:0}.site-v3 footer{justify-content:center;font-size:8px}}
 @media(max-width:370px){.life-module-grid{grid-template-columns:1fr}.site-v3 .brand{font-size:9px}.site-v3 .theme-toggle span{display:none}.v3-sidebar-toggle .toggle-label{display:none}}
 @media(prefers-reduced-motion:reduce){.site-v3 *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Sidebar compact rail affordances */
+.v3-sidebar-toggle{font:700 12px "DM Sans",sans-serif}
+.site-v3.sidebar-collapsed .nav-dropdown>summary{position:relative;min-height:42px}
+.site-v3.sidebar-collapsed .nav-dropdown>summary:before{font-size:18px;line-height:1}
+.site-v3.sidebar-collapsed .nav-dropdown:nth-child(1)>summary:before{content:"◉"}
+.site-v3.sidebar-collapsed .nav-dropdown:nth-child(2)>summary:before{content:"⌂"}
+.site-v3.sidebar-collapsed .nav-dropdown:nth-child(3)>summary:before{content:"✧"}
+.site-v3.sidebar-collapsed .nav-dropdown:nth-child(4)>summary:before{content:"▦"}
+.site-v3.sidebar-collapsed .nav-dropdown:nth-child(5)>summary:before{content:"♡"}
+.site-v3.sidebar-collapsed .nav-dropdown:nth-child(6)>summary:before{content:"⚙"}
+.site-v3.sidebar-collapsed .nav-dropdown>summary span{display:none}
