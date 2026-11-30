@@ -485,6 +485,36 @@
             <div class="household-subhead"><strong>Our savings goals</strong><span id="savings-count" class="meta">—</span></div><div id="savings-list" class="household-list"></div>
           </section>
         </div>
+        <div class="phase16-divider"><span>PHASE 16 · SHARED HOUSEHOLD PLANNING</span></div>
+        <div class="phase16-grid">
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">SHARE THE COSTS</div><h2>Shared household expenses</h2></div><span class="soft-icon">↗</span></div>
+            <p class="muted">Record a shared purchase or household cost and divide it evenly among selected adults.</p>
+            <form id="phase16-expense-form" class="household-form">
+              <label>Expense name<input id="phase16-expense-title" maxlength="160" required placeholder="Groceries, family outing…"></label>
+              <div class="form-row"><label>Amount (USD)<input id="phase16-expense-amount" type="number" min="0.01" step="0.01" required></label><label>Date<input id="phase16-expense-date" type="date" required></label></div>
+              <div class="form-row"><label>Category<input id="phase16-expense-category" maxlength="80" placeholder="Household" value="Household"></label><label>Paid by<select id="phase16-expense-payer" required></select></label></div>
+              <label>Split evenly among (select one or more adults)<select id="phase16-expense-members" multiple size="4" required></select></label>
+              <label>Notes<input id="phase16-expense-notes" maxlength="500" placeholder="Optional details"></label>
+              <button class="button button-primary" type="submit">Save shared expense</button>
+            </form>
+            <div class="household-subhead"><strong>Shared expense history</strong><span id="phase16-expense-count" class="meta">—</span></div>
+            <div id="phase16-expense-list" class="household-list"></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">IMPORTANT FINANCIAL DATES</div><h2>Financial milestones</h2></div><span class="soft-icon">✧</span></div>
+            <p class="muted">Celebrate savings progress, debt paid off, major purchases, education, home and emergency-fund milestones.</p>
+            <form id="phase16-milestone-form" class="household-form">
+              <label>Milestone title<input id="phase16-milestone-title" maxlength="160" required placeholder="Emergency fund completed"></label>
+              <div class="form-row"><label>Type<select id="phase16-milestone-type"><option value="savings">Savings</option><option value="debt_paid">Debt paid off</option><option value="purchase">Major purchase</option><option value="home">Home</option><option value="education">Education</option><option value="emergency_fund">Emergency fund</option><option value="other">Other</option></select></label><label>Date<input id="phase16-milestone-date" type="date" required></label></div>
+              <label>Amount (optional, USD)<input id="phase16-milestone-amount" type="number" min="0" step="0.01" placeholder="0.00"></label>
+              <label>Notes<textarea id="phase16-milestone-notes" rows="3" maxlength="2000" placeholder="What this milestone means to your family…"></textarea></label>
+              <button class="button button-primary" type="submit">Save financial milestone</button>
+            </form>
+            <div class="household-subhead"><strong>Family financial history</strong><span id="phase16-milestone-count" class="meta">—</span></div>
+            <div id="phase16-milestone-list" class="household-list"></div>
+          </section>
+        </div>
       </section>
 
       <div class="section-heading" id="phase8-tools"><div><div class="eyebrow">PHASE 8 · FAMILY CONNECTION</div><h2>Stay connected</h2></div><p>A shared space for family conversations, decisions, important notes and essential information.</p></div>
