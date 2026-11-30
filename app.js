@@ -284,6 +284,9 @@
     ]);
     for (const r of [members,chores,completions,meals,groceries]) if(r.error) throw r.error;
     familyMembersCache.splice(0,familyMembersCache.length,...members.data);
+    phase3RenderMemberProfiles(members.data.map(m=>({...m,birthday:m.birthday})));
+    phase3ProfileCache=await Promise.all(profiles.data.map(async p=>{let photo_url="";if(p.photo_path){const {data}=await client.storage.from("family-profiles").createSignedUrl(p.photo_path,3600);photo_url=data?.signedUrl||"";}return {...p,photo_url};}));
+    phase3RelationshipCache=relationships.data;
     $("chore-assignee").innerHTML='<option value="">Anyone in the family</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
     const canManage=["owner","admin","adult"].includes(activeFamily.role);
     $("chore-form").classList.toggle("hidden",!canManage);
@@ -397,16 +400,18 @@
     shell.querySelectorAll("[data-calendar-shift]").forEach(b=>b.addEventListener("click",()=>{const step=Number(b.dataset.calendarShift);if(phase3CalendarView==="month")phase3CalendarDate.setMonth(phase3CalendarDate.getMonth()+step);else phase3CalendarDate.setDate(phase3CalendarDate.getDate()+step*(phase3CalendarView==="week"?7:1));phase3RenderCalendar(events);}));
     shell.querySelector("[data-calendar-today]")?.addEventListener("click",()=>{phase3CalendarDate=new Date();phase3RenderCalendar(events);});
   }
+  let phase3ProfileCache=[],phase3RelationshipCache=[];
   function phase3RenderMemberProfiles(members,memberDates=[]){
     const root=$("phase8-member-directory");if(!root)return;
-    root.innerHTML=members.map(m=>'<button type="button" class="phase8-member phase3-member-card" data-member-profile="'+escapeHtml(m.user_id)+'"><span class="avatar">'+escapeHtml(initials(m.display_name))+'</span><span class="phase3-member-copy"><strong>'+escapeHtml(m.display_name)+'</strong><small>'+escapeHtml(m.role)+'</small></span><span class="phase3-profile-open">View profile ↗</span></button>').join("")||'<p class="phase8-muted">No active family members.</p>';
+    root.innerHTML=members.map(m=>{const p=phase3ProfileCache.find(x=>x.user_id===m.user_id)||{};return '<button type="button" class="phase8-member phase3-member-card" data-member-profile="'+escapeHtml(m.user_id)+'">'+(p.photo_url?'<img class="phase3-member-photo" src="'+escapeHtml(p.photo_url)+'" alt="">':'<span class="avatar">'+escapeHtml(initials(m.display_name))+'</span>')+'<span class="phase3-member-copy"><strong>'+escapeHtml(m.display_name)+'</strong><small>'+escapeHtml(m.role)+'</small></span><span class="phase3-profile-open">View profile ↗</span></button>';}).join("")||'<p class="phase8-muted">No active family members.</p>';
     let dialog=$("phase3-member-dialog");if(!dialog){dialog=document.createElement("dialog");dialog.id="phase3-member-dialog";dialog.className="phase3-member-dialog";document.body.appendChild(dialog);}
     root.querySelectorAll("[data-member-profile]").forEach(card=>card.addEventListener("click",()=>{
-      const m=members.find(x=>x.user_id===card.dataset.memberProfile);if(!m)return;
+      const m=members.find(x=>x.user_id===card.dataset.memberProfile);if(!m)return;phase3SelectedMember=m.user_id;
       const birthday=memberDates.filter(x=>x.member_id===m.user_id&&x.event_type==="birthday").sort((a,b)=>a.event_date.localeCompare(b.event_date))[0];
       let birthdayLabel="";
       if(birthday){const today=new Date(),birth=new Date(birthday.event_date+"T12:00:00");if(birthday.repeats_yearly){const next=new Date(today.getFullYear(),birth.getMonth(),birth.getDate());if(next<new Date(today.getFullYear(),today.getMonth(),today.getDate()))next.setFullYear(next.getFullYear()+1);birthdayLabel=next.toLocaleDateString(undefined,{month:"long",day:"numeric"})+" · yearly · "+phase3Countdown(next.toISOString());}else birthdayLabel=birth.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});}
-      dialog.innerHTML='<button type="button" class="phase3-dialog-close" aria-label="Close profile">×</button><div class="phase3-profile-avatar">'+escapeHtml(initials(m.display_name))+'</div><div class="eyebrow">FAMILY MEMBER</div><h2>'+escapeHtml(m.display_name)+'</h2><p class="phase3-profile-role">'+escapeHtml(m.role)+'</p><div class="phase3-profile-details"><span>Membership</span><strong>'+escapeHtml(m.status||"Active")+'</strong>'+(m.joined_at?'<span>Joined</span><strong>'+escapeHtml(new Date(m.joined_at).toLocaleDateString())+'</strong>':'')+(birthdayLabel?'<span>Birthday</span><strong>'+escapeHtml(birthdayLabel)+'</strong>':'')+'</div><p class="muted">Family profile details are shown according to information available to this family account.</p>';
+      const profile=phase3ProfileCache.find(x=>x.user_id===m.user_id)||{},rels=phase3RelationshipCache.filter(x=>x.person_user_id===m.user_id||x.related_user_id===m.user_id).map(x=>{const other=members.find(y=>y.user_id===(x.person_user_id===m.user_id?x.related_user_id:x.person_user_id));return other?other.display_name+" · "+x.relationship_type.replaceAll("_"," "):"";}).filter(Boolean);
+      dialog.innerHTML='<button type="button" class="phase3-dialog-close" aria-label="Close profile">×</button>'+(profile.photo_url?'<img class="phase3-profile-avatar-photo" src="'+escapeHtml(profile.photo_url)+'" alt="">':'<div class="phase3-profile-avatar">'+escapeHtml(initials(m.display_name))+'</div>')+'<div class="eyebrow">FAMILY MEMBER</div><h2>'+escapeHtml(m.display_name)+'</h2><p class="phase3-profile-role">'+escapeHtml(m.role)+'</p><div class="phase3-profile-details"><span>Membership</span><strong>'+escapeHtml(m.status||"Active")+'</strong>'+(m.joined_at?'<span>Joined</span><strong>'+escapeHtml(new Date(m.joined_at).toLocaleDateString())+'</strong>':'')+(birthdayLabel?'<span>Birthday</span><strong>'+escapeHtml(birthdayLabel)+'</strong>':'')+'</div><p>'+escapeHtml(profile.biography||"No biography added yet.")+'</p><div class="phase3-relationships"><strong>Family connections</strong><p>'+escapeHtml(rels.join(" · ")||"No relationships recorded yet.")+'</p></div>'+(m.user_id===user.id||phase8Admin()?'<form id="phase3-profile-edit" class="phase3-profile-edit"><label>Biography<textarea id="phase3-bio" maxlength="2000">'+escapeHtml(profile.biography||"")+'</textarea></label><label>Profile photograph<input id="phase3-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="button button-primary" type="submit">Save profile</button></form>':'')+'<form id="phase3-relationship-add" class="phase3-profile-edit"><strong>Add a family connection</strong><select id="phase3-related-person" required><option value="">Choose relative</option>'+members.filter(x=>x.user_id!==m.user_id).map(x=>'<option value="'+escapeHtml(x.user_id)+'">'+escapeHtml(x.display_name)+'</option>').join("")+'</select><select id="phase3-relationship-type"><option value="parent">Parent</option><option value="child">Child</option><option value="spouse">Spouse</option><option value="partner">Partner</option><option value="sibling">Sibling</option><option value="grandparent">Grandparent</option><option value="grandchild">Grandchild</option><option value="aunt_uncle">Aunt / Uncle</option><option value="niece_nephew">Niece / Nephew</option><option value="cousin">Cousin</option><option value="other">Other</option></select><button class="button button-quiet" type="submit">Add connection</button></form>';
       dialog.querySelector(".phase3-dialog-close").addEventListener("click",()=>dialog.close());dialog.showModal();
     }));
   }
@@ -1214,20 +1219,37 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
   const phase8Admin=()=>!!activeFamily&&["owner","admin"].includes(activeFamily.role);
   const phase8Name=id=>familyMembersCache.find(m=>m.user_id===id)?.display_name||(id===user?.id?"You":"Family member");
   const phase8Time=value=>new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(value));
+  document.addEventListener("submit",async e=>{
+    if(e.target.id==="phase3-profile-edit"){
+      e.preventDefault();let path=null;
+      try{const file=$("phase3-photo").files[0],old=phase3ProfileCache.find(x=>x.user_id===document.querySelector("[data-member-profile].active")?.dataset.memberProfile);
+        if(file){if(file.size>5*1024*1024)throw new Error("Profile photos must be 5 MB or smaller.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";path=activeFamily.id+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("family-profiles").upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;}
+        const current=phase3ProfileCache.find(x=>x.user_id===user.id),payload={family_id:activeFamily.id,user_id:user.id,biography:$("phase3-bio").value.trim(),photo_path:path||current?.photo_path||"",updated_by:user.id,updated_at:new Date().toISOString()};
+        const {error}=await client.from("family_member_profiles").upsert(payload,{onConflict:"family_id,user_id"});if(error)throw error;
+        await loadPhase8();message("Family profile saved.");
+      }catch(err){if(path)await client.storage.from("family-profiles").remove([path]);fail(err);}
+    }
+    if(e.target.id==="phase3-relationship-add"){
+      e.preventDefault();try{const dialog=e.target.closest("dialog"),person=dialog.querySelector("[data-member-profile]")?.dataset.memberProfile||phase3SelectedMember;if(!person)throw new Error("Close and reopen the member profile, then try again.");const {error}=await client.from("family_member_relationships").insert({family_id:activeFamily.id,person_user_id:person,related_user_id:$("phase3-related-person").value,relationship_type:$("phase3-relationship-type").value,created_by:user.id});if(error)throw error;await loadPhase8();message("Family connection added.");}catch(err){fail(err);}
+    }
+  });
+  let phase3SelectedMember=null;
   async function loadPhase8(){
     if(!activeFamily||!user)return;
     if(phase8Channel){client.removeChannel(phase8Channel);phase8Channel=null;}
     const fid=activeFamily.id;
-    const [messages,notes,polls,votes,contacts,documents,members]=await Promise.all([
+    const [messages,notes,polls,votes,contacts,documents,members,profiles,relationships]=await Promise.all([
       client.from("family_messages").select("id,sender_id,body,created_at").eq("family_id",fid).order("created_at",{ascending:true}).limit(100),
       client.from("family_shared_notes").select("id,title,body,created_by,created_at,updated_at").eq("family_id",fid).order("updated_at",{ascending:false}).limit(40),
       client.from("family_polls").select("id,question,options,created_by,closes_at,created_at").eq("family_id",fid).order("created_at",{ascending:false}).limit(30),
       client.from("family_poll_votes").select("id,poll_id,user_id,option_text").eq("family_id",fid),
       client.from("family_emergency_contacts").select("id,contact_name,relationship,phone,email,notes,is_primary,created_by").eq("family_id",fid).order("is_primary",{ascending:false}).order("contact_name"),
       client.from("family_documents").select("id,title,description,file_name,mime_type,size_bytes,uploaded_by,created_at,storage_path").eq("family_id",fid).order("created_at",{ascending:false}).limit(50),
-      client.from("family_members").select("user_id,display_name,role,status,joined_at").eq("family_id",fid).eq("status","active").order("display_name")
+      client.from("family_members").select("user_id,display_name,role,status,joined_at,birthday").eq("family_id",fid).eq("status","active").order("display_name"),
+      client.from("family_member_profiles").select("user_id,biography,photo_path").eq("family_id",fid),
+      client.from("family_member_relationships").select("id,person_user_id,related_user_id,relationship_type,notes,created_by").eq("family_id",fid)
     ]);
-    for(const result of [messages,notes,polls,votes,contacts,documents,members])if(result.error)throw result.error;
+    for(const result of [messages,notes,polls,votes,contacts,documents,members,profiles,relationships])if(result.error)throw result.error;
     familyMembersCache.splice(0,familyMembersCache.length,...members.data);
     $("family-chat-list").innerHTML=messages.data.map(m=>'<div class="chat-bubble '+(m.sender_id===user.id?"mine":"")+'"><strong>'+escapeHtml(phase8Name(m.sender_id))+'</strong><p>'+escapeHtml(m.body)+'</p><small>'+escapeHtml(phase8Time(m.created_at))+'</small></div>').join("")||'<p class="phase8-muted">No messages yet. Start the family conversation.</p>';
     const chat=$("family-chat-list");chat.scrollTop=chat.scrollHeight;
