@@ -105,3 +105,8 @@ Expanded Home Management with recurring maintenance schedules (monthly interval 
 
 
 Phase 17 schema reference: `database/phase17-family-home-property-reference.sql`.
+
+
+## Phase 18 — Family Emergency Preparedness & Safety
+
+Adds household emergency plans with primary and alternate evacuation routes, outdoor meeting points, out-of-area contacts and family instructions; emergency supply inventory with quantities, storage locations and expiration/replacement dates; and assigned household safety checklist tasks with completion tracking. Reuses the existing family emergency contacts section. Severe-weather guidance is static, not a live alert feed. New `family_emergency_plans`, `family_emergency_supplies` and `family_safety_checklist` tables use RLS: active family members can read; owners, admins and adults can manage. This is not an emergency dispatch service; call 911 for immediate danger.
