@@ -3,7 +3,7 @@
   const cfg = window.RIEHLE_HUB_CONFIG || {};
   const $ = (id) => document.getElementById(id);
   const views = ["loading-view","auth-view","setup-view","dashboard-view"];
-  let client = null, user = null, families = [], activeFamily = null, isSignup = false, toastTimer;
+  let client = null, user = null, families = [], activeFamily = null, isSignup = false, toastTimer, invitationFamilyId = null;
 
   const show = (id) => views.forEach(v => $(v).classList.toggle("hidden", v !== id));
   const message = (text, error = false) => {
@@ -54,7 +54,7 @@
     await handleInvitation();
     await loadFamilies();
     if (!families.length) { show("setup-view"); return; }
-    activeFamily = families[0];
+    activeFamily = families.find(f => f.id === invitationFamilyId) || families[0];
     renderFamilySwitcher();
     await loadDashboard();
     show("dashboard-view");
