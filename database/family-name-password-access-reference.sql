@@ -3,7 +3,7 @@ alter table public.family_invitations add column if not exists login_name text;
 alter table public.family_invitations add column if not exists display_name text;
 create unique index if not exists family_invitations_login_name_unique on public.family_invitations(lower(login_name)) where login_name is not null;
 
-create or replace function public.create_family_name_invitation(p_family_id uuid,p_display_name text,p_role text default 'relative')
+create or replace function private.create_family_name_invitation_impl(p_family_id uuid,p_display_name text,p_role text default 'relative')
 returns text language plpgsql security definer set search_path='' as $$
 declare v_name text; v_login text; v_token text; v_email text;
 begin
@@ -13,15 +13,22 @@ begin
  if char_length(v_name)<2 or char_length(v_name)>80 then raise exception 'Enter a name between 2 and 80 characters'; end if;
  if p_role not in ('adult','member','relative') then raise exception 'Invalid invitation role'; end if;
  v_login:=trim(both '.' from regexp_replace(lower(v_name),'[^a-z0-9]+','.', 'g'));
- if char_length(v_login)<2 or char_length(v_login)>40 then raise exception 'This name cannot be used as a login. Please use a different name.'; end if;
+ if char_length(v_login)<2 or char_length(v_login)>40 then raise exception 'This name cannot be used for a family login.'; end if;
  if exists(select 1 from public.family_invitations i where lower(i.login_name)=v_login and i.accepted_at is null and i.revoked_at is null and i.expires_at>now()) or exists(select 1 from auth.users u where lower(u.email)=v_login||'@members.riehle.invalid') then
-  raise exception 'That name is already being used for a family login. Add a middle name or initial.';
+  raise exception 'That name is already used. Add a middle name or initial.';
  end if;
  v_email:=v_login||'@members.riehle.invalid';v_token:=encode(extensions.gen_random_bytes(32),'hex');
  insert into public.family_invitations(family_id,email,login_name,display_name,role,token_hash,invited_by)
  values(p_family_id,v_email,v_login,v_name,p_role,encode(extensions.digest(v_token,'sha256'),'hex'),(select auth.uid()));
  return v_token;
 end; $$;
+revoke all on function private.create_family_name_invitation_impl(uuid,text,text) from public,anon;
+grant usage on schema private to authenticated;
+grant execute on function private.create_family_name_invitation_impl(uuid,text,text) to authenticated;
+create or replace function public.create_family_name_invitation(p_family_id uuid,p_display_name text,p_role text default 'relative')
+returns text language sql security invoker set search_path='' as $$
+ select private.create_family_name_invitation_impl(p_family_id,p_display_name,p_role);
+$$;
 revoke all on function public.create_family_name_invitation(uuid,text,text) from public,anon;
 grant execute on function public.create_family_name_invitation(uuid,text,text) to authenticated;
 
@@ -55,4 +62,4 @@ end; $$;
 
 -- Existing accept_family_invitation_impl matches the generated internal email
 -- and copies display_name into family_members, then marks the invitation accepted.
-\n-- Keep the obsolete token-preview RPC unavailable.\nrevoke all on function public.get_family_name_invitation(text) from public,anon,authenticated;\n
+\n
