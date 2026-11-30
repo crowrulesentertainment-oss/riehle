@@ -1,4 +1,4 @@
-const CACHE_NAME = "riehle-family-shell-v42";
+const CACHE_NAME = "riehle-family-shell-v43";
 const APP_SHELL = [
   "/riehle/",
   "/riehle/index.html",
