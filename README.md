@@ -147,3 +147,8 @@ Expanded existing family pet profiles with optional photo URL, sex, weight, micr
 ## Phase 25 — Family Recreation, Hobbies & Entertainment Center
 
 Adds shared family activity planning for movie nights, game nights, hobbies, sports, outdoor activities and local outings. Activities can be saved to a wish list, kept as ideas, scheduled or marked completed, with dates, locations, estimated costs and notes. Adds family challenges with start/end dates, progress counts and completion tracking. The module is family-shared and available to invited members; creator/adult role checks govern record editing and deletion.
+
+
+## Phase 26 — Family Community, Volunteering & Giving Center
+
+Adds family community projects and opportunities, including volunteer projects, community service, fundraisers, helping relatives and family giving goals. Projects can track status, dates, organizations, locations, donation targets and volunteer-hour goals. A contribution log records volunteer hours, donations, fundraising, help for relatives, community service and acts of kindness, optionally linked to a project and family member. A family impact summary totals recorded volunteer hours, donations and logged acts. All records are family-shared and protected by RLS; project/log creation is attributed to the signed-in member, and edits/deletions are restricted by creator/adult role policies. Donation totals represent entries explicitly categorized as donations, not all monetary activity.
