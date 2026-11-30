@@ -132,3 +132,8 @@ Phase 22 schema reference: `database/phase22-family-future-planning-reference.sq
 ## Phase 22 — Family Goals, Dreams & Future Planning Center
 
 Adds shared and individual future plans for family dreams, bucket-list experiences, vision-board ideas, future projects and personal milestones. Plans support categories, descriptions, assignees, target dates, inspiration image URLs, progress and status. Future projects can be broken into dated, assigned checklist steps. A filtered plan board, progress counts, open-step list and completed milestone view help families turn aspirations into actions. Data is stored in `family_future_plans` and `family_future_project_steps`, with RLS policies requiring active family membership. Members can create plans for themselves or the family; owner/admin/adult roles can assign plans and steps to other members. Creators, assignees and adults can update eligible records; creators and adults can delete. Images are URL references, not uploaded media.
+
+
+## Phase 23 — Family Traditions, Celebrations & Special Occasions Center
+
+Adds a celebration calendar for birthdays (including member profile birthdays), anniversaries, holidays, reunions and annual events. Yearly recurring dates roll forward to their next occurrence. Family recipe entries store ingredients and instructions; gift planning supports recipient, linked occasion, budget, notes and status. Uses `family_celebrations` and `family_gift_plans` with family-membership RLS. Existing Phase 6 traditions and wish lists remain intact.
