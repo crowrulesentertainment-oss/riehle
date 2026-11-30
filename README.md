@@ -1,4 +1,4 @@
-# Riehle Family Hub — Phase 8
+# Riehle Family Hub — Phase 9
 
 Private family organization platform built as a GitHub Pages static site with Supabase Auth, Postgres and Row Level Security.
 
@@ -23,7 +23,7 @@ Private family organization platform built as a GitHub Pages static site with Su
 - Family activity log
 - Responsive elegant/traditional design and light/dark theme
 
-Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private private in-app personal reminders, unread family notifications and the shared family activity feed. Family announcements from owners/admins also create in-app notifications for the rest of the family. Phase 6 adds built-in US holiday countdowns, custom family birthdays/anniversaries/milestones, personal wish lists, and a shared traditions collection. Phase 7 adds private adult-only household budgets, expense and income tracking, bill due dates and payments, and shared savings goals. Phase 8 adds family chat with Realtime updates, shared notes, polls and voting, emergency contacts, a private document library, and a family directory.
+Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private private in-app personal reminders, unread family notifications and the shared family activity feed. Family announcements from owners/admins also create in-app notifications for the rest of the family. Phase 6 adds built-in US holiday countdowns, custom family birthdays/anniversaries/milestones, personal wish lists, and a shared traditions collection. Phase 7 adds private adult-only household budgets, expense and income tracking, bill due dates and payments, and shared savings goals. Phase 8 adds family chat with Realtime updates, shared notes, polls and voting, emergency contacts, a private document library, and a family directory. Phase 9 adds owner-private health appointments, medication and refill records, personal wellness logs, and shared practical caregiving tasks.
 
 ## Files
 
@@ -39,6 +39,7 @@ Phase 2 adds shared chores and cleaning, chore assignments and completion histor
 - `database/phase5-personal-dashboard-reference.sql` — Phase 5 personal reminders and privacy policies\n- `database/phase6-holidays-special-occasions-reference.sql` — Phase 6 special dates, wishlists and traditions
 - `database/phase7-family-finance-reference.sql` — Phase 7 private budgets, transactions, bills and savings goals
 - `database/phase8-family-communication-reference.sql` — Phase 8 family communication, polls, contacts, documents and storage policies
+- `database/phase9-health-wellness-care-reference.sql` — Phase 9 health, wellness and caregiving schema and RLS policies
 
 ## Supabase setup
 
