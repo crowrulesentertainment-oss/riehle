@@ -198,3 +198,12 @@ footer{background:#090a0b;color:#bdb19b;border-top:1px solid rgba(222,174,65,.22
 .phase2-meal-date{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 3px 9px;color:#f0d58d}.phase2-meal-date span{color:#aaa;font-size:10px}
 @media(max-width:760px){.phase3-calendar-toolbar{grid-template-columns:1fr auto}.phase3-calendar-views{grid-column:1/-1}.phase3-calendar-views button{flex:1}.phase3-calendar-shell{padding:9px}.phase3-calendar-day{min-height:60px;padding:4px}.phase3-event-chip{font-size:8px;padding:2px}.phase3-week-grid{grid-template-columns:1fr}.phase3-week-grid .phase3-calendar-day{min-height:70px}.phase2-household-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.phase3-profile-open{font-size:9px}}
 @media(max-width:390px){.phase3-calendar-actions button{padding:5px 7px}.phase3-calendar-heading strong{font-size:17px}.phase3-calendar-day{min-height:50px}.phase3-weekday{font-size:8px}}
+
+.phase3-member-photo{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:50%;border:1px solid #d6ad52}
+.phase3-profile-avatar-photo{display:block;width:104px;height:104px;object-fit:cover;border-radius:50%;border:2px solid #d6ad52;margin:8px 0 18px}
+.phase3-profile-edit{display:grid;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid #ffffff20}
+.phase3-profile-edit label{display:grid;gap:6px;color:#d7c79e;font-size:12px}
+.phase3-profile-edit textarea,.phase3-profile-edit select{width:100%;min-height:40px;padding:10px;border:1px solid #76613b;border-radius:8px;background:#191a1d;color:#f7f0e3}
+.phase3-profile-edit textarea{min-height:90px;resize:vertical}
+.phase3-relationships{margin-top:14px;padding:12px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff06}
+.phase3-relationships p{margin:7px 0 0;color:#c9c0b1;font-size:13px}
