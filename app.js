@@ -98,6 +98,86 @@
     $("invitation-form").closest("details").classList.toggle("hidden",!canAdmin);
     $("announcement-form").classList.toggle("hidden",!["owner","admin","adult"].includes(activeFamily.role));
   }
+
+  const localToday = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+  const familyMembersCache = [];
+  async function loadPhase2() {
+    if (!activeFamily) return;
+    const fid=activeFamily.id;
+    const [members,chores,completions,meals,groceries]=await Promise.all([
+      client.from("family_members").select("user_id,display_name,role,status").eq("family_id",fid).eq("status","active").order("display_name"),
+      client.from("family_chores").select("id,title,description,category,assigned_to,recurrence,due_date,points,created_by").eq("family_id",fid).eq("is_active",true).order("due_date",{ascending:true}),
+      client.from("family_chore_completions").select("id,chore_id,completion_date,completed_by,note,created_at,family_chores(title),family_members!family_chore_completions_completed_by_fkey(display_name)").eq("family_id",fid).order("created_at",{ascending:false}).limit(8),
+      client.from("family_meal_plans").select("id,plan_date,meal_type,title,notes,recipe_url").eq("family_id",fid).gte("plan_date",localToday()).order("plan_date").order("meal_type").limit(30),
+      client.from("family_grocery_items").select("id,item_name,quantity,category,list_name,is_checked,created_at").eq("family_id",fid).order("is_checked").order("category").order("item_name")
+    ]);
+    for (const r of [members,chores,completions,meals,groceries]) if(r.error) throw r.error;
+    familyMembersCache.splice(0,familyMembersCache.length,...members.data);
+    $("chore-assignee").innerHTML='<option value="">Anyone in the family</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    const canManage=["owner","admin","adult"].includes(activeFamily.role);
+    $("chore-form").classList.toggle("hidden",!canManage);
+    $("meal-form").classList.remove("hidden");
+    $("grocery-form").classList.remove("hidden");
+    $("chore-open-count").textContent=chores.data.length+" open";
+    $("chore-list").innerHTML=chores.data.map(c=>{
+      const assigned=members.data.find(m=>m.user_id===c.assigned_to);
+      const isAssigned=c.assigned_to===user.id;
+      const canComplete=!c.assigned_to||isAssigned||canManage;
+      return '<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(c.title)+'</strong><small>'+escapeHtml(c.category)+' · '+escapeHtml(c.recurrence.replace("_"," "))+(assigned?' · '+escapeHtml(assigned.display_name):' · Family task')+(c.due_date?' · Due '+escapeHtml(c.due_date):'')+'</small>'+(c.description?'<p>'+escapeHtml(c.description)+'</p>':'')+'</div>'+(canComplete?'<button type="button" class="button button-quiet small-button" data-complete-chore="'+escapeHtml(c.id)+'">Complete</button>':'<span class="meta">Assigned</span>')+'</div>';
+    }).join("")||'<p class="muted">No chores yet. Add the first household task.</p>';
+    $("chore-history").innerHTML=completions.data.map(c=>'<div class="history-item"><span>✓</span><div><strong>'+escapeHtml(c.family_chores?.title||"Chore completed")+'</strong><small>'+escapeHtml(c.family_members?.display_name||"Family member")+' · '+escapeHtml(c.completion_date)+'</small></div></div>').join("")||'<p class="muted">Completed chores will appear here.</p>';
+    $("meal-list").innerHTML=meals.data.map(m=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(m.title)+'</strong><small>'+escapeHtml(m.plan_date)+' · '+escapeHtml(m.meal_type)+'</small>'+(m.notes?'<p>'+escapeHtml(m.notes)+'</p>':'')+'</div><button type="button" class="text-button small-button" data-delete-meal="'+escapeHtml(m.id)+'">Remove</button></div>').join("")||'<p class="muted">No upcoming meals planned. Add one above.</p>';
+    const unchecked=groceries.data.filter(g=>!g.is_checked), checked=groceries.data.filter(g=>g.is_checked);
+    $("grocery-count").textContent=unchecked.length+" to buy · "+checked.length+" checked";
+    $("grocery-list").innerHTML=unchecked.map(g=>'<div class="grocery-item"><label class="grocery-check"><input type="checkbox" data-check-grocery="'+escapeHtml(g.id)+'"><span><strong>'+escapeHtml(g.item_name)+'</strong><small>'+escapeHtml(g.quantity)+' · '+escapeHtml(g.category)+' · '+escapeHtml(g.list_name)+'</small></span></label><button type="button" class="text-button small-button" data-delete-grocery="'+escapeHtml(g.id)+'">×</button></div>').join("")+(checked.length?'<details class="checked-items"><summary>Already in the cart ('+checked.length+')</summary>'+checked.map(g=>'<div class="grocery-item checked"><label class="grocery-check"><input type="checkbox" checked data-uncheck-grocery="'+escapeHtml(g.id)+'"><span><strong>'+escapeHtml(g.item_name)+'</strong><small>'+escapeHtml(g.quantity)+' · '+escapeHtml(g.category)+'</small></span></label><button type="button" class="text-button small-button" data-delete-grocery="'+escapeHtml(g.id)+'">×</button></div>').join("")+'</details>':'')||'<p class="muted">Your shopping list is empty.</p>';
+  }
+  $("chore-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try {
+      const payload={family_id:activeFamily.id,title:$("chore-title").value.trim(),description:$("chore-description").value.trim(),category:$("chore-category").value,assigned_to:$("chore-assignee").value||null,recurrence:$("chore-recurrence").value,due_date:$("chore-due").value||null,created_by:user.id};
+      const {error}=await client.from("family_chores").insert(payload); if(error) throw error;
+      e.target.reset(); $("chore-due").value=""; await loadPhase2(); message("Chore added to the family list.");
+    } catch(err){fail(err);}
+  });
+  $("meal-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try {
+      const notes=$("meal-notes").value.trim();
+      const urlMatch=notes.match(/^https?:\/\//i);
+      const payload={family_id:activeFamily.id,plan_date:$("meal-date").value,meal_type:$("meal-type").value,title:$("meal-title").value.trim(),notes:urlMatch?"":notes,recipe_url:urlMatch?notes:null,created_by:user.id};
+      const {error}=await client.from("family_meal_plans").insert(payload); if(error) throw error;
+      e.target.reset(); $("meal-date").value=localToday(); $("meal-type").value="dinner"; await loadPhase2(); message("Meal added to the family plan.");
+    } catch(err){fail(err);}
+  });
+  $("grocery-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try {
+      const {error}=await client.from("family_grocery_items").insert({family_id:activeFamily.id,item_name:$("grocery-name").value.trim(),quantity:$("grocery-quantity").value.trim()||"1",category:$("grocery-category").value,list_name:$("grocery-list-name").value.trim()||"Family shopping",added_by:user.id});
+      if(error) throw error; const listName=$("grocery-list-name").value; e.target.reset(); $("grocery-quantity").value="1"; $("grocery-list-name").value=listName||"Family shopping"; await loadPhase2(); message("Item added to the shared shopping list.");
+    } catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{
+    const complete=e.target.closest("[data-complete-chore]");
+    const deleteMeal=e.target.closest("[data-delete-meal]");
+    const deleteGrocery=e.target.closest("[data-delete-grocery]");
+    if(complete){
+      try{const {error}=await client.from("family_chore_completions").insert({family_id:activeFamily.id,chore_id:complete.dataset.completeChore,completed_by:user.id,completion_date:localToday()});if(error)throw error;await loadPhase2();message("Chore marked complete. Great work!");}catch(err){fail(err);}
+    }
+    if(deleteMeal){
+      try{const {error}=await client.from("family_meal_plans").delete().eq("id",deleteMeal.dataset.deleteMeal).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase2();message("Meal removed.");}catch(err){fail(err);}
+    }
+    if(deleteGrocery){
+      try{const {error}=await client.from("family_grocery_items").delete().eq("id",deleteGrocery.dataset.deleteGrocery).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase2();message("Shopping item removed.");}catch(err){fail(err);}
+    }
+  });
+  document.addEventListener("change",async e=>{
+    const checked=e.target.closest("[data-check-grocery]");
+    const unchecked=e.target.closest("[data-uncheck-grocery]");
+    const id=checked?.dataset.checkGrocery||unchecked?.dataset.uncheckGrocery;
+    if(!id)return;
+    try{const isChecked=!!checked;const {error}=await client.from("family_grocery_items").update({is_checked:isChecked,checked_by:isChecked?user.id:null,checked_at:isChecked?new Date().toISOString():null}).eq("id",id).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase2();}catch(err){fail(err);}
+  });
+
   $("auth-switch").addEventListener("click",()=>authMode(!isSignup));
   $("auth-form").addEventListener("submit",async e=>{
     e.preventDefault(); const email=$("auth-email").value.trim(), password=$("auth-password").value;
@@ -120,7 +200,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
