@@ -1,0 +1,28 @@
+-- Phase 19 — Family Transportation & Vehicle Management
+create table if not exists public.family_vehicles (id uuid primary key default gen_random_uuid(),family_id uuid not null references public.families(id) on delete cascade,vehicle_name text not null,make text,model text,model_year smallint,color text,license_plate text,vin text,registration_expires date,insurance_provider text,insurance_policy_ref text,insurance_expires date,odometer numeric(12,1),fuel_type text,primary_driver uuid references auth.users(id) on delete set null,authorized_drivers uuid[] not null default '{}',notes text,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.family_vehicle_maintenance (id uuid primary key default gen_random_uuid(),family_id uuid not null references public.families(id) on delete cascade,vehicle_id uuid not null references public.family_vehicles(id) on delete cascade,task_title text not null,category text not null default 'General',due_date date,due_odometer numeric(12,1),completed_at date,completed_odometer numeric(12,1),provider text,cost numeric(12,2),notes text,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now());
+create table if not exists public.family_vehicle_logs (id uuid primary key default gen_random_uuid(),family_id uuid not null references public.families(id) on delete cascade,vehicle_id uuid not null references public.family_vehicles(id) on delete cascade,log_type text not null check(log_type in ('fuel','repair','expense')),log_date date not null default current_date,odometer numeric(12,1),amount numeric(12,2),quantity numeric(12,2),vendor text,description text not null,notes text,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now());
+create index if not exists family_vehicles_family_idx on public.family_vehicles(family_id);
+alter table public.family_vehicles enable row level security;
+revoke all on public.family_vehicles from anon;
+grant select,insert,update,delete on public.family_vehicles to authenticated;
+drop policy if exists "Family vehicles read" on public.family_vehicles;
+create policy "Family vehicles read" on public.family_vehicles for select to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_vehicles.family_id and m.user_id=(select auth.uid()) and m.status='active'));
+drop policy if exists "Family vehicles manage" on public.family_vehicles;
+create policy "Family vehicles manage" on public.family_vehicles for all to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_vehicles.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult'))) with check (exists(select 1 from public.family_members m where m.family_id=family_vehicles.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult')));
+create index if not exists family_vehicle_maintenance_family_idx on public.family_vehicle_maintenance(family_id);
+alter table public.family_vehicle_maintenance enable row level security;
+revoke all on public.family_vehicle_maintenance from anon;
+grant select,insert,update,delete on public.family_vehicle_maintenance to authenticated;
+drop policy if exists "Vehicle maintenance read" on public.family_vehicle_maintenance;
+create policy "Vehicle maintenance read" on public.family_vehicle_maintenance for select to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_vehicle_maintenance.family_id and m.user_id=(select auth.uid()) and m.status='active'));
+drop policy if exists "Vehicle maintenance manage" on public.family_vehicle_maintenance;
+create policy "Vehicle maintenance manage" on public.family_vehicle_maintenance for all to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_vehicle_maintenance.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult'))) with check (exists(select 1 from public.family_members m where m.family_id=family_vehicle_maintenance.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult')));
+create index if not exists family_vehicle_logs_family_idx on public.family_vehicle_logs(family_id);
+alter table public.family_vehicle_logs enable row level security;
+revoke all on public.family_vehicle_logs from anon;
+grant select,insert,update,delete on public.family_vehicle_logs to authenticated;
+drop policy if exists "Vehicle logs read" on public.family_vehicle_logs;
+create policy "Vehicle logs read" on public.family_vehicle_logs for select to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_vehicle_logs.family_id and m.user_id=(select auth.uid()) and m.status='active'));
+drop policy if exists "Vehicle logs manage" on public.family_vehicle_logs;
+create policy "Vehicle logs manage" on public.family_vehicle_logs for all to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_vehicle_logs.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult'))) with check (exists(select 1 from public.family_members m where m.family_id=family_vehicle_logs.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult')));
