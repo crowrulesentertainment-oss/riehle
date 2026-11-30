@@ -110,3 +110,8 @@ Phase 17 schema reference: `database/phase17-family-home-property-reference.sql`
 ## Phase 18 — Family Emergency Preparedness & Safety
 
 Adds household emergency plans with primary and alternate evacuation routes, outdoor meeting points, out-of-area contacts and family instructions; emergency supply inventory with quantities, storage locations and expiration/replacement dates; and assigned household safety checklist tasks with completion tracking. Reuses the existing family emergency contacts section. Severe-weather guidance is static, not a live alert feed. New `family_emergency_plans`, `family_emergency_supplies` and `family_safety_checklist` tables use RLS: active family members can read; owners, admins and adults can manage. This is not an emergency dispatch service; call 911 for immediate danger.
+
+
+## Phase 19 — Family Transportation & Vehicle Management
+
+Adds a shared vehicle register with vehicle identity, registration and insurance expiry dates, insurance provider/policy reference, odometer, fuel type and primary/authorized family drivers. Adds per-vehicle maintenance schedules with due dates and odometer thresholds, plus fuel/charging, repair and expense logs with date, mileage, cost, quantity and vendor. Trip-readiness guidance and a registration/insurance date overview are included. New tables `family_vehicles`, `family_vehicle_maintenance` and `family_vehicle_logs` have RLS: active family members can read; owners, admins and adults can manage. Vehicle deletion cascades to its maintenance and log records. This is a manual organizer; it does not contact insurers, DMV offices or service providers.
