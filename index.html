@@ -90,6 +90,39 @@
         <div><div class="eyebrow">YOUR FAMILY HOME</div><h1 id="family-heading">Welcome home</h1><p id="member-greeting" class="lead">A place to plan, share and stay connected.</p></div>
         <div class="hero-seal">R<span>FAMILY</span></div>
       </div>
+      <section id="personal-dashboard" class="personal-dashboard">
+        <div class="section-heading personal-heading"><div><div class="eyebrow">PHASE 5 · YOUR PERSONAL SPACE</div><h2>My day at a glance</h2></div><p>A personal view of your family plans, responsibilities and reminders.</p></div>
+        <div class="personal-stats">
+          <article class="personal-stat"><span>☷</span><strong id="my-chore-count">—</strong><small>My open chores</small></article>
+          <article class="personal-stat"><span>✧</span><strong id="my-goal-count">—</strong><small>My active goals</small></article>
+          <article class="personal-stat"><span>▦</span><strong id="my-event-count">—</strong><small>Upcoming events</small></article>
+          <article class="personal-stat"><span>✉</span><strong id="my-unread-count">—</strong><small>Unread updates</small></article>
+        </div>
+        <div class="phase5-grid">
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">TODAY'S PLAN</div><h2>My daily agenda</h2></div><span class="soft-icon">☀</span></div>
+            <div id="my-agenda" class="personal-list"><p class="muted">Loading your day…</p></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">DON'T FORGET</div><h2>My reminders</h2></div><span class="soft-icon">♧</span></div>
+            <form id="personal-reminder-form" class="household-form">
+              <label>Reminder<input id="personal-reminder-title" maxlength="160" required placeholder="What do you need to remember?"></label>
+              <label>Details<input id="personal-reminder-details" maxlength="1000" placeholder="Optional note"></label>
+              <label>When<input id="personal-reminder-date" type="datetime-local"></label>
+              <button class="button button-primary" type="submit">Add my reminder</button>
+            </form>
+            <div id="my-reminders" class="personal-list"><p class="muted">Loading reminders…</p></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">FAMILY CONNECTIONS</div><h2>My notifications</h2></div><span class="soft-icon">✉</span></div>
+            <div id="my-notifications" class="personal-list"><p class="muted">Loading updates…</p></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">WHAT'S HAPPENING</div><h2>Family activity</h2></div><span class="soft-icon">♡</span></div>
+            <div id="family-activity-feed" class="personal-list"><p class="muted">Loading family activity…</p></div>
+          </section>
+        </div>
+      </section>
       <div id="family-switcher-wrap" class="family-switcher hidden"><label for="family-switcher">Family space</label><select id="family-switcher"></select></div>
       <div class="dashboard-grid">
         <article class="panel summary-panel">
