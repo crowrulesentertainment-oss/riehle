@@ -66,7 +66,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase10();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -524,6 +524,55 @@
   $("wellness-log-form").addEventListener("submit",async e=>{e.preventDefault();try{const sleep=$("wellness-sleep").value;const {error}=await client.from("family_wellness_logs").insert({family_id:activeFamily.id,owner_user_id:user.id,log_date:$("wellness-date").value,activity_minutes:Number($("wellness-activity").value||0),water_glasses:Number($("wellness-water").value||0),sleep_hours:sleep===""?null:Number(sleep),notes:$("wellness-notes").value.trim()});if(error)throw error;await loadPhase9();message("Wellness log saved.");}catch(err){fail(err);}});
   $("care-task-form").addEventListener("submit",async e=>{e.preventDefault();try{if(!phase8Adults())throw new Error("Adult family access is required to create shared care tasks.");const raw=$("care-task-due").value;const {error}=await client.from("family_care_tasks").insert({family_id:activeFamily.id,title:$("care-task-title").value.trim(),details:$("care-task-details").value.trim(),assigned_to:$("care-task-assignee").value||null,due_at:raw?new Date(raw).toISOString():null,created_by:user.id});if(error)throw error;e.target.reset();await loadPhase9();message("Family care task added.");}catch(err){fail(err);}});
   document.addEventListener("click",async e=>{const a=e.target.closest("[data-h9a]"),m=e.target.closest("[data-h9m]"),w=e.target.closest("[data-h9w]"),c=e.target.closest("[data-h9c]"),x=e.target.closest("[data-h9x]");try{if(a){const {error}=await client.from("family_health_appointments").delete().eq("id",a.dataset.h9a).eq("owner_user_id",user.id);if(error)throw error;await loadPhase9();}if(m){const {error}=await client.from("family_medications").delete().eq("id",m.dataset.h9m).eq("owner_user_id",user.id);if(error)throw error;await loadPhase9();}if(w){const {error}=await client.from("family_wellness_logs").delete().eq("id",w.dataset.h9w).eq("owner_user_id",user.id);if(error)throw error;await loadPhase9();}if(c){const {error}=await client.from("family_care_tasks").update({status:"completed",completed_at:new Date().toISOString()}).eq("id",c.dataset.h9c);if(error)throw error;await loadPhase9();message("Care task completed.");}if(x){if(!confirm("Delete this care task?"))return;const {error}=await client.from("family_care_tasks").delete().eq("id",x.dataset.h9x);if(error)throw error;await loadPhase9();}}catch(err){fail(err);}});
+
+
+  async function loadPhase10(){
+    if(!activeFamily||!user)return;
+    const fid=activeFamily.id;
+    const [reminders,events,chores,care,members]=await Promise.all([
+      client.from("family_smart_reminders").select("id,title,details,recipient_user_id,remind_at,completed_at,created_by").eq("family_id",fid).is("completed_at",null).order("remind_at",{ascending:true}).limit(60),
+      client.from("family_events").select("id,title,starts_at").eq("family_id",fid).gte("starts_at",new Date(Date.now()-86400000).toISOString()).order("starts_at").limit(40),
+      client.from("family_chores").select("id,title,due_date,recurrence,assigned_to").eq("family_id",fid).eq("is_active",true).not("due_date","is",null).order("due_date").limit(60),
+      client.from("family_care_tasks").select("id,title,due_at,status,assigned_to").eq("family_id",fid).neq("status","completed").not("due_at","is",null).order("due_at").limit(60),
+      client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active").order("display_name")
+    ]);
+    for(const r of [reminders,events,chores,care,members])if(r.error)throw r.error;
+    const canManage=phase8Adults();
+    $("family-smart-reminder-form").classList.toggle("hidden",!canManage);
+    $("smart-reminder-recipient").innerHTML='<option value="">Everyone in the family</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    const dateLabel=v=>new Date(v).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    $("smart-reminder-count").textContent=reminders.data.length+" open";
+    $("smart-reminder-list").innerHTML=reminders.data.map(r=>'<article class="health-record"><strong>'+escapeHtml(r.title)+'</strong><small>'+escapeHtml(dateLabel(r.remind_at))+' · '+escapeHtml(r.recipient_user_id?(members.data.find(m=>m.user_id===r.recipient_user_id)?.display_name||"Assigned member"):"Everyone")+'</small>'+(r.details?'<p>'+escapeHtml(r.details)+'</p>':'')+'<div class="phase8-actions"><button type="button" class="text-button small-button" data-smart-done="'+escapeHtml(r.id)+'">Mark done</button>'+(canManage?'<button type="button" class="text-button small-button" data-smart-delete="'+escapeHtml(r.id)+'">Delete</button>':'')+'</div></article>').join("")||'<p class="muted">No open family reminders.</p>';
+    const now=new Date(),todayEnd=new Date(now);todayEnd.setHours(23,59,59,999);
+    const weekEnd=new Date(now.getTime()+7*86400000);
+    const items=[];
+    reminders.data.forEach(x=>items.push({kind:"Reminder",title:x.title,at:new Date(x.remind_at),id:x.id}));
+    events.data.forEach(x=>items.push({kind:"Family event",title:x.title,at:new Date(x.starts_at),id:x.id}));
+    chores.data.forEach(x=>items.push({kind:"Chore · "+(x.recurrence||"task"),title:x.title,at:new Date(x.due_date+"T23:59:00"),id:x.id}));
+    care.data.forEach(x=>items.push({kind:"Care task",title:x.title,at:new Date(x.due_at),id:x.id}));
+    const relevant=items.filter(x=>x.at<=weekEnd).sort((a,b)=>a.at-b.at);
+    const overdue=relevant.filter(x=>x.at<now),today=relevant.filter(x=>x.at>=now&&x.at<=todayEnd),upcoming=relevant.filter(x=>x.at>todayEnd);
+    $("digest-today-count").textContent=today.length;
+    $("digest-overdue-count").textContent=overdue.length;
+    $("digest-week-count").textContent=relevant.length;
+    $("family-digest-list").innerHTML=relevant.slice(0,24).map(x=>'<article class="digest-row"><span class="digest-kind">'+escapeHtml(x.kind)+'</span><div><strong>'+escapeHtml(x.title)+'</strong><small class="'+(x.at<now?'digest-overdue':'')+'">'+(x.at<now?'Overdue · ':'')+escapeHtml(dateLabel(x.at))+'</small></div></article>').join("")||'<p class="muted">Your family schedule is clear for the next seven days.</p>';
+  }
+  $("family-smart-reminder-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      if(!phase8Adults())throw new Error("Adult family access is required to create shared reminders.");
+      const raw=$("smart-reminder-date").value,when=new Date(raw);
+      if(!raw||Number.isNaN(when.getTime()))throw new Error("Choose a valid reminder date and time.");
+      const {error}=await client.from("family_smart_reminders").insert({family_id:activeFamily.id,title:$("smart-reminder-title").value.trim(),details:$("smart-reminder-details").value.trim(),recipient_user_id:$("smart-reminder-recipient").value||null,remind_at:when.toISOString(),created_by:user.id});
+      if(error)throw error;e.target.reset();await loadPhase10();message("Family reminder saved.");
+    }catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{
+    const done=e.target.closest("[data-smart-done]"),del=e.target.closest("[data-smart-delete]");
+    try{
+      if(done){const {error}=await client.from("family_smart_reminders").update({completed_at:new Date().toISOString()}).eq("id",done.dataset.smartDone).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase10();message("Reminder completed.");}
+      if(del){if(!confirm("Delete this family reminder?"))return;const {error}=await client.from("family_smart_reminders").delete().eq("id",del.dataset.smartDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase10();message("Reminder deleted.");}
+    }catch(err){fail(err);}
+  });
 
   async function loadPhase5(){
     if(!activeFamily||!user)return;
