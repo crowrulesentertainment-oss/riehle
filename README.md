@@ -1,4 +1,4 @@
-# Riehle Family Hub — Phase 13
+# Riehle Family Hub — Phase 14
 
 Private family organization platform built as a GitHub Pages static site with Supabase Auth, Postgres and Row Level Security.
 
@@ -89,3 +89,4 @@ The invite link is a bearer credential. Send it privately and do not post it pub
 - Supabase Auth email confirmation and redirect settings must be verified in the Dashboard.
 - Phase 10 reminders and the seven-day briefing are in-app and refresh when the family dashboard loads; background delivery, push notifications and automated email scheduling are not configured.
 - Production security review and a second-user invitation test are required before sharing with relatives.
+\n\n## Phase 14 — Family Communication & Connection Center\n\nAdds member-to-member private messages, private photo and voice attachments, a shared family photo stream, birthdays on member profiles, and an activity stream combining recent announcements, events and family conversations. The `family_direct_messages` table uses participant-only Row Level Security; the private `family-communication` Storage bucket uses family membership and uploader-scoped upload policies. Family member birthday dates are stored on the existing member directory. Browser voice recording requires microphone permission and a secure context.\n
