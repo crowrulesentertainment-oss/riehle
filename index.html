@@ -433,7 +433,25 @@
           <div id="family-chat-list" class="family-chat-list" aria-live="polite"><p class="muted">Loading family messages…</p></div>
           <form id="family-chat-form" class="household-form chat-compose"><label class="sr-only" for="family-chat-message">Your message</label><textarea id="family-chat-message" rows="2" maxlength="4000" required placeholder="Write a message to the family…"></textarea><button class="button button-primary" type="submit">Send message</button></form>
         </section>
-        <section class="panel household-panel" id="family-notes-section">
+
+          <div class="phase14-divider"><span>PRIVATE CONVERSATIONS</span></div>
+          <form id="direct-message-form" class="household-form phase14-direct-form">
+            <label>Message a family member<select id="direct-recipient" required><option value="">Choose a relative</option></select></label>
+            <label>Your private message<textarea id="direct-message-body" rows="2" maxlength="4000" placeholder="Only you and the selected person can see this message"></textarea></label>
+            <div class="phase14-media-actions"><label class="button button-quiet phase14-file-label">Share photo<input id="direct-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label><label class="button button-quiet phase14-file-label">Voice message<input id="direct-voice-file" type="file" accept="audio/*" hidden></label><button class="button button-primary" type="submit">Send privately</button></div>
+            <div class="phase14-record-actions"><button id="record-voice" class="button button-quiet" type="button">Record voice message</button><span id="voice-record-status" class="meta" aria-live="polite">Recording is optional</span></div>
+          </form>
+          <div id="direct-message-list" class="phase14-dm-list" aria-live="polite"><p class="muted">Your private conversations will appear here.</p></div>
+          <div class="phase14-divider"><span>FAMILY MOMENTS</span></div>
+          <form id="family-photo-form" class="household-form phase14-photo-form">
+            <label>Share a family photo<input id="family-photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+            <label>Caption<input id="family-photo-caption" maxlength="500" placeholder="Add a memory or caption"></label>
+            <button class="button button-primary" type="submit">Share with family</button>
+          </form>
+          <div id="family-photo-list" class="phase14-photo-grid" aria-live="polite"></div>
+          <div class="phase14-divider"><span>UPCOMING BIRTHDAYS</span></div>
+          <div id="family-birthdays" class="phase14-birthdays"><p class="muted">Loading family birthdays…</p></div>
+\n        <section class="panel household-panel" id="family-notes-section">
           <div class="card-top"><div><div class="eyebrow">SHARED INFORMATION</div><h2>Family notes</h2></div><span class="soft-icon">✎</span></div>
           <p class="muted">Keep household instructions, plans, helpful reminders and family information in one place.</p>
           <form id="family-note-form" class="household-form"><label>Note title<input id="family-note-title" maxlength="160" required placeholder="e.g. Weekend plans"></label><label>Note<textarea id="family-note-body" rows="3" maxlength="12000" placeholder="Write something everyone should know…"></textarea></label><button class="button button-primary" type="submit">Save family note</button></form>
@@ -465,7 +483,7 @@
         </section>
       </div>
 
-      <div class="section-heading" id="phase9-tools"><div><div class="eyebrow">PHASE 9 · HEALTH, WELLNESS & DAILY CARE</div><h2>Care for one another</h2></div><p>Private personal health organization, wellness routines and shared caregiving responsibilities.</p></div>
+      <section class="panel phase14-stream-panel"><div class="card-top"><div><div class="eyebrow">OUR FAMILY STORY</div><h2>Shared family activity</h2></div><span class="soft-icon">♡</span></div><div id="phase14-activity-stream" class="phase14-stream"></div></section>\n\n      <div class="section-heading" id="phase9-tools"><div><div class="eyebrow">PHASE 9 · HEALTH, WELLNESS & DAILY CARE</div><h2>Care for one another</h2></div><p>Private personal health organization, wellness routines and shared caregiving responsibilities.</p></div>
       <nav class="hub-tabs"><a href="#health-appointments">Appointments</a><a href="#health-medications">Medication list</a><a href="#wellness-tracker">Wellness</a><a href="#care-coordination">Care coordination</a></nav>
       <div class="phase9-grid">
         <section class="panel household-panel" id="health-appointments"><div class="card-top"><div><div class="eyebrow">PERSONAL & PRIVATE</div><h2>Appointments & follow-ups</h2></div></div><p class="muted">Private to your account. Organize visits and follow-up dates.</p>
@@ -519,7 +537,7 @@
         <section class="panel household-panel" id="family-highlights"><div class="card-top"><div><div class="eyebrow">LITTLE & BIG WINS</div><h2>Recent highlights</h2></div><span class="soft-icon">★</span></div><p class="muted">A look at achievements and completed household tasks worth celebrating.</p><div id="family-highlights-list" class="household-list"></div></section>
       </div>
 
-      <div class="content-columns">
+      <section class="panel phase14-birthday-panel"><div class="card-top"><div><div class="eyebrow">CELEBRATE TOGETHER</div><h2>Family birthdays</h2></div><span class="soft-icon">🎂</span></div><div id="phase14-birthday-list" class="phase14-birthday-list"></div><form id="phase14-birthday-form" class="household-form phase14-birthday-form"><label>Family member<select id="phase14-birthday-member" required></select></label><label>Birthday<input id="phase14-birthday-date" type="date" required></label><button class="button button-primary" type="submit">Save birthday</button></form></section>\n      <div class="content-columns">
         <article id="family-announcements" class="panel">
           <div class="card-top"><div><div class="eyebrow">KEEP EVERYONE IN THE LOOP</div><h2>Family announcements</h2></div><span class="soft-icon">✎</span></div>
           <form id="announcement-form" class="inline-form">
