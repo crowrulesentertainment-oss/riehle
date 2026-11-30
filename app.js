@@ -66,7 +66,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase10();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -95,7 +95,7 @@
       await loadPhase5();
       await loadPhase6();
       await loadPhase7();
-      await loadPhase8(); await loadPhase9();
+      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11();
     };
   }
   async function loadDashboard() {
@@ -526,6 +526,44 @@
   document.addEventListener("click",async e=>{const a=e.target.closest("[data-h9a]"),m=e.target.closest("[data-h9m]"),w=e.target.closest("[data-h9w]"),c=e.target.closest("[data-h9c]"),x=e.target.closest("[data-h9x]");try{if(a){const {error}=await client.from("family_health_appointments").delete().eq("id",a.dataset.h9a).eq("owner_user_id",user.id);if(error)throw error;await loadPhase9();}if(m){const {error}=await client.from("family_medications").delete().eq("id",m.dataset.h9m).eq("owner_user_id",user.id);if(error)throw error;await loadPhase9();}if(w){const {error}=await client.from("family_wellness_logs").delete().eq("id",w.dataset.h9w).eq("owner_user_id",user.id);if(error)throw error;await loadPhase9();}if(c){const {error}=await client.from("family_care_tasks").update({status:"completed",completed_at:new Date().toISOString()}).eq("id",c.dataset.h9c);if(error)throw error;await loadPhase9();message("Care task completed.");}if(x){if(!confirm("Delete this care task?"))return;const {error}=await client.from("family_care_tasks").delete().eq("id",x.dataset.h9x);if(error)throw error;await loadPhase9();}}catch(err){fail(err);}});
 
 
+
+  async function loadPhase11(){
+    if(!activeFamily||!user)return;
+    const fid=activeFamily.id,days=Number($("family-report-range").value||30);
+    const since=new Date(Date.now()-days*86400000),cutoff=since.toISOString().slice(0,10),stamp=since.toISOString();
+    const [completions,chores,goals,awards,events,members]=await Promise.all([
+      client.from("family_chore_completions").select("id,chore_id,completion_date,completed_by,created_at,family_chores(title)").eq("family_id",fid).gte("completion_date",cutoff).order("completion_date",{ascending:false}).limit(500),
+      client.from("family_chores").select("id,title,assigned_to,due_date,recurrence").eq("family_id",fid).eq("is_active",true).limit(300),
+      client.from("family_goals").select("id,title,status,progress,target_date,assigned_to").eq("family_id",fid).limit(300),
+      client.from("family_achievements").select("id,member_id,title,description,points,achievement_type,awarded_at").eq("family_id",fid).gte("awarded_at",stamp).order("awarded_at",{ascending:false}).limit(300),
+      client.from("family_events").select("id,title,starts_at,event_type").eq("family_id",fid).gte("starts_at",stamp).order("starts_at",{ascending:true}).limit(300),
+      client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active").order("display_name")
+    ]);
+    for(const x of [completions,chores,goals,awards,events,members])if(x.error)throw x.error;
+    const activeGoals=goals.data.filter(g=>!["completed","cancelled"].includes(String(g.status||"").toLowerCase()));
+    const avg=activeGoals.length?Math.round(activeGoals.reduce((n,g)=>n+Math.max(0,Math.min(100,Number(g.progress)||0)),0)/activeGoals.length):0;
+    $("report-chores-done").textContent=completions.data.length;
+    $("report-open-chores").textContent=chores.data.length;
+    $("report-goals-active").textContent=activeGoals.length;
+    $("report-achievements").textContent=awards.data.length;
+    $("report-achievement-points").textContent=awards.data.reduce((n,a)=>n+(Number(a.points)||0),0);
+    $("report-family-events").textContent=events.data.length;
+    $("report-goal-average").textContent=activeGoals.length?avg+"% average":"No active goals";
+    $("report-goal-bar").style.width=avg+"%";
+    $("report-goal-caption").textContent=activeGoals.length?activeGoals.length+" active goal"+(activeGoals.length===1?"":"s")+" across your family. Every step forward counts.":"Add a family or personal goal to start tracking progress.";
+    const names=new Map(members.data.map(m=>[m.user_id,m.display_name]));
+    const people=new Map(members.data.map(m=>[m.user_id,{name:m.display_name,chores:0,awards:0,points:0}]));
+    completions.data.forEach(c=>{if(c.completed_by&&people.has(c.completed_by))people.get(c.completed_by).chores++;});
+    awards.data.forEach(a=>{if(people.has(a.member_id)){const p=people.get(a.member_id);p.awards++;p.points+=Number(a.points)||0;}});
+    $("family-contribution-list").innerHTML=[...people.values()].map(p=>'<article class="contribution-row"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+p.chores+' chore'+(p.chores===1?"":"s")+' completed · '+p.awards+' achievement'+(p.awards===1?"":"s")+'</small></div><span class="score-points">★ '+p.points+' pts</span></article>').join("")||'<p class="muted">Family contributions will appear here.</p>';
+    const highlights=[
+      ...awards.data.map(a=>({date:new Date(a.awarded_at),title:a.title,detail:(names.get(a.member_id)||"A family member")+" · "+(Number(a.points)||0)+" points",type:"Achievement"})),
+      ...completions.data.slice(0,20).map(c=>({date:new Date(c.created_at||c.completion_date),title:c.family_chores?.title||"Household task completed",detail:names.get(c.completed_by)||"Family member",type:"Chore"}))
+    ].sort((a,b)=>b.date-a.date).slice(0,12);
+    $("family-highlights-list").innerHTML=highlights.map(x=>'<article class="health-record"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.type)+' · '+escapeHtml(x.detail)+' · '+escapeHtml(x.date.toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</small></article>').join("")||'<p class="muted">Your family's next highlight is waiting to happen.</p>';
+  }
+  $("family-report-range").addEventListener("change",()=>loadPhase11().catch(fail));
+
   async function loadPhase10(){
     if(!activeFamily||!user)return;
     const fid=activeFamily.id;
@@ -654,7 +692,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
