@@ -31,11 +31,11 @@ Later modules (chores, meals, calendar, goals, journals, photos, budget, vacatio
 - `styles.css` — responsive visual system
 - `app.js` — authentication and Phase 1 interactions
 - `config.js` — public Supabase URL and publishable key
-- `supabase/migrations/20261130000100_phase1_foundation.sql` — database schema and access policies
+- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies
 
 ## Supabase setup
 
-The Phase 1 migration has been applied to the Riehle Family Supabase project. The migration file is committed for reproducibility and future environments.
+The Phase 1 database objects were applied directly to the Riehle Family Supabase project and verified. The SQL reference snapshots are stored under `database/` for review. They are not registered as Supabase CLI migrations: the project already has eight historical migration records, so do not run `supabase db push` until a clean, ordered migration history is generated and reconciled.
 
 The browser config contains a publishable key. Publishable keys are intentionally public; security is enforced through Supabase Auth, database grants and RLS. Never add a secret or service-role key to this repository.
 
