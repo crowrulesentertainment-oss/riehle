@@ -29,9 +29,13 @@ Phase 2 adds shared chores and cleaning, chore assignments and completion histor
 
 - `index.html` — application shell
 - `styles.css` — responsive visual system
-- `app.js` — authentication, household chores, meal planning and grocery list interactions
+- `app.js` — authentication, family dashboard, chores, meals, groceries, calendar, goals, journals and Phase 4 interactions
 - `config.js` — public Supabase URL and publishable key
-- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies\n- `database/phase1-security-reference.sql` — reference snapshot of the security hardening and column-level permissions\n- `database/phase2-household-reference.sql` — Phase 2 chores, completion history, meals and grocery schema/policies\n- `database/phase3-family-life-reference.sql` — Phase 3 calendar, goals, journals and privacy policies\n- `database/phase4-family-life-reference.sql` — Phase 4 rewards, memories, home, trips and pet care schema
+- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies
+- `database/phase1-security-reference.sql` — reference snapshot of the security hardening and column-level permissions
+- `database/phase2-household-reference.sql` — Phase 2 chores, completion history, meals and grocery schema/policies
+- `database/phase3-family-life-reference.sql` — Phase 3 calendar, goals, journals and privacy policies
+- `database/phase4-family-life-reference.sql` — Phase 4 rewards, memories, home, trips and pet care schema
 
 ## Supabase setup
 
