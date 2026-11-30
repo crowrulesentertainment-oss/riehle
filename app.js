@@ -3,7 +3,7 @@
   const cfg = window.RIEHLE_HUB_CONFIG || {};
   const $ = (id) => document.getElementById(id);
   const views = ["loading-view","auth-view","setup-view","dashboard-view"];
-  let client = null, user = null, families = [], activeFamily = null, isSignup = false, toastTimer, invitationFamilyId = null, deferredInstallPrompt = null, notificationPrefs = null, notificationTimer = null;
+  let client = null, user = null, families = [], activeFamily = null, isSignup = false, loginMode = "manager", toastTimer, invitationFamilyId = null, deferredInstallPrompt = null, notificationPrefs = null, notificationTimer = null, pendingNameInvitation = null;
 
   const show = (id) => views.forEach(v => $(v).classList.toggle("hidden", v !== id));
   const message = (text, error = false) => {
@@ -27,16 +27,33 @@
       localStorage.setItem("riehle-hub-theme", document.body.classList.contains("dark") ? "dark" : "light");
     });
   }
-  function authMode(signup) {
-    isSignup = signup;
-    $("auth-title").textContent = signup ? "Create your account" : "Welcome home";
-    $("auth-subtitle").textContent = signup ? "Create a secure account to join your family space." : "Sign in to continue to your family space.";
-    $("auth-submit").textContent = signup ? "Create account" : "Sign in";
-    $("display-name-wrap").classList.toggle("hidden", !signup);
-    $("switch-prompt").textContent = signup ? "Already have an account?" : "New to the Hub?";
-    $("auth-switch").textContent = signup ? "Sign in" : "Create an account";
-    $("auth-password").autocomplete = signup ? "new-password" : "current-password";
-    $("auth-message").textContent = "";
+  function authMode(){
+    isSignup=false;
+    $("auth-title").textContent=loginMode==="manager"?"Manager sign in":"Family member sign in";
+    $("auth-subtitle").textContent=loginMode==="manager"?"The main family manager uses their email address and password.":"Use the family name shown on your invitation and your password.";
+    $("manager-login-fields").classList.toggle("hidden",loginMode!=="manager");
+    $("member-login-fields").classList.toggle("hidden",loginMode!=="member");
+    $("auth-email").required=loginMode==="manager";$("auth-member-name").required=loginMode==="member";
+    $("auth-submit").textContent=loginMode==="manager"?"Manager sign in":"Family member sign in";
+    $("auth-mode-toggle").textContent=loginMode==="manager"?"Sign in with your name":"Manager email sign in";
+    $("auth-message").textContent="";
+  }
+  const memberLoginEmail=name=>{
+    const login=String(name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\\.+|\\.+$/g,"");
+    if(login.length<2||login.length>40)throw new Error("Enter the family name assigned in your invitation.");
+    return login+"@members.riehle.invalid";
+  };
+  async function prepareNameInvitation(){
+    const hash=new URLSearchParams(location.hash.replace(/^#/,"")),token=hash.get("invite");if(!token)return;
+    const {data,error}=await client.rpc("get_family_name_invitation",{p_token:token});if(error)throw error;
+    if(!data?.length)throw new Error("This family invitation is invalid, expired, revoked or already used.");
+    pendingNameInvitation={token,...data[0]};
+    $("invite-display-name").textContent=pendingNameInvitation.display_name;
+    $("invite-family-name").textContent="You have been invited to join "+pendingNameInvitation.family_name+".";
+    $("invite-login-name").textContent=pendingNameInvitation.display_name;
+    $("auth-form").classList.add("hidden");$("auth-mode-switch").classList.add("hidden");
+    $("invited-account-setup").classList.remove("hidden");
+    $("auth-title").textContent="Your family invitation";$("auth-subtitle").textContent="Create your private family login to get started.";
   }
   async function loadFamilies() {
     const { data, error } = await client.from("family_members")
@@ -50,7 +67,7 @@
     user = (await client.auth.getUser()).data.user;
     if (!user) { $("sign-out").classList.add("hidden"); show("auth-view"); return; }
     $("sign-out").classList.remove("hidden");
-    $("account-email").textContent = user.email || "Signed-in account";
+    $("account-email").textContent = user.email?.endsWith("@members.riehle.invalid") ? "Family member login" : (user.email || "Signed-in account");
     await handleInvitation();
     await loadFamilies();
     if (!families.length) { show("setup-view"); return; }
@@ -105,7 +122,7 @@
     const [members, announcements, invitations] = await Promise.all([
       client.from("family_members").select("display_name,role,status,joined_at").eq("family_id",activeFamily.id).eq("status","active").order("joined_at"),
       client.from("family_announcements").select("id,title,body,priority,created_at,created_by").eq("family_id",activeFamily.id).order("created_at",{ascending:false}).limit(8),
-      ["owner","admin"].includes(activeFamily.role) ? client.from("family_invitations").select("id,email,role,expires_at,accepted_at,revoked_at,created_at").eq("family_id",activeFamily.id).order("created_at",{ascending:false}).limit(10) : Promise.resolve({data:[],error:null})
+      ["owner","admin"].includes(activeFamily.role) ? client.from("family_invitations").select("id,display_name,login_name,role,expires_at,accepted_at,revoked_at,created_at").eq("family_id",activeFamily.id).order("created_at",{ascending:false}).limit(10) : Promise.resolve({data:[],error:null})
     ]);
     for (const result of [members,announcements,invitations]) if (result.error) throw result.error;
     $("member-count").textContent = members.data.length;
@@ -113,7 +130,7 @@
     $("pending-invites").textContent = invitations.data.filter(x=>!x.accepted_at&&!x.revoked_at&&new Date(x.expires_at)>new Date()).length;
     $("member-list").innerHTML = members.data.map(m=>`<div class="member-row"><div class="avatar">${escapeHtml(initials(m.display_name))}</div><div class="member-info"><strong>${escapeHtml(m.display_name)}</strong><small>Joined ${niceDate(m.joined_at)}</small></div><span class="role-tag">${escapeHtml(m.role)}</span></div>`).join("") || '<p class="muted">No members yet.</p>';
     $("announcement-list").innerHTML = announcements.data.map(a=>`<div class="announcement-item"><span class="priority ${a.priority==="urgent"?"urgent":""}">${escapeHtml(a.priority)}</span><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.body)}</p><span class="meta">${niceDate(a.created_at)}</span></div>`).join("") || '<p class="muted">No announcements yet. Share the first family update.</p>';
-    $("invitation-list").innerHTML = invitations.data.map(i=>`<div class="invite-row"><div class="member-info"><strong>${escapeHtml(i.email)}</strong><small>${i.accepted_at?"Accepted":i.revoked_at?"Revoked":new Date(i.expires_at)<new Date()?"Expired":"Awaiting response"} · ${escapeHtml(i.role)}</small></div></div>`).join("");
+    $("invitation-list").innerHTML = invitations.data.map(i=>`<div class="invite-row"><div class="member-info"><strong>${escapeHtml(i.display_name||i.login_name||"Family invitation")}</strong><small>${i.accepted_at?"Accepted":i.revoked_at?"Revoked":new Date(i.expires_at)<new Date()?"Expired":"Awaiting response"} · ${escapeHtml(i.role)}</small></div></div>`).join("");
     const canAdmin = ["owner","admin"].includes(activeFamily.role);
     $("invitation-form").closest("details").classList.toggle("hidden",!canAdmin);
     $("announcement-form").classList.toggle("hidden",!["owner","admin","adult"].includes(activeFamily.role));
@@ -896,22 +913,23 @@
     }catch(err){fail(err);}
   });
 
-  $("auth-switch").addEventListener("click",()=>authMode(!isSignup));
+  $("auth-mode-toggle").addEventListener("click",()=>{loginMode=loginMode==="manager"?"member":"manager";authMode();});
   $("auth-form").addEventListener("submit",async e=>{
-    e.preventDefault(); const email=$("auth-email").value.trim(), password=$("auth-password").value;
-    $("auth-submit").disabled=true; $("auth-message").textContent="Please wait…";
-    try {
-      if(isSignup) {
-        const full_name=$("display-name").value.trim();
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name}}});
-        if(error) throw error;
-        if(!data.session) $("auth-message").textContent="Account created. Check your email for the confirmation link, then return here to sign in.";
-        else await openApp();
-      } else {
-        const {error}=await client.auth.signInWithPassword({email,password}); if(error) throw error; await openApp();
-      }
-    } catch(err) { $("auth-message").textContent=err.message; $("auth-message").classList.add("error"); }
-    finally {$("auth-submit").disabled=false;}
+    e.preventDefault();const password=$("auth-password").value;$("auth-submit").disabled=true;$("auth-message").textContent="Please wait…";
+    try{const email=loginMode==="manager"?$("auth-email").value.trim().toLowerCase():memberLoginEmail($("auth-member-name").value);const {error}=await client.auth.signInWithPassword({email,password});if(error)throw new Error("The name/email or password was not recognized.");await openApp();}
+    catch(err){$("auth-message").textContent=err.message;$("auth-message").classList.add("error");}finally{$("auth-submit").disabled=false;}
+  });
+  $("invite-account-form").addEventListener("submit",async e=>{
+    e.preventDefault();const password=$("invite-account-password").value,confirm=$("invite-account-password-confirm").value;$("invite-account-message").textContent="Creating your private account…";
+    try{
+      if(!pendingNameInvitation)throw new Error("Open the personal invitation link first.");
+      if(password.length<10)throw new Error("Choose a password with at least 10 characters.");
+      if(password!==confirm)throw new Error("The passwords do not match.");
+      const {data,error}=await client.functions.invoke("family-member-setup",{body:{invite_token:pendingNameInvitation.token,password}});
+      if(error)throw error;if(data?.error)throw new Error(data.error);
+      const {error:loginError}=await client.auth.signInWithPassword({email:memberLoginEmail(pendingNameInvitation.login_name),password});if(loginError)throw loginError;
+      await openApp();
+    }catch(err){$("invite-account-message").textContent=err.message||"Could not create your family login.";$("invite-account-message").classList.add("error");}
   });
   $("family-form").addEventListener("submit",async e=>{
     e.preventDefault();
@@ -940,14 +958,16 @@
   });
   $("invitation-form").addEventListener("submit",async e=>{
     e.preventDefault();
-    try {
-      const {data,error}=await client.rpc("create_family_invitation",{p_family_id:activeFamily.id,p_email:$("invite-email").value.trim(),p_role:$("invite-role").value});
-      if(error) throw error;
-      const inviteUrl=new URL(location.href); inviteUrl.hash=new URLSearchParams({invite:data}).toString();
-      const box=$("invitation-result"); box.classList.remove("hidden"); box.innerHTML=`<strong>Invitation created.</strong><br>Send this private link to ${escapeHtml($("invite-email").value.trim())}. It expires in seven days.<br><input readonly value="${escapeHtml(inviteUrl.href)}" aria-label="Invitation link"><button type="button" class="button button-primary" id="copy-invite">Copy invitation link</button>`;
+    try{
+      if(activeFamily.role!=="owner")throw new Error("Only the main family manager can invite relatives.");
+      const displayName=$("invite-name").value.trim();
+      const {data,error}=await client.rpc("create_family_name_invitation",{p_family_id:activeFamily.id,p_display_name:displayName,p_role:$("invite-role").value});if(error)throw error;
+      const inviteUrl=new URL(location.href);inviteUrl.hash=new URLSearchParams({invite:data}).toString();
+      const box=$("invitation-result");box.classList.remove("hidden");
+      box.innerHTML="<strong>Private family invitation created.</strong><br>Send this link to "+escapeHtml(displayName)+". Their login name is <strong>"+escapeHtml(displayName)+"</strong>. The link expires in seven days.<br><input readonly value=\""+escapeHtml(inviteUrl.href)+"\" aria-label=\"Invitation link\"><button type=\"button\" class=\"button button-primary\" id=\"copy-invite\">Copy invitation link</button>";
       $("copy-invite").onclick=async()=>{await navigator.clipboard.writeText(inviteUrl.href);message("Invitation link copied.");};
-      $("invite-email").value=""; await loadDashboard();
-    } catch(err){fail(err);}
+      $("invite-name").value="";await loadDashboard();
+    }catch(err){fail(err);}
   });
   $("sign-out").addEventListener("click",async()=>{await client.auth.signOut();families=[];activeFamily=null;show("auth-view");$("sign-out").classList.add("hidden");});
   async function start() {
@@ -955,7 +975,7 @@
     if(!window.supabase || !cfg.supabaseUrl || !cfg.supabasePublishableKey){setConnection("Configuration needed");show("auth-view");$("auth-message").textContent="Supabase client configuration is missing.";return;}
     client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
     client.auth.onAuthStateChange((_event,session)=>{if(!session){user=null;}});
-    try {await openApp();setConnection("Connected",true);}
+    try {await prepareNameInvitation();authMode();await openApp();setConnection("Connected",true);}
     catch(err){setConnection("Connection issue");show("auth-view");$("auth-message").textContent=err.message;console.error(err);}
   }
   start();
