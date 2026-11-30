@@ -116,6 +116,11 @@
         <a class="module-card module-link" href="#meals-section"><span>♨</span><h3>Meals & groceries</h3><p>Meal plans and shared shopping.</p><small>OPEN HOUSEHOLD TOOLS</small></a>
         <a class="module-card module-link" href="#calendar-section"><span>▦</span><h3>Family calendar</h3><p>Events, appointments and celebrations.</p><small>OPEN FAMILY CALENDAR</small></a>
         <a class="module-card module-link" href="#goals-section"><span>✧</span><h3>Goals & traditions</h3><p>Resolutions, milestones and family traditions.</p><small>OPEN GOALS & RESOLUTIONS</small></a>
+        <a class="module-card module-link" href="#rewards-section"><span>★</span><h3>Achievements & rewards</h3><p>Points, badges and family milestones.</p><small>OPEN REWARDS</small></a>
+        <a class="module-card module-link" href="#memories-section"><span>♡</span><h3>Photos & memories</h3><p>Private family albums and stories.</p><small>OPEN FAMILY ALBUM</small></a>
+        <a class="module-card module-link" href="#home-section"><span>⌂</span><h3>Home management</h3><p>Maintenance, repairs and projects.</p><small>OPEN HOME TASKS</small></a>
+        <a class="module-card module-link" href="#trips-section"><span>⌖</span><h3>Vacation planning</h3><p>Trips, budgets and family plans.</p><small>OPEN TRIP PLANNER</small></a>
+        <a class="module-card module-link" href="#pets-section"><span>♡</span><h3>Pet care</h3><p>Profiles, feeding and care records.</p><small>OPEN PET CARE</small></a>
       </div>
 
 
@@ -212,6 +217,78 @@
             <button class="button button-primary" type="submit">Save journal entry</button>
           </form>
           <div class="household-subhead"><strong>My entries & family shares</strong><span id="journal-count" class="meta">—</span></div><div id="journal-list" class="household-list"><p class="muted">Loading journal entries…</p></div>
+        </section>
+      </div>
+
+      <div class="section-heading" id="phase4-tools"><div><div class="eyebrow">PHASE 4 · MEMORIES, REWARDS & HOME</div><h2>Celebrate, care and plan ahead</h2></div><p>Recognize everyday wins, preserve family memories and keep the household moving.</p></div>
+      <nav class="hub-tabs" aria-label="Family life tools"><a href="#rewards-section">Rewards</a><a href="#memories-section">Memories</a><a href="#home-section">Home</a><a href="#trips-section">Trips</a><a href="#pets-section">Pets</a></nav>
+      <div class="phase4-grid">
+        <section class="panel household-panel" id="rewards-section">
+          <div class="card-top"><div><div class="eyebrow">EVERY EFFORT COUNTS</div><h2>Achievements & rewards</h2></div><span class="soft-icon">★</span></div>
+          <p class="muted">Celebrate kindness, chores, goals, school achievements and family milestones.</p>
+          <form id="reward-form" class="household-form">
+            <label>Recognize whom<select id="reward-member" required></select></label>
+            <label>Achievement<input id="reward-title" maxlength="140" required placeholder="e.g. Helped with dinner all week"></label>
+            <label>Details<textarea id="reward-description" rows="2" maxlength="1200" placeholder="What did they accomplish?"></textarea></label>
+            <div class="form-row"><label>Achievement type<select id="reward-type"><option value="chore">Chores</option><option value="goal">Goals</option><option value="kindness">Kindness</option><option value="school">School</option><option value="milestone">Milestone</option><option value="family">Family teamwork</option></select></label><label>Points<input id="reward-points" type="number" min="0" max="10000" value="10" required></label></div>
+            <button class="button button-primary" type="submit">Award achievement</button>
+          </form>
+          <div class="household-subhead"><strong>Family achievements</strong><span id="reward-count" class="meta">—</span></div><div id="reward-list" class="household-list"><p class="muted">Loading achievements…</p></div>
+        </section>
+        <section class="panel household-panel" id="memories-section">
+          <div class="card-top"><div><div class="eyebrow">KEEP THE MOMENTS</div><h2>Photos & memories</h2></div><span class="soft-icon">♡</span></div>
+          <p class="muted">Save family stories and photographs in a private family album. Photos are limited to 8 MB each.</p>
+          <form id="memory-form" class="household-form">
+            <label>Memory title<input id="memory-title" maxlength="140" required placeholder="A special day together"></label>
+            <label>Story<textarea id="memory-story" rows="3" maxlength="4000" placeholder="What made this moment special?"></textarea></label>
+            <div class="form-row"><label>Memory date<input id="memory-date" type="date"></label><label>Photo<input id="memory-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div>
+            <button class="button button-primary" type="submit">Save family memory</button>
+          </form>
+          <div class="household-subhead"><strong>Family album</strong><span id="memory-count" class="meta">—</span></div><div id="memory-list" class="memory-grid"><p class="muted">Loading family memories…</p></div>
+        </section>
+        <section class="panel household-panel" id="home-section">
+          <div class="card-top"><div><div class="eyebrow">TAKE CARE OF HOME</div><h2>Home management</h2></div><span class="soft-icon">⌂</span></div>
+          <p class="muted">Track maintenance, repairs, cleaning projects, seasonal jobs and household safety checks.</p>
+          <form id="home-task-form" class="household-form">
+            <label>Task<input id="home-task-title" maxlength="140" required placeholder="e.g. Replace smoke alarm batteries"></label>
+            <label>Details<textarea id="home-task-details" rows="2" maxlength="1200" placeholder="Notes, supplies or instructions"></textarea></label>
+            <div class="form-row"><label>Category<select id="home-task-category"><option value="maintenance">Maintenance</option><option value="repair">Repair</option><option value="cleaning">Cleaning</option><option value="project">Project</option><option value="safety">Home safety</option><option value="seasonal">Seasonal</option><option value="other">Other</option></select></label><label>Assign to<select id="home-task-assignee"></select></label></div>
+            <label>Due date<input id="home-task-due" type="date"></label><button class="button button-primary" type="submit">Add home task</button>
+          </form>
+          <div class="household-subhead"><strong>Home task list</strong><span id="home-task-count" class="meta">—</span></div><div id="home-task-list" class="household-list"><p class="muted">Loading home tasks…</p></div>
+        </section>
+        <section class="panel household-panel" id="trips-section">
+          <div class="card-top"><div><div class="eyebrow">MAKE PLANS TOGETHER</div><h2>Vacation planning</h2></div><span class="soft-icon">⌖</span></div>
+          <p class="muted">Collect trip ideas, set dates and budgets, and keep planning notes together.</p>
+          <form id="trip-form" class="household-form">
+            <label>Trip name<input id="trip-title" maxlength="140" required placeholder="e.g. Summer family getaway"></label>
+            <label>Destination<input id="trip-destination" maxlength="180" placeholder="City, park or destination"></label>
+            <div class="form-row"><label>Start date<input id="trip-start" type="date"></label><label>End date<input id="trip-end" type="date"></label></div>
+            <div class="form-row"><label>Estimated budget ($)<input id="trip-budget" type="number" min="0" step="0.01" placeholder="Optional"></label><label>Status<select id="trip-status"><option value="idea">Idea</option><option value="planning">Planning</option><option value="booked">Booked</option><option value="completed">Completed</option></select></label></div>
+            <label>Planning notes<textarea id="trip-notes" rows="2" maxlength="3000" placeholder="Ideas, reservations, packing reminders…"></textarea></label>
+            <button class="button button-primary" type="submit">Add trip plan</button>
+          </form>
+          <div class="household-subhead"><strong>Family trip plans</strong><span id="trip-count" class="meta">—</span></div><div id="trip-list" class="household-list"><p class="muted">Loading trips…</p></div>
+        </section>
+        <section class="panel household-panel" id="pets-section">
+          <div class="card-top"><div><div class="eyebrow">OUR FOUR-LEGGED FAMILY</div><h2>Pet care</h2></div><span class="soft-icon">♡</span></div>
+          <p class="muted">Keep pet profiles, veterinarian details, care notes and feeding or appointment records.</p>
+          <form id="pet-form" class="household-form">
+            <label>Pet's name<input id="pet-name" maxlength="100" required placeholder="Pet name"></label>
+            <div class="form-row"><label>Species<select id="pet-species"><option>Dog</option><option>Cat</option><option>Bird</option><option>Fish</option><option>Rabbit</option><option>Reptile</option><option>Other</option></select></label><label>Breed<input id="pet-breed" maxlength="120" placeholder="Optional"></label></div>
+            <div class="form-row"><label>Birthday<input id="pet-birthday" type="date"></label><label>Veterinarian<input id="pet-vet" maxlength="160" placeholder="Clinic or vet"></label></div>
+            <label>Vet phone<input id="pet-vet-phone" type="tel" maxlength="40" placeholder="Optional"></label>
+            <label>Care notes<textarea id="pet-notes" rows="2" maxlength="2000" placeholder="Food, allergies, routines or helpful notes"></textarea></label>
+            <button class="button button-primary" type="submit">Add family pet</button>
+          </form>
+          <div class="household-subhead"><strong>Pet profiles & care logs</strong><span id="pet-count" class="meta">—</span></div><div id="pet-list" class="household-list"><p class="muted">Loading pet profiles…</p></div>
+          <form id="pet-care-form" class="household-form pet-care-form">
+            <div class="eyebrow">RECORD PET CARE</div>
+            <div class="form-row"><label>Pet<select id="care-pet" required></select></label><label>Care type<input id="care-type" maxlength="100" required placeholder="Feeding, walk, vet visit…"></label></div>
+            <div class="form-row"><label>Date<input id="care-date" type="date" required></label><label>Notes<input id="care-notes" maxlength="1200" placeholder="Optional notes"></label></div>
+            <button class="button button-primary" type="submit">Save care record</button>
+          </form>
+          <div id="pet-care-list" class="household-list"></div>
         </section>
       </div>
       <div class="content-columns">
