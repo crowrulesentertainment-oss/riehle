@@ -123,7 +123,7 @@
     const [members, announcements, invitations] = await Promise.all([
       client.from("family_members").select("display_name,role,status,joined_at").eq("family_id",activeFamily.id).eq("status","active").order("joined_at"),
       client.from("family_announcements").select("id,title,body,priority,created_at,created_by").eq("family_id",activeFamily.id).order("created_at",{ascending:false}).limit(8),
-      ["owner","admin"].includes(activeFamily.role) ? client.from("family_invitations").select("id,display_name,login_name,role,expires_at,accepted_at,revoked_at,created_at").eq("family_id",activeFamily.id).order("created_at",{ascending:false}).limit(10) : Promise.resolve({data:[],error:null})
+      activeFamily.role==="owner" ? client.from("family_invitations").select("id,display_name,login_name,role,expires_at,accepted_at,revoked_at,created_at").eq("family_id",activeFamily.id).order("created_at",{ascending:false}).limit(10) : Promise.resolve({data:[],error:null})
     ]);
     for (const result of [members,announcements,invitations]) if (result.error) throw result.error;
     $("member-count").textContent = members.data.length;
