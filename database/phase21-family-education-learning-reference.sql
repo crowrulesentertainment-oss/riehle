@@ -32,9 +32,29 @@ alter table public.family_learning_goals enable row level security;
 alter table public.family_learning_items enable row level security;
 grant select,insert,update,delete on public.family_education_profiles,public.family_learning_goals,public.family_learning_items to authenticated;
 revoke all on public.family_education_profiles,public.family_learning_goals,public.family_learning_items from anon;
--- RLS policy design applied in the live project:
--- Family membership is checked with private.is_family_member(family_id).
--- Profile insert/update/delete is limited to the member's own profile or owner/admin/adult.
--- Goals and learning items may be created for self or unassigned by any active member.
--- Assignment to another member requires owner/admin/adult; updates are restricted to creator,
--- assignee, or owner/admin/adult. Family members can read family learning records.
+drop policy if exists "family education profiles read" on public.family_education_profiles;
+create policy "family education profiles read" on public.family_education_profiles for select to authenticated using (private.is_family_member(family_id));
+drop policy if exists "family education profiles insert" on public.family_education_profiles;
+create policy "family education profiles insert" on public.family_education_profiles for insert to authenticated with check (private.is_family_member(family_id) and created_by=(select auth.uid()) and (member_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+drop policy if exists "family education profiles update" on public.family_education_profiles;
+create policy "family education profiles update" on public.family_education_profiles for update to authenticated using (private.is_family_member(family_id) and (member_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult']))) with check (private.is_family_member(family_id) and (member_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+drop policy if exists "family education profiles delete" on public.family_education_profiles;
+create policy "family education profiles delete" on public.family_education_profiles for delete to authenticated using (private.is_family_member(family_id) and (member_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+
+drop policy if exists "family learning goals read" on public.family_learning_goals;
+create policy "family learning goals read" on public.family_learning_goals for select to authenticated using (private.is_family_member(family_id));
+drop policy if exists "family learning goals insert" on public.family_learning_goals;
+create policy "family learning goals insert" on public.family_learning_goals for insert to authenticated with check (private.is_family_member(family_id) and created_by=(select auth.uid()) and (assigned_user_id is null or assigned_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+drop policy if exists "family learning goals update" on public.family_learning_goals;
+create policy "family learning goals update" on public.family_learning_goals for update to authenticated using (private.is_family_member(family_id) and (created_by=(select auth.uid()) or assigned_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult']))) with check (private.is_family_member(family_id) and (assigned_user_id is null or assigned_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+drop policy if exists "family learning goals delete" on public.family_learning_goals;
+create policy "family learning goals delete" on public.family_learning_goals for delete to authenticated using (private.is_family_member(family_id) and (created_by=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+
+drop policy if exists "family learning items read" on public.family_learning_items;
+create policy "family learning items read" on public.family_learning_items for select to authenticated using (private.is_family_member(family_id));
+drop policy if exists "family learning items insert" on public.family_learning_items;
+create policy "family learning items insert" on public.family_learning_items for insert to authenticated with check (private.is_family_member(family_id) and created_by=(select auth.uid()) and (assigned_user_id is null or assigned_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+drop policy if exists "family learning items update" on public.family_learning_items;
+create policy "family learning items update" on public.family_learning_items for update to authenticated using (private.is_family_member(family_id) and (created_by=(select auth.uid()) or assigned_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult']))) with check (private.is_family_member(family_id) and (assigned_user_id is null or assigned_user_id=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
+drop policy if exists "family learning items delete" on public.family_learning_items;
+create policy "family learning items delete" on public.family_learning_items for delete to authenticated using (private.is_family_member(family_id) and (created_by=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])));
