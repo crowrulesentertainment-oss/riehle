@@ -935,7 +935,7 @@
           if(notices.error)throw notices.error;
         }
       }
-      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); message("Family announcement posted.");
+      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); await loadPhase14(); message("Family announcement posted.");
     } catch(err){fail(err);}
   });
   $("invitation-form").addEventListener("submit",async e=>{
