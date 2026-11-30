@@ -5,7 +5,7 @@
   const views = ["loading-view","auth-view","setup-view","dashboard-view"];
   let client = null, user = null, families = [], activeFamily = null, isSignup = false, loginMode = "manager", toastTimer, invitationFamilyId = null, deferredInstallPrompt = null, notificationPrefs = null, notificationTimer = null, pendingNameInvitation = null;
 
-  const show = (id) => views.forEach(v => $(v).classList.toggle("hidden", v !== id));
+  const show = (id) => { views.forEach(v => $(v).classList.toggle("hidden", v !== id)); $("site-navigation")?.classList.toggle("hidden", id !== "dashboard-view"); };
   const message = (text, error = false) => {
     const el = $("global-message"); el.textContent = text; el.classList.remove("hidden");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
