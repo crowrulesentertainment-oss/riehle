@@ -115,3 +115,8 @@ Adds household emergency plans with primary and alternate evacuation routes, out
 ## Phase 19 — Family Transportation & Vehicle Management
 
 Adds a shared vehicle register with vehicle identity, registration and insurance expiry dates, insurance provider/policy reference, odometer, fuel type and primary/authorized family drivers. Adds per-vehicle maintenance schedules with due dates and odometer thresholds, plus fuel/charging, repair and expense logs with date, mileage, cost, quantity and vendor. Trip-readiness guidance and a registration/insurance date overview are included. New tables `family_vehicles`, `family_vehicle_maintenance` and `family_vehicle_logs` have RLS: active family members can read; owners, admins and adults can manage. Vehicle deletion cascades to its maintenance and log records. This is a manual organizer; it does not contact insurers, DMV offices or service providers.
+
+
+## Phase 20 — Family Travel, Vacation & Outings Center
+
+Adds trip planning with destination, trip type, dates, traveler count, budget and notes; itinerary entries for activities, hotels, reservations, transportation and travel notes; location links that open map searches; packing and preparation checklists with assignees and completion toggles; per-trip estimated costs and budget remainder; and a memory journal with optional links to shared photo albums. Adds `family_trips`, `family_trip_entries` and `family_trip_checklist` with RLS. Active family members can read; owners, admins and adults can create/manage trip plans and entries. Trip deletion cascades to itinerary and checklist rows. Map links use Google Maps search URLs; no booking or ticket purchase is performed and photo links are references rather than uploaded files.
