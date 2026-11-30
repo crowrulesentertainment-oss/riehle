@@ -408,7 +408,7 @@ const events=[...(state.familyEvents||[]).flatMap(expand),...holidayEvents(y).ma
 const line=e=>'<div class="cal-event '+(e.type==="birthday"?"birthday":e.type==="holiday"?"holiday":"family")+'"><b>'+esc(e.time?e.time+" · ":"")+esc(e.title)+'</b>'+(e.memberId?'<small>'+esc(nm(e.memberId))+'</small>':"")+'</div>';
 const byDay={};events.forEach(e=>(byDay[e.displayDate]||(byDay[e.displayDate]=[])).push(e));
 const dailyEnd=new Date();dailyEnd.setDate(dailyEnd.getDate()+7);
-const dailyEvents=events.filter(e=>e.displayDate>=today&&e.displayDate<=dateISO(dailyEnd)).sort((a,b)=>a.displayDate.localeCompare(b.displayDate));
+const dailyEvents=(state.familyEvents||[]).flatMap(e=>{const base=String(e.date||""),rec=e.recurrence||(e.recurring?"yearly":"none"),out=[];if(!base)return out;const first=new Date(today+"T12:00:00"),lastDay=new Date(dateISO(dailyEnd)+"T12:00:00"),origin=new Date(base+"T12:00:00");if(rec==="none"){if(base>=today&&base<=dateISO(dailyEnd))out.push({...e,displayDate:base})}else{for(let d=new Date(first);d<=lastDay;d.setDate(d.getDate()+1)){if(d<origin)continue;const match=rec==="yearly"?d.getMonth()===origin.getMonth()&&d.getDate()===origin.getDate():rec==="monthly"?d.getDate()===origin.getDate():rec==="weekly"?d.getDay()===origin.getDay():false;if(match)out.push({...e,displayDate:dateISO(d)})}}return out}).sort((a,b)=>a.displayDate.localeCompare(b.displayDate));
 const rsvpCounts=events.reduce((o,e)=>{for(const r of Object.values(e.rsvps||{})){const k=r?.status||"unknown";o[k]=(o[k]||0)+1}return o},{});
 const reminderPrefKey="riehle_calendar_reminder_days_"+authMemberId;
 const reminderDays=Number(localStorage.getItem(reminderPrefKey)??"1");
