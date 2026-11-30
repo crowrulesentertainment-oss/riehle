@@ -917,7 +917,7 @@
   $("auth-mode-toggle").addEventListener("click",()=>{loginMode=loginMode==="manager"?"member":"manager";authMode();});
   $("auth-form").addEventListener("submit",async e=>{
     e.preventDefault();const password=$("auth-password").value;$("auth-submit").disabled=true;$("auth-message").textContent="Please wait…";
-    try{const email=loginMode==="manager"?$("auth-email").value.trim().toLowerCase():memberLoginEmail($("auth-member-name").value);const {error}=await client.auth.signInWithPassword({email,password});if(error)throw new Error("The name/email or password was not recognized.");await openApp();}
+    try{const email=loginMode==="manager"?$("auth-email").value.trim().toLowerCase():memberLoginEmail($("auth-member-name").value);if(loginMode==="manager"&&email.endsWith("@members.riehle.invalid"))throw new Error("Invited relatives must use the family name sign-in option.");const {error}=await client.auth.signInWithPassword({email,password});if(error)throw new Error("The name/email or password was not recognized.");await openApp();}
     catch(err){$("auth-message").textContent=err.message;$("auth-message").classList.add("error");}finally{$("auth-submit").disabled=false;}
   });
   $("invite-account-form").addEventListener("submit",async e=>{
