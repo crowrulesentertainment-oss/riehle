@@ -227,6 +227,7 @@
         <a class="module-card module-link" href="#memories-section"><span>♡</span><h3>Photos & memories</h3><p>Private family albums and stories.</p><small>OPEN FAMILY ALBUM</small></a>
         <a class="module-card module-link" href="#home-section"><span>⌂</span><h3>Home management</h3><p>Maintenance, repairs and projects.</p><small>OPEN HOME TASKS</small></a>
         <a class="module-card module-link" href="#trips-section"><span>⌖</span><h3>Vacation planning</h3><p>Trips, budgets and family plans.</p><small>OPEN TRIP PLANNER</small></a>
+        <a class="module-card module-link" href="#genealogy-section"><span>⌂</span><h3>Family history</h3><p>Ancestors, relationships and family stories.</p><small>OPEN FAMILY TREE</small></a>
         <a class="module-card module-link" href="#pets-section"><span>♡</span><h3>Pet care</h3><p>Profiles, feeding and care records.</p><small>OPEN PET CARE</small></a>
       </div>
 
@@ -563,6 +564,58 @@
   <section class="phase26-card"><h3>Our family impact</h3>
    <div class="phase26-stats"><article><strong id="phase26-total-hours">0</strong><small>Volunteer hours</small></article><article><strong id="phase26-total-giving">$0.00</strong><small>Donations recorded</small></article><article><strong id="phase26-total-acts">0</strong><small>Acts of service & kindness</small></article></div>
    <div id="phase26-log-list" class="household-list"><p class="muted">Loading family contributions…</p></div>
+  </section>
+ </div>
+</section>
+
+
+<section class="panel phase28-panel" id="genealogy-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 28 · PRESERVE OUR HERITAGE</div><h2>Family history, genealogy & ancestry</h2></div><span class="soft-icon">⌂</span></div>
+ <p class="muted">Build a multigenerational family record. Add known details, cite where information came from, and mark uncertain dates as unknown rather than guessing.</p>
+ <div class="phase28-stats"><article><strong id="phase28-people-count">0 people</strong><small>Family tree profiles</small></article><article><strong id="phase28-record-count">0 records</strong><small>Historical sources</small></article><article><strong id="phase28-story-count">0 stories</strong><small>Oral histories</small></article></div>
+ <div class="phase28-grid">
+  <section class="phase28-card"><h3>Family tree & ancestor profiles</h3>
+   <form id="phase28-person-form" class="household-form">
+    <label>Full name<input id="phase28-person-name" maxlength="180" required placeholder="Ancestor or relative's name"></label>
+    <div class="form-row"><label>Birth date<input id="phase28-person-birth" type="date"></label><label>Death date<input id="phase28-person-death" type="date"></label></div>
+    <div class="form-row"><label>Birthplace<input id="phase28-person-birth-place" maxlength="180"></label><label>Place of death<input id="phase28-person-death-place" maxlength="180"></label></div>
+    <label>Generation / family branch<input id="phase28-person-generation" maxlength="100" placeholder="Great-grandparents · Paternal branch"></label>
+    <label>Short biography<textarea id="phase28-person-bio" rows="3" maxlength="5000"></textarea></label>
+    <label>Photo URL (optional)<input id="phase28-person-photo" type="url" maxlength="1000" placeholder="https://…"></label>
+    <label class="phase28-check"><input id="phase28-person-living" type="checkbox"> This person is living</label>
+    <button class="button button-primary" type="submit">Add family profile</button>
+   </form><div id="phase28-people-list" class="household-list"></div>
+  </section>
+  <section class="phase28-card"><h3>Relatives & relationships</h3>
+   <form id="phase28-rel-form" class="household-form">
+    <label>Person<select id="phase28-rel-person" required></select></label>
+    <label>Relationship<select id="phase28-rel-type"><option value="parent">Parent</option><option value="child">Child</option><option value="spouse">Spouse / partner</option><option value="sibling">Sibling</option><option value="grandparent">Grandparent</option><option value="grandchild">Grandchild</option><option value="aunt_uncle">Aunt / uncle</option><option value="niece_nephew">Niece / nephew</option><option value="cousin">Cousin</option><option value="other">Other</option></select></label>
+    <label>Related person<select id="phase28-rel-related" required></select></label>
+    <label>Notes<input id="phase28-rel-notes" maxlength="1000" placeholder="How this connection is known"></label>
+    <button class="button button-primary" type="submit">Connect relatives</button>
+   </form><div id="phase28-relationships-list" class="household-list"></div>
+  </section>
+  <section class="phase28-card"><h3>Historical records & genealogy research</h3>
+   <form id="phase28-record-form" class="household-form">
+    <label>Record title<input id="phase28-record-title" maxlength="180" required placeholder="Birth certificate, 1940 census…"></label>
+    <div class="form-row"><label>Record type<select id="phase28-record-type"><option value="photo">Historical photo</option><option value="document">Document</option><option value="certificate">Certificate</option><option value="census">Census</option><option value="newspaper">Newspaper</option><option value="military">Military record</option><option value="immigration">Immigration record</option><option value="letter">Letter</option><option value="other">Other</option></select></label><label>Date<input id="phase28-record-date" type="date"></label></div>
+    <label>Related ancestor<select id="phase28-record-person"></select></label>
+    <label>Archive / source name<input id="phase28-record-source" maxlength="180" placeholder="County records, family collection…"></label>
+    <label>Source URL<input id="phase28-record-url" type="url" maxlength="1000" placeholder="https://…"></label>
+    <label>Photo / document link<input id="phase28-record-file-url" type="url" maxlength="1000" placeholder="Optional hosted file URL"></label>
+    <label>Research notes<textarea id="phase28-record-notes" rows="3" maxlength="3000"></textarea></label>
+    <button class="button button-primary" type="submit">Save historical record</button>
+   </form><div id="phase28-records-list" class="household-list"></div>
+  </section>
+  <section class="phase28-card"><h3>Oral histories & family stories</h3>
+   <form id="phase28-story-form" class="household-form">
+    <label>Storyteller's name<input id="phase28-storyteller" maxlength="140" required placeholder="Who shared this memory?"></label>
+    <label>Story title<input id="phase28-story-title" maxlength="180" required placeholder="Growing up in…"></label>
+    <div class="form-row"><label>Date recorded<input id="phase28-story-date" type="date"></label><label>About which relative?<select id="phase28-story-person"></select></label></div>
+    <label>Story / transcript<textarea id="phase28-story-text" rows="5" maxlength="12000" placeholder="Write the story in their own words…"></textarea></label>
+    <label>Audio recording URL (optional)<input id="phase28-story-audio" type="url" maxlength="1000" placeholder="https://…"></label>
+    <button class="button button-primary" type="submit">Preserve family story</button>
+   </form><div id="phase28-stories-list" class="household-list"></div>
   </section>
  </div>
 </section>
