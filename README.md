@@ -23,7 +23,7 @@ Private family organization platform built as a GitHub Pages static site with Su
 - Family activity log
 - Responsive elegant/traditional design and light/dark theme
 
-Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private personal reminders, unread family notifications and the shared family activity feed.
+Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private private in-app personal reminders, unread family notifications and the shared family activity feed. Family announcements from owners/admins also create in-app notifications for the rest of the family.
 
 ## Files
 
