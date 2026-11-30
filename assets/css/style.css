@@ -958,3 +958,5 @@ body{background:radial-gradient(ellipse at 8% 0%,rgba(211,173,104,.12),transpare
 .calendar-event-tools small{width:100%;font-size:10px;color:var(--text-muted,#737b73)}
 .calendar-rsvp span{font-size:10px;color:var(--text-muted,#737b73);margin-right:auto}
 #calendarEventForm select[multiple]{min-height:110px}
+
+.calendar-rsvp{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}.calendar-rsvp span{font-size:.82rem;color:var(--muted);margin-right:auto}.calendar-rsvp .tiny{padding:.35rem .65rem;font-size:.78rem}.calendar-agenda-row{overflow-wrap:anywhere}
