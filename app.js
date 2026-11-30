@@ -45,9 +45,9 @@
   };
   async function prepareNameInvitation(){
     const hash=new URLSearchParams(location.hash.replace(/^#/,"")),token=hash.get("invite");if(!token)return;
-    const {data,error}=await client.rpc("get_family_name_invitation",{p_token:token});if(error)throw error;
-    if(!data?.length)throw new Error("This family invitation is invalid, expired, revoked or already used.");
-    pendingNameInvitation={token,...data[0]};
+    const {data,error}=await client.functions.invoke("family-member-setup",{body:{action:"preview",invite_token:token}});if(error)throw error;
+    if(data?.error||!data?.ok)throw new Error(data?.error||"This family invitation is invalid, expired, revoked or already used.");
+    pendingNameInvitation={token,login_name:data.login_name,display_name:data.display_name,family_name:data.family_name};
     $("invite-display-name").textContent=pendingNameInvitation.display_name;
     $("invite-family-name").textContent="You have been invited to join "+pendingNameInvitation.family_name+".";
     $("invite-login-name").textContent=pendingNameInvitation.display_name;
