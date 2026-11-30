@@ -494,7 +494,41 @@
 <section class="phase24-card"><h3>Pet supplies & shopping</h3><form id="phase24-supply-form" class="household-form"><label>Pet<select id="phase24-supply-pet"></select></label><label>Supply item<input id="phase24-supply-name" maxlength="180" required placeholder="Food, litter, leash…"></label><div class="form-row"><label>Quantity<input id="phase24-supply-qty" maxlength="80"></label><label>Reorder when<input id="phase24-supply-reorder" maxlength="80"></label></div><label>Estimated cost<input id="phase24-supply-cost" type="number" min="0" step=".01"></label><label>Notes<input id="phase24-supply-notes" maxlength="1000"></label><button class="button button-primary">Add supply</button></form><div id="phase24-supply-list" class="household-list"></div></section>
 <section class="phase24-card"><h3>Pet expenses</h3><form id="phase24-expense-form" class="household-form"><label>Pet<select id="phase24-expense-pet" required></select></label><div class="form-row"><label>Category<select id="phase24-expense-category"><option value="food">Food</option><option value="veterinary">Veterinary</option><option value="medication">Medication</option><option value="grooming">Grooming</option><option value="supplies">Supplies</option><option value="boarding">Boarding</option><option value="other">Other</option></select></label><label>Amount<input id="phase24-expense-amount" type="number" min="0" step=".01" required></label></div><label>Date<input id="phase24-expense-date" type="date" required></label><label>Notes<input id="phase24-expense-notes" maxlength="1000"></label><button class="button button-primary">Record expense</button></form><div id="phase24-expense-list" class="household-list"></div></section>
 </div></div>
-        </section>
+        </section> 
+<section class="panel household-panel phase25-panel" id="recreation-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 25 · MAKE TIME FOR FUN</div><h2>Family recreation & entertainment</h2></div><span class="soft-icon">✦</span></div>
+ <p class="muted">Plan simple moments together, keep a shared activity wish list and celebrate family challenges.</p>
+ <div class="phase25-grid">
+  <section class="phase25-card"><h3>Add a family activity</h3>
+   <form id="phase25-activity-form" class="household-form">
+    <label>Activity title<input id="phase25-title" maxlength="180" required placeholder="Friday movie night, park picnic…"></label>
+    <div class="form-row"><label>Category<select id="phase25-category"><option value="movie_night">Movie night</option><option value="game_night">Game night</option><option value="hobby">Shared hobby</option><option value="sports">Sports</option><option value="outdoor">Outdoor activity</option><option value="local_outing">Local outing</option><option value="other">Other</option></select></label><label>Status<select id="phase25-status"><option value="wishlist">Wish list</option><option value="idea">Idea</option><option value="planned">Planned</option><option value="completed">Completed</option></select></label></div>
+    <div class="form-row"><label>Date<input id="phase25-date" type="date"></label><label>Estimated cost ($)<input id="phase25-cost" type="number" min="0" step=".01" placeholder="Optional"></label></div>
+    <label>Location / venue<input id="phase25-location" maxlength="240" placeholder="Home, park, bowling alley…"></label>
+    <label>Details<textarea id="phase25-details" rows="2" maxlength="1600" placeholder="What should we bring or plan?"></textarea></label>
+    <button class="button button-primary" type="submit">Save family activity</button>
+   </form>
+  </section>
+  <section class="phase25-card"><h3>Family activity wish list & calendar</h3><div class="phase25-filters"><label>Show<select id="phase25-filter"><option value="all">All activities</option><option value="wishlist">Wish list</option><option value="idea">Ideas</option><option value="planned">Planned</option><option value="completed">Completed</option></select></label></div><div id="phase25-activity-list" class="household-list"><p class="muted">Loading activities…</p></div></section>
+  <section class="phase25-card"><h3>Family challenges</h3>
+   <form id="phase25-challenge-form" class="household-form">
+    <label>Challenge name<input id="phase25-challenge-title" maxlength="180" required placeholder="Try a new outdoor activity each week"></label>
+    <label>Details<input id="phase25-challenge-details" maxlength="1200" placeholder="What are we working toward?"></label>
+    <div class="form-row"><label>Start date<input id="phase25-challenge-start" type="date"></label><label>End date<input id="phase25-challenge-end" type="date"></label></div>
+    <label>Goal count<input id="phase25-challenge-goal" type="number" min="1" max="1000" value="5" required></label>
+    <button class="button button-primary" type="submit">Start family challenge</button>
+   </form><div id="phase25-challenge-list" class="household-list"><p class="muted">Loading challenges…</p></div>
+  </section>
+  <section class="phase25-card"><h3>Ideas to get everyone together</h3><div class="phase25-idea-grid">
+   <article><strong>Movie night</strong><p>Take turns choosing a family film and snack.</p></article>
+   <article><strong>Game night</strong><p>Board games, cards, puzzles or video games.</p></article>
+   <article><strong>Outdoor time</strong><p>Walks, parks, bike rides or backyard fun.</p></article>
+   <article><strong>Learn together</strong><p>Try a recipe, craft, instrument or new skill.</p></article>
+   <article><strong>Local outings</strong><p>Plan a museum, library, sports or community visit.</p></article>
+   <article><strong>Family challenge</strong><p>Set a shared goal and track each small win.</p></article>
+  </div></section>
+ </div>
+</section>
       </div>
       <div class="section-heading" id="phase6-tools"><div><div class="eyebrow">PHASE 6 · HOLIDAYS & SPECIAL OCCASIONS</div><h2>Celebrate the moments</h2></div><p>Look ahead to birthdays, holidays, family traditions, gift ideas and special days worth celebrating.</p></div>
       <nav class="hub-tabs" aria-label="Special occasion tools"><a href="#holiday-calendar">Holiday calendar</a><a href="#special-dates">Family dates</a><a href="#wishlist-section">Wish lists</a><a href="#traditions-section">Traditions</a></nav>
