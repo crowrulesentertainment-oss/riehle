@@ -212,3 +212,19 @@ footer{background:#090a0b;color:#bdb19b;border-top:1px solid rgba(222,174,65,.22
 
 /* Phase 3D — private family history center */
 .phase3d-panel{margin:28px 0}.phase3d-columns{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}.phase3d-lower{margin-top:26px;padding-top:22px;border-top:1px solid #ffffff18}.phase3d-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.phase3d-subhead h3{margin:0;color:#f1dfb7;font-family:Georgia,serif}.phase3d-search{display:block;margin:18px 0}.phase3d-search input{margin-top:7px}.phase3d-form{padding:14px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff04;margin-bottom:16px}.phase3d-tree,.phase3d-list{display:grid;gap:9px}.phase3d-person,.phase3d-list-item{padding:13px;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff05}.phase3d-person summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;color:#f2e4c4}.phase3d-person summary span,.phase3d-list-item small{color:#c7a968}.phase3d-person p,.phase3d-list-item p{color:#c5c0b6;line-height:1.55}.phase3d-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.phase3d-links span{font-size:12px;padding:5px 8px;border-radius:20px;background:#c69e4930;color:#ead7a7}.phase3d-list-item{display:grid;gap:5px}.phase3d-list-item strong{color:#f0e5cb}@media(max-width:760px){.phase3d-columns{grid-template-columns:1fr}}
+
+/* Phase 3E — generation-aware family tree and relationship management */
+.phase3e-filter{display:grid;gap:6px;max-width:340px;margin:0 0 16px;color:#d8c18c;font-size:12px}
+.phase3e-filter select{width:100%;min-height:42px;padding:9px 12px;border:1px solid #80683d;border-radius:8px;background:#17191c;color:#f7edda}
+.phase3e-generation{margin:16px 0 22px;padding:13px;border:1px solid rgba(214,174,74,.25);border-radius:13px;background:linear-gradient(140deg,rgba(198,158,73,.08),rgba(10,12,14,.32))}
+.phase3e-generation-label{display:flex;justify-content:space-between;gap:12px;margin:0 0 12px;color:#e5c878;font-size:10px;font-weight:900;letter-spacing:.17em}
+.phase3e-generation-label span{color:#aaa;font-weight:500;letter-spacing:normal}
+.phase3e-generation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.phase3e-person-card{min-width:0;padding:14px;border:1px solid #ffffff22;border-top:2px solid #c9a34c;border-radius:11px;background:linear-gradient(145deg,#1d1e20,#111315);box-shadow:0 8px 24px #0003}
+.phase3e-person-top{display:flex;align-items:center;gap:11px}.phase3e-person-top>div:last-child{display:grid;gap:4px;min-width:0}.phase3e-person-top strong{color:#f4e7c8;overflow-wrap:anywhere}.phase3e-person-top small{color:#c8ad70;font-size:11px}
+.phase3e-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #d4ad57;border-radius:50%;background:linear-gradient(145deg,#782629,#19191b);color:#fff0c7;font-family:Georgia,serif}
+.phase3e-person-card p{color:#c8c1b5;font-size:13px;line-height:1.5}
+.phase3e-card-actions{display:flex;justify-content:flex-end;margin-top:10px}.phase3e-card-actions button,.phase3e-relationship-row button{border:1px solid #80683d;border-radius:7px;background:#292319;color:#f1d48b;padding:6px 9px;font-size:11px;cursor:pointer}
+.phase3e-relationship-manager{margin:20px 0;padding:15px;border:1px solid rgba(214,174,74,.2);border-radius:12px;background:#0d0f10}
+.phase3e-relationship-list{display:grid;gap:7px}.phase3e-relationship-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid #ffffff17;border-radius:8px;color:#e7dcc5;font-size:12px}.phase3e-relationship-row b{color:#d5b25f;text-transform:capitalize}
+@media(max-width:560px){.phase3e-generation-grid{grid-template-columns:1fr}.phase3e-relationship-row{align-items:flex-start;flex-direction:column}}
