@@ -646,6 +646,39 @@
   </section>
  </div>
 </section>
+
+<section class="panel household-panel phase22-panel" id="future-planning-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 22 · DREAM BIG, PLAN TOGETHER</div><h2>Goals, dreams & future planning</h2></div><span class="soft-icon">✧</span></div>
+ <p class="muted">Collect the things each person hopes to do, the dreams your family shares and the bigger projects you want to make happen. Turn ideas into steps and celebrate progress.</p>
+ <div class="phase22-stats"><div><strong id="phase22-total">0</strong><small>Plans & dreams</small></div><div><strong id="phase22-active">0</strong><small>In progress</small></div><div><strong id="phase22-complete">0</strong><small>Completed</small></div><div><strong id="phase22-steps">0</strong><small>Steps remaining</small></div></div>
+ <div class="phase22-grid">
+  <section class="phase22-card"><h3>Add a goal, dream or future plan</h3>
+   <form id="phase22-plan-form" class="household-form">
+    <label>Title<input id="phase22-title" maxlength="180" required placeholder="A dream, goal or project"></label>
+    <div class="form-row"><label>Plan type<select id="phase22-type"><option value="dream">Family dream</option><option value="bucket_list">Bucket list</option><option value="vision">Vision board idea</option><option value="project">Future family project</option><option value="milestone">Personal milestone</option></select></label><label>Category<select id="phase22-category"><option>Family</option><option>Personal</option><option>Home</option><option>Travel & experiences</option><option>Education & career</option><option>Health & wellbeing</option><option>Financial</option><option>Community</option><option>Other</option></select></label></div>
+    <label>Who is this for?<select id="phase22-assignee"><option value="">Shared family plan</option></select></label>
+    <label>Description<textarea id="phase22-description" rows="3" maxlength="2000" placeholder="Why this matters, what it looks like, or how you hope to achieve it"></textarea></label>
+    <div class="form-row"><label>Target date<input id="phase22-date" type="date"></label><label>Progress (%)<input id="phase22-progress" type="number" min="0" max="100" value="0"></label></div>
+    <label>Inspiration image URL (optional)<input id="phase22-image" type="url" maxlength="1000" placeholder="https://"></label>
+    <button class="button button-primary">Save family plan</button>
+   </form>
+  </section>
+  <section class="phase22-card"><h3>Vision board & family dreams</h3><p class="muted">A shared collection of ideas, future experiences and things worth working toward.</p>
+   <div class="phase22-filter"><label>Show<select id="phase22-filter"><option value="all">Everything</option><option value="dream">Family dreams</option><option value="bucket_list">Bucket list</option><option value="vision">Vision board</option><option value="project">Projects</option><option value="milestone">Milestones</option></select></label><label>Status<select id="phase22-status-filter"><option value="all">All statuses</option><option value="planned">Planned</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="paused">Paused</option></select></label></div>
+   <div id="phase22-plan-list" class="phase22-plan-list"></div>
+  </section>
+  <section class="phase22-card"><h3>Project steps & next actions</h3>
+   <form id="phase22-step-form" class="household-form">
+    <label>Plan / project<select id="phase22-step-plan" required></select></label>
+    <label>Next step<input id="phase22-step-title" maxlength="180" required placeholder="A small action that moves it forward"></label>
+    <div class="form-row"><label>Assign to<select id="phase22-step-assignee"><option value="">Unassigned</option></select></label><label>Due date<input id="phase22-step-date" type="date"></label></div>
+    <button class="button button-primary">Add next step</button>
+   </form>
+   <div id="phase22-step-list" class="household-list"></div>
+  </section>
+  <section class="phase22-card"><h3>Milestones & celebrations</h3><p class="muted">Completed goals and personal milestones stay visible here as a record of what the family has accomplished.</p><div id="phase22-milestone-list" class="household-list"></div></section>
+ </div>
+</section>
 <section class="panel household-panel phase20-panel" id="travel-section"><div class="card-top"><div><div class="eyebrow">PHASE 20 · FAMILY TRAVEL</div><h2>Travel, vacations & outings</h2></div><span class="soft-icon">🧳</span></div><p class="muted">Plan family getaways and day trips together, keep reservations and itineraries organized, and track packing, costs and travel memories.</p><div class="phase20-grid">
 <section class="phase20-card"><h3>Plan a family trip</h3><form id="phase20-trip-form" class="household-form phase20-manager-form"><label>Trip name<input id="phase20-title" required maxlength="150" placeholder="Summer family road trip"></label><div class="form-row"><label>Destination<input id="phase20-destination" required maxlength="180" placeholder="City, region or country"></label><label>Trip type<select id="phase20-type"><option>Vacation</option><option>Road trip</option><option>Day outing</option><option>Family visit</option><option>Camping</option><option>Other</option></select></label></div><div class="form-row"><label>Departure<input id="phase20-start" type="date"></label><label>Return<input id="phase20-end" type="date"></label></div><div class="form-row"><label>Estimated budget ($)<input id="phase20-budget" type="number" min="0" step="0.01"></label><label>Number traveling<input id="phase20-travelers" type="number" min="1" max="100" value="2"></label></div><label>Who is going / notes<textarea id="phase20-notes" rows="2" maxlength="2000"></textarea></label><button class="button button-primary">Create family trip</button></form><div id="phase20-trip-list" class="household-list"></div></section>
 <section class="phase20-card"><h3>Trip itinerary & reservations</h3><form id="phase20-entry-form" class="household-form phase20-manager-form"><label>Trip<select id="phase20-entry-trip" required></select></label><div class="form-row"><label>Entry type<select id="phase20-entry-type"><option value="activity">Sightseeing / activity</option><option value="hotel">Hotel / lodging</option><option value="reservation">Reservation / booking</option><option value="transport">Transportation</option><option value="note">Travel note</option></select></label><label>Date & time<input id="phase20-entry-date" type="datetime-local"></label></div><label>Title<input id="phase20-entry-title" required maxlength="180"></label><label>Address / location<input id="phase20-entry-location" maxlength="240"></label><div class="form-row"><label>Confirmation reference<input id="phase20-entry-ref" maxlength="120"></label><label>Estimated cost ($)<input id="phase20-entry-cost" type="number" min="0" step="0.01"></label></div><label>Details / contact / notes<textarea id="phase20-entry-notes" rows="2" maxlength="2000"></textarea></label><button class="button button-primary">Add itinerary item</button></form><div id="phase20-entry-list" class="household-list"></div></section>
