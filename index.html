@@ -18,8 +18,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="page-router.js"></script>
 </head>
-<body>
+<body data-family-page="home">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="./" aria-label="Riehle Family Hub home">
@@ -34,17 +35,17 @@
   </header>
 
   <nav class="site-navigation hidden" id="site-navigation" aria-label="Family website navigation">
-    <div class="site-navigation-inner">
-      <a href="#personal-dashboard" class="nav-home">Overview</a>
-      <a href="#family-directory-section">Our Family</a>
-      <a href="#calendar-section">Calendar</a>
-      <a href="#chores-section">Household</a>
-      <a href="#goals-section">Goals</a>
-      <a href="#memories-section">Memories</a>
-      <a href="#family-announcements">News & Updates</a>
-      <a href="#mobile-settings">Settings</a>
-    </div>
-  </nav>
+  <div class="site-navigation-inner">
+    <a href="index.html" data-page-link="home">Home</a>
+    <a href="family.html" data-page-link="directory">Family</a>
+    <a href="calendar.html" data-page-link="calendar">Calendar</a>
+    <a href="household.html" data-page-link="household">Household</a>
+    <a href="goals.html" data-page-link="goals">Goals</a>
+    <a href="memories.html" data-page-link="memories">Memories</a>
+    <a href="news.html" data-page-link="news">Family News</a>
+    <a href="admin.html" data-page-link="admin">Administration</a>
+  </div>
+</nav>
   <main class="page-shell">
     <section id="loading-view" class="welcome-panel">
       <div class="eyebrow">A PLACE FOR OUR FAMILY</div>
