@@ -1,4 +1,4 @@
-# Riehle Family Hub — Phase 10
+# Riehle Family Hub — Phase 11
 
 Private family organization platform built as a GitHub Pages static site with Supabase Auth, Postgres and Row Level Security.
 
@@ -23,7 +23,7 @@ Private family organization platform built as a GitHub Pages static site with Su
 - Family activity log
 - Responsive elegant/traditional design and light/dark theme
 
-Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private private in-app personal reminders, unread family notifications and the shared family activity feed. Family announcements from owners/admins also create in-app notifications for the rest of the family. Phase 6 adds built-in US holiday countdowns, custom family birthdays/anniversaries/milestones, personal wish lists, and a shared traditions collection. Phase 7 adds private adult-only household budgets, expense and income tracking, bill due dates and payments, and shared savings goals. Phase 8 adds family chat with Realtime updates, shared notes, polls and voting, emergency contacts, a private document library, and a family directory. Phase 9 adds owner-private health appointments, medication and refill records, personal wellness logs, and shared practical caregiving tasks. Phase 10 adds family smart reminders assigned to everyone or one member, plus a seven-day daily briefing that combines reminders, family events, due chores and care tasks. Existing recurring chore schedules remain part of the household task system.
+Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Phase 3 adds a shared family calendar, family and personal goals/resolutions, and private or family-shared journal entries. Phase 4 adds family achievements and points, private photo memories, home management tasks, trip planning and pet profiles/care logs. Phase 5 adds personalized daily dashboards, assigned-task and goal summaries, today's meals and events, private private in-app personal reminders, unread family notifications and the shared family activity feed. Family announcements from owners/admins also create in-app notifications for the rest of the family. Phase 6 adds built-in US holiday countdowns, custom family birthdays/anniversaries/milestones, personal wish lists, and a shared traditions collection. Phase 7 adds private adult-only household budgets, expense and income tracking, bill due dates and payments, and shared savings goals. Phase 8 adds family chat with Realtime updates, shared notes, polls and voting, emergency contacts, a private document library, and a family directory. Phase 9 adds owner-private health appointments, medication and refill records, personal wellness logs, and shared practical caregiving tasks. Phase 10 adds family smart reminders assigned to everyone or one member, plus a seven-day daily briefing that combines reminders, family events, due chores and care tasks. Phase 11 adds a family progress report with selectable 7/30/90-day periods, chore completion counts, active chores, goal progress, achievements and points, family event counts, member contribution summaries and recent highlights. It excludes private journals, health records and household financial details.
 
 ## Files
 
@@ -42,6 +42,7 @@ Phase 2 adds shared chores and cleaning, chore assignments and completion histor
 - `database/phase9-health-wellness-care-reference.sql` — Phase 9 private health records, wellness logs, caregiving tasks and RLS policies
 - `database/phase9-health-wellness-care-reference.sql` — Phase 9 health, wellness and caregiving schema and RLS policies
 - `database/phase10-family-smart-reminders-reference.sql` — Phase 10 family reminder schema, indexes and RLS policies
+- Phase 11 uses existing family data tables and adds no new database objects.
 
 ## Supabase setup
 
