@@ -363,6 +363,49 @@
           </section>
         </div>
       </section>
+
+      <div class="section-heading" id="phase8-tools"><div><div class="eyebrow">PHASE 8 · FAMILY CONNECTION</div><h2>Stay connected</h2></div><p>A shared space for family conversations, decisions, important notes and essential information.</p></div>
+      <nav class="hub-tabs" aria-label="Family connection tools">
+        <a href="#family-chat-section">Family chat</a><a href="#family-notes-section">Shared notes</a><a href="#family-polls-section">Polls</a><a href="#emergency-section">Emergency contacts</a><a href="#documents-section">Documents</a><a href="#family-members">Directory</a>
+      </nav>
+      <div class="phase8-grid">
+        <section class="panel household-panel" id="family-chat-section">
+          <div class="card-top"><div><div class="eyebrow">KEEP IN TOUCH</div><h2>Family message board</h2></div><span class="soft-icon">✉</span></div>
+          <p class="muted">A shared family conversation. New messages appear live while this page is open.</p>
+          <div id="family-chat-list" class="family-chat-list" aria-live="polite"><p class="muted">Loading family messages…</p></div>
+          <form id="family-chat-form" class="household-form chat-compose"><label class="sr-only" for="family-chat-message">Your message</label><textarea id="family-chat-message" rows="2" maxlength="4000" required placeholder="Write a message to the family…"></textarea><button class="button button-primary" type="submit">Send message</button></form>
+        </section>
+        <section class="panel household-panel" id="family-notes-section">
+          <div class="card-top"><div><div class="eyebrow">SHARED INFORMATION</div><h2>Family notes</h2></div><span class="soft-icon">✎</span></div>
+          <p class="muted">Keep household instructions, plans, helpful reminders and family information in one place.</p>
+          <form id="family-note-form" class="household-form"><label>Note title<input id="family-note-title" maxlength="160" required placeholder="e.g. Weekend plans"></label><label>Note<textarea id="family-note-body" rows="3" maxlength="12000" placeholder="Write something everyone should know…"></textarea></label><button class="button button-primary" type="submit">Save family note</button></form>
+          <div class="household-subhead"><strong>Shared notes</strong></div><div id="family-notes-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="family-polls-section">
+          <div class="card-top"><div><div class="eyebrow">DECIDE TOGETHER</div><h2>Family polls & voting</h2></div><span class="soft-icon">☑</span></div>
+          <p class="muted">Vote on dinner ideas, family outings, movie nights and other decisions.</p>
+          <form id="family-poll-form" class="household-form"><label>Poll question<input id="family-poll-question" maxlength="240" required placeholder="What should we do this weekend?"></label><label>Answer choices<textarea id="family-poll-options" rows="3" required placeholder="One choice per line (2–8 choices)"></textarea></label><label>Voting closes (optional)<input id="family-poll-close" type="datetime-local"></label><button class="button button-primary" type="submit">Create family poll</button></form>
+          <div class="household-subhead"><strong>Open & recent polls</strong></div><div id="family-polls-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="emergency-section">
+          <div class="card-top"><div><div class="eyebrow">IMPORTANT INFORMATION</div><h2>Emergency contacts</h2></div><span class="soft-icon">☎</span></div>
+          <p class="muted">Keep important contact details available to signed-in family members. Only adults can add or change contacts.</p>
+          <form id="emergency-contact-form" class="household-form"><label>Contact name<input id="emergency-name" maxlength="140" required></label><div class="form-row"><label>Relationship<input id="emergency-relationship" maxlength="100" placeholder="Doctor, neighbor…"></label><label>Phone<input id="emergency-phone" type="tel" maxlength="50"></label></div><label>Email<input id="emergency-email" type="email" maxlength="254"></label><label>Notes<input id="emergency-notes" maxlength="1000" placeholder="Helpful details"></label><label class="check-label"><input id="emergency-primary" type="checkbox"> Primary emergency contact</label><button class="button button-primary" type="submit">Add contact</button></form>
+          <div class="household-subhead"><strong>Family contact list</strong></div><div id="emergency-contacts-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="documents-section">
+          <div class="card-top"><div><div class="eyebrow">PRIVATE FAMILY LIBRARY</div><h2>Important documents</h2></div><span class="soft-icon">▤</span></div>
+          <p class="muted">Store family documents in private storage. Files are limited to 10 MB each and are only available to signed-in family members.</p>
+          <form id="family-document-form" class="household-form"><label>Document title<input id="family-document-title" maxlength="160" required placeholder="e.g. Home insurance policy"></label><label>Description<input id="family-document-description" maxlength="500" placeholder="Optional details"></label><label>Choose a file<input id="family-document-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx" required></label><button class="button button-primary" type="submit">Upload private document</button><small class="meta">Accepted: PDF, PNG, JPG, TXT, DOC and DOCX. Maximum 10 MB.</small></form>
+          <div class="household-subhead"><strong>Family documents</strong></div><div id="family-documents-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="family-directory-section">
+          <div class="card-top"><div><div class="eyebrow">OUR PEOPLE</div><h2>Family directory</h2></div><span class="soft-icon">♧</span></div>
+          <p class="muted">See who belongs to your family space and their family role.</p>
+          <div id="phase8-member-directory" class="household-list"></div>
+          <a class="text-button small-button" href="#family-members">Go to family membership</a>
+        </section>
+      </div>
       <div class="content-columns">
         <article id="family-announcements" class="panel">
           <div class="card-top"><div><div class="eyebrow">KEEP EVERYONE IN THE LOOP</div><h2>Family announcements</h2></div><span class="soft-icon">✎</span></div>
