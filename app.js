@@ -1251,6 +1251,9 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
     ]);
     for(const result of [messages,notes,polls,votes,contacts,documents,members,profiles,relationships])if(result.error)throw result.error;
     familyMembersCache.splice(0,familyMembersCache.length,...members.data);
+    phase3ProfileCache=await Promise.all(profiles.data.map(async p=>{let photo_url="";if(p.photo_path){const {data}=await client.storage.from("family-profiles").createSignedUrl(p.photo_path,3600);photo_url=data?.signedUrl||"";}return {...p,photo_url};}));
+    phase3RelationshipCache=relationships.data;
+    phase3RenderMemberProfiles(members.data,[]);
     $("family-chat-list").innerHTML=messages.data.map(m=>'<div class="chat-bubble '+(m.sender_id===user.id?"mine":"")+'"><strong>'+escapeHtml(phase8Name(m.sender_id))+'</strong><p>'+escapeHtml(m.body)+'</p><small>'+escapeHtml(phase8Time(m.created_at))+'</small></div>').join("")||'<p class="phase8-muted">No messages yet. Start the family conversation.</p>';
     const chat=$("family-chat-list");chat.scrollTop=chat.scrollHeight;
     $("family-notes-list").innerHTML=notes.data.map(n=>'<article class="note-card"><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.body)+'</p><div class="note-meta">By '+escapeHtml(phase8Name(n.created_by))+' · '+escapeHtml(phase8Time(n.updated_at))+'</div><div class="phase8-actions">'+(n.created_by===user.id||phase8Admin()?'<button class="text-button" type="button" data-note-edit="'+escapeHtml(n.id)+'">Edit</button><button class="text-button" type="button" data-note-delete="'+escapeHtml(n.id)+'">Delete</button>':'')+'</div></article>').join("")||'<p class="phase8-muted">No shared notes yet.</p>';
