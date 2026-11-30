@@ -66,7 +66,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase13();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase13();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -583,7 +583,98 @@
   document.addEventListener("click",async e=>{const bd=e.target.closest("[data-budget-delete]"),ed=e.target.closest("[data-entry-delete]"),bp=e.target.closest("[data-bill-paid]"),bu=e.target.closest("[data-bill-unpaid]"),bx=e.target.closest("[data-bill-delete]"),sa=e.target.closest("[data-savings-add]"),sx=e.target.closest("[data-savings-delete]");try{if(bd){const {error}=await client.from("family_monthly_budgets").delete().eq("id",bd.dataset.budgetDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Budget category removed.");}if(ed){const {error}=await client.from("family_budget_entries").delete().eq("id",ed.dataset.entryDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Transaction removed.");}if(bp||bu){const id=(bp||bu).dataset.billPaid||(bp||bu).dataset.billUnpaid,{error}=await client.from("family_bills").update({status:bp?"paid":"unpaid",paid_at:bp?new Date().toISOString():null}).eq("id",id).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message(bp?"Bill marked paid.":"Payment status reset.");}if(bx){const {error}=await client.from("family_bills").delete().eq("id",bx.dataset.billDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Bill removed.");}if(sa){const amount=Number(prompt("How much would you like to add to this savings goal?"));if(!Number.isFinite(amount)||amount<=0)return;const {data,error}=await client.from("family_savings_goals").select("current_amount").eq("id",sa.dataset.savingsAdd).eq("family_id",activeFamily.id).single();if(error)throw error;const updated=await client.from("family_savings_goals").update({current_amount:Number(data.current_amount)+amount}).eq("id",sa.dataset.savingsAdd).eq("family_id",activeFamily.id);if(updated.error)throw updated.error;await loadPhase7();message("Savings progress updated.");}if(sx){const {error}=await client.from("family_savings_goals").delete().eq("id",sx.dataset.savingsDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase7();message("Savings goal removed.");}}catch(err){fail(err);}});
 
 
-  let phase8Channel=null;
+
+  let phase14Recording=null,phase14Recorder=null,phase14Chunks=[],phase14DirectChannel=null;
+  async function phase14Upload(file,kind){
+    if(!file)throw new Error("Choose a file first.");
+    const max=kind==="photo"?8*1024*1024:15*1024*1024;
+    if(file.size>max)throw new Error(kind==="photo"?"Photos must be 8 MB or smaller.":"Voice messages must be 15 MB or smaller.");
+    const allowed=kind==="photo"?["image/jpeg","image/png","image/webp","image/gif"]:["audio/webm","audio/ogg","audio/mp4","audio/mpeg","audio/wav"];
+    if(!allowed.includes(file.type))throw new Error("That file type is not supported.");
+    const ext=(file.name.split(".").pop()||(kind==="photo"?"jpg":"webm")).replace(/[^a-z0-9]/gi,"").slice(0,8);
+    const path=activeFamily.id+"/"+user.id+"/"+kind+"/"+crypto.randomUUID()+"."+ext;
+    const {error}=await client.storage.from("family-communication").upload(path,file,{contentType:file.type,upsert:false});
+    if(error)throw error;return path;
+  }
+  async function phase14Signed(path){
+    if(!path)return "";
+    const {data,error}=await client.storage.from("family-communication").createSignedUrl(path,1800);
+    if(error)throw error;return data.signedUrl;
+  }
+  async function loadPhase14(){
+    if(!activeFamily||!user)return;
+    const fid=activeFamily.id;
+    const [members,dm,photos,events,announcements,messages]=await Promise.all([
+      client.from("family_members").select("user_id,display_name,birthday,role").eq("family_id",fid).eq("status","active").order("display_name"),
+      client.from("family_direct_messages").select("id,sender_id,recipient_id,body,message_type,attachment_path,created_at,read_at").eq("family_id",fid).order("created_at",{ascending:false}).limit(80),
+      client.from("family_messages").select("id,sender_id,body,message_type,attachment_path,created_at").eq("family_id",fid).in("message_type",["photo","voice"]).order("created_at",{ascending:false}).limit(30),
+      client.from("family_events").select("id,title,starts_at").eq("family_id",fid).order("starts_at",{ascending:true}).limit(10),
+      client.from("family_announcements").select("id,title,body,created_at,created_by").eq("family_id",fid).order("created_at",{ascending:false}).limit(10),
+      client.from("family_messages").select("id,sender_id,body,created_at").eq("family_id",fid).order("created_at",{ascending:false}).limit(15)
+    ]);
+    for(const x of [members,dm,photos,events,announcements,messages])if(x.error)throw x.error;
+    familyMembersCache.splice(0,familyMembersCache.length,...members.data);
+    $("direct-recipient").innerHTML='<option value="">Choose a relative</option>'+members.data.filter(m=>m.user_id!==user.id).map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    const people=Object.fromEntries(members.data.map(m=>[m.user_id,m.display_name]));
+    const privateItems=dm.data.map(x=>({id:x.id,sort:x.created_at,html:'<article class="phase14-dm-card"><div class="phase14-dm-head"><strong>'+escapeHtml(x.sender_id===user.id?"You":people[x.sender_id]||"Family member")+' → '+escapeHtml(x.recipient_id===user.id?"You":people[x.recipient_id]||"Family member")+'</strong><small>'+escapeHtml(phase8Time(x.created_at))+'</small></div>'+(x.body?'<p>'+escapeHtml(x.body)+'</p>':'')+(x.attachment_path?'<div class="phase14-media-link" data-phase14-path="'+escapeHtml(x.attachment_path)+'" data-phase14-type="'+escapeHtml(x.message_type)+'">Loading attachment…</div>':'')+(x.recipient_id===user.id&&!x.read_at?'<button type="button" class="text-button" data-dm-read="'+escapeHtml(x.id)+'">Mark read</button>':'')+'</article>'}));
+    $("direct-message-list").innerHTML=privateItems.map(x=>x.html).join("")||'<p class="muted">No private messages yet. Start a conversation with a relative.</p>';
+    for(const el of $("direct-message-list").querySelectorAll("[data-phase14-path]")){
+      try{const url=await phase14Signed(el.dataset.phase14Path);el.innerHTML=el.dataset.phase14Type==="photo"?'<a href="'+url+'" target="_blank" rel="noopener"><img class="phase14-inline-photo" src="'+url+'" alt="Private message photo"></a>':'<audio controls preload="none" src="'+url+'"></audio>';}catch{el.textContent="Attachment unavailable.";}
+    }
+    const photoItems=photos.data.filter(x=>x.message_type==="photo");
+    $("family-photo-list").innerHTML=await Promise.all(photoItems.map(async x=>{let url="";try{url=await phase14Signed(x.attachment_path);}catch{}return '<article class="phase14-photo-card">'+(url?'<a href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="Family photo" loading="lazy"></a>':'<div class="phase14-photo-placeholder">Photo unavailable</div>')+(x.body?'<p>'+escapeHtml(x.body)+'</p>':'')+'<small>'+escapeHtml(people[x.sender_id]||"Family member")+' · '+escapeHtml(phase8Time(x.created_at))+'</small></article>';})).then(x=>x.join(""))||'<p class="muted">Share the first family photo or memory.</p>';
+    const now=new Date(),birthdayRows=members.data.filter(m=>m.birthday).map(m=>{const b=new Date(m.birthday+"T12:00:00"),next=new Date(now.getFullYear(),b.getMonth(),b.getDate());if(next<new Date(now.getFullYear(),now.getMonth(),now.getDate()))next.setFullYear(next.getFullYear()+1);return {name:m.display_name,date:next,raw:m.birthday};}).sort((a,b)=>a.date-b.date);
+    $("family-birthdays").innerHTML=birthdayRows.map(x=>'<div class="phase14-birthday-row"><span class="soft-icon">🎂</span><div><strong>'+escapeHtml(x.name)+'</strong><small>'+escapeHtml(new Intl.DateTimeFormat(undefined,{month:"long",day:"numeric"}).format(x.date))+'</small></div><span class="meta">'+Math.ceil((x.date-now)/86400000)+' days</span></div>').join("")||'<p class="muted">Add birthdays to family member profiles to see celebrations here.</p>';
+    const stream=[
+      ...announcements.data.map(x=>({date:x.created_at,title:"Family announcement",body:x.title,by:people[x.created_by]||"Family member"})),
+      ...events.data.map(x=>({date:x.starts_at,title:"Upcoming family event",body:x.title,by:"Family calendar"})),
+      ...messages.data.map(x=>({date:x.created_at,title:"Family conversation",body:x.body,by:people[x.sender_id]||"Family member"}))
+    ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,18);
+    $("phase14-activity-stream").innerHTML=stream.map(x=>'<article class="phase14-stream-item"><span class="phase14-stream-dot"></span><div><strong>'+escapeHtml(x.title)+'</strong><p>'+escapeHtml(x.body)+'</p><small>'+escapeHtml(x.by)+' · '+escapeHtml(phase8Time(x.date))+'</small></div></article>').join("")||'<p class="muted">Family moments and updates will appear here.</p>';
+    $("phase14-birthday-form").classList.toggle("hidden",!phase8Adults());
+    $("phase14-birthday-member").innerHTML='<option value="">Choose a family member</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    $("phase14-birthday-list").innerHTML=members.data.map(m=>'<div class="phase14-birthday-edit"><span>'+escapeHtml(m.display_name)+'</span><span>'+(m.birthday?escapeHtml(m.birthday):"Not set")+'</span></div>').join("");
+    if(phase14DirectChannel){client.removeChannel(phase14DirectChannel);phase14DirectChannel=null;}
+    phase14DirectChannel=client.channel("phase14-dm-"+fid).on("postgres_changes",{event:"INSERT",schema:"public",table:"family_direct_messages",filter:"family_id=eq."+fid},payload=>{const x=payload.new;if(x.recipient_id===user.id||x.sender_id===user.id){message("New private family message.");loadPhase14().catch(fail);}}).subscribe();
+  }
+  $("direct-message-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const recipient=$("direct-recipient").value,body=$("direct-message-body").value.trim(),photo=$("direct-photo").files[0],audio=$("direct-voice-file").files[0];
+      if(!recipient)throw new Error("Choose a family member.");
+      if(!body&&!photo&&!audio)throw new Error("Write a message or attach a photo or voice recording.");
+      if(photo&&audio)throw new Error("Send one attachment at a time.");
+      let path=null,type="text";
+      if(photo){path=await phase14Upload(photo,"photo");type="photo";}
+      if(audio){path=await phase14Upload(audio,"voice");type="voice";}
+      const {error}=await client.from("family_direct_messages").insert({family_id:activeFamily.id,sender_id:user.id,recipient_id:recipient,body,message_type:type,attachment_path:path});
+      if(error){if(path)await client.storage.from("family-communication").remove([path]);throw error;}
+      e.target.reset();await loadPhase14();message("Private message sent.");
+    }catch(err){fail(err);}
+  });
+  $("family-photo-form").addEventListener("submit",async e=>{
+    e.preventDefault();let path=null;
+    try{const file=$("family-photo-file").files[0];path=await phase14Upload(file,"photo");const body=$("family-photo-caption").value.trim();const {error}=await client.from("family_messages").insert({family_id:activeFamily.id,sender_id:user.id,body,message_type:"photo",attachment_path:path});if(error)throw error;e.target.reset();await loadPhase14();await loadPhase8MessagesOnly(activeFamily.id);message("Family photo shared.");}
+    catch(err){if(path)await client.storage.from("family-communication").remove([path]);fail(err);}
+  });
+  $("record-voice").addEventListener("click",async()=>{
+    try{
+      if(phase14Recorder?.state==="recording"){phase14Recorder.stop();$("record-voice").textContent="Record voice message";$("voice-record-status").textContent="Preparing recording…";return;}
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Voice recording is not supported in this browser.");
+      phase14Recording=await navigator.mediaDevices.getUserMedia({audio:true});phase14Chunks=[];
+      phase14Recorder=new MediaRecorder(phase14Recording);phase14Recorder.ondataavailable=e=>{if(e.data.size)phase14Chunks.push(e.data);};
+      phase14Recorder.onstop=async()=>{
+        phase14Recording.getTracks().forEach(t=>t.stop());
+        try{const blob=new Blob(phase14Chunks,{type:phase14Recorder.mimeType||"audio/webm"});const file=new File([blob],"voice-message.webm",{type:blob.type});const recipient=$("direct-recipient").value;if(!recipient)throw new Error("Choose a family member before recording.");const path=await phase14Upload(file,"voice");const {error}=await client.from("family_direct_messages").insert({family_id:activeFamily.id,sender_id:user.id,recipient_id:recipient,body:"",message_type:"voice",attachment_path:path});if(error)throw error;await loadPhase14();message("Voice message sent.");}catch(err){fail(err);}finally{$("voice-record-status").textContent="Recording is optional";}
+      };
+      phase14Recorder.start();$("record-voice").textContent="Stop & send recording";$("voice-record-status").textContent="Recording…";
+    }catch(err){fail(err);}
+  });
+  $("phase14-birthday-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{if(!phase8Adults())throw new Error("Adult family access is required.");const id=$("phase14-birthday-member").value;if(!id)throw new Error("Choose a family member.");const {error}=await client.from("family_members").update({birthday:$("phase14-birthday-date").value||null}).eq("family_id",activeFamily.id).eq("user_id",id);if(error)throw error;await loadPhase14();message("Family birthday updated.");}catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{const b=e.target.closest("[data-dm-read]");if(!b)return;try{const {error}=await client.from("family_direct_messages").update({read_at:new Date().toISOString()}).eq("id",b.dataset.dmRead).eq("recipient_id",user.id);if(error)throw error;await loadPhase14();}catch(err){fail(err);}});
+\n  let phase8Channel=null;
   const phase8Adults=()=>!!activeFamily&&["owner","admin","adult"].includes(activeFamily.role);
   const phase8Admin=()=>!!activeFamily&&["owner","admin"].includes(activeFamily.role);
   const phase8Name=id=>familyMembersCache.find(m=>m.user_id===id)?.display_name||(id===user?.id?"You":"Family member");
