@@ -62,9 +62,10 @@ begin
 end; $$;
 revoke all on function private.accept_family_invitation_impl(text) from public,anon;
 grant execute on function private.accept_family_invitation_impl(text) to authenticated;
-create or replace function public.accept_family_invitation(p_token_hash text)
+drop function if exists public.accept_family_invitation(text);
+create function public.accept_family_invitation(p_token text)
 returns uuid language sql security invoker set search_path=''
-as $$ select private.accept_family_invitation_impl(p_token_hash); $$;
+as $ select private.accept_family_invitation_impl(p_token); $;
 revoke all on function public.accept_family_invitation(text) from public,anon;
 grant execute on function public.accept_family_invitation(text) to authenticated;
 
@@ -97,5 +98,10 @@ create index if not exists family_invitations_accepted_by_idx on public.family_i
 create index if not exists family_notifications_family_idx on public.family_notifications(family_id);
 create index if not exists family_settings_updated_by_idx on public.family_settings(updated_by);
 
--- Existing event-trigger helper; PostgreSQL can still execute it as an event trigger.
-revoke execute on function public.rls_auto_enable() from public,anon,authenticated;
+-- Revoke client execution from a project-specific event-trigger helper when present.
+do $
+begin
+ if to_regprocedure('public.rls_auto_enable()') is not null then
+   execute 'revoke execute on function public.rls_auto_enable() from public,anon,authenticated';
+ end if;
+end $;
