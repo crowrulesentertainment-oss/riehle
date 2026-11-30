@@ -170,3 +170,31 @@ footer{background:#090a0b;color:#bdb19b;border-top:1px solid rgba(222,174,65,.22
 .page-list-tools input{width:100%;min-height:44px;border-radius:8px;padding:10px 13px}
 .page-list-tools [hidden]{display:none!important}
 @media(max-width:700px){.page-feature-hero{min-height:260px;padding:26px 20px;border-radius:16px}.page-feature-mark{width:66px;height:66px;font-size:45px}.page-feature-copy h1{font-size:clamp(32px,9vw,46px)}.page-feature-copy p{font-size:14px}.page-feature-rule{font-size:8px;letter-spacing:.13em}.page-list-tools{padding:10px}}
+
+/* Phase 3B interactive calendar, member profiles and household overview */
+.phase3-calendar-shell{margin:18px 0 22px;padding:15px;border:1px solid rgba(222,174,65,.25);border-radius:16px;background:linear-gradient(145deg,rgba(18,20,23,.96),rgba(8,9,11,.96));}
+.phase3-calendar-toolbar{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;margin-bottom:14px}
+.phase3-calendar-heading{display:grid;gap:3px}.phase3-calendar-heading strong{font-family:Georgia,serif;color:#f4d98e;font-size:20px}.phase3-calendar-heading span{color:#a9a39a;font-size:11px}
+.phase3-calendar-actions,.phase3-calendar-views{display:flex;gap:5px}
+.phase3-calendar-actions button,.phase3-calendar-views button{min-height:34px;padding:6px 10px;border:1px solid #51432b;border-radius:8px;background:#17191c;color:#eee2c5;cursor:pointer}
+.phase3-calendar-views button.active{background:#8f2928;border-color:#d7a943;color:#fff}
+.phase3-calendar-grid{display:grid;gap:5px}.phase3-month-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.phase3-weekday{text-align:center;padding:7px 2px;color:#d7b75f;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.phase3-calendar-day{min-width:0;min-height:82px;padding:7px;text-align:left;vertical-align:top;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(255,255,255,.025);color:#eee;cursor:pointer}
+.phase3-calendar-day.outside{opacity:.38}.phase3-calendar-day.today{border-color:#d5a83f;background:rgba(181,137,45,.12)}.phase3-day-number{display:block;margin-bottom:5px;font-size:12px;font-weight:800}
+.phase3-event-chip{display:block;overflow:hidden;margin-top:3px;padding:3px 5px;border-left:3px solid #caa34c;border-radius:3px;background:rgba(201,163,76,.14);font-size:9px;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+.type-birthday{border-left-color:#db7aa6;background:rgba(219,122,166,.14)}.type-anniversary{border-left-color:#e0b44f;background:rgba(224,180,79,.14)}.type-holiday{border-left-color:#55a889;background:rgba(85,168,137,.14)}.type-appointment{border-left-color:#75a9d8;background:rgba(117,169,216,.14)}.type-school{border-left-color:#9c8bd1;background:rgba(156,139,209,.14)}.type-work{border-left-color:#9c9c9c;background:rgba(156,156,156,.14)}
+.phase3-week-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.phase3-week-grid .phase3-calendar-day{min-height:160px}.phase3-day-agenda{display:grid;gap:8px}.phase3-day-event{display:grid;gap:5px;padding:13px;border:1px solid rgba(214,174,74,.24);border-left:4px solid #caa34c;border-radius:9px;background:#ffffff08}.phase3-day-event span{color:#c2b9a8;font-size:12px}
+.phase3-member-card{width:100%;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer}.phase3-member-copy{display:grid;gap:3px;flex:1}.phase3-profile-open{margin-left:auto;color:#d9b75e;font-size:10px;white-space:nowrap}
+.phase3-member-dialog{width:min(440px,calc(100% - 28px));padding:28px;border:1px solid #b58c3d;border-radius:18px;background:#111316;color:#f7f0e3;box-shadow:0 24px 90px #000b}.phase3-member-dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(5px)}
+.phase3-dialog-close{float:right;width:34px;height:34px;border:1px solid #65502b;border-radius:50%;background:#211d16;color:#f7d477;font-size:22px;cursor:pointer}
+.phase3-profile-avatar{display:grid;place-items:center;width:76px;height:76px;margin:8px 0 18px;border:2px solid #d6ad52;border-radius:50%;background:linear-gradient(145deg,#7d2022,#171719);color:#fff0c6;font-family:Georgia,serif;font-size:28px}
+.phase3-member-dialog h2{margin:6px 0;color:#f4d98e;font-family:Georgia,serif;font-size:30px}.phase3-profile-role{color:#c7b27e;text-transform:capitalize}
+.phase3-profile-details{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 0;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20}.phase3-profile-details span{color:#aaa;font-size:12px}.phase3-profile-details strong{text-align:right;text-transform:capitalize}
+.phase2-household-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.phase2-household-summary article{display:grid;gap:5px;padding:13px;border:1px solid rgba(218,174,69,.23);border-radius:11px;background:linear-gradient(145deg,#1a1b1d,#101113)}
+.phase2-household-summary article span{color:#d6b65f;font-size:9px;font-weight:800;letter-spacing:.1em}.phase2-household-summary article strong{color:#fff0c6;font-family:Georgia,serif;font-size:27px}.phase2-household-summary article small{color:#aaa;font-size:10px}
+.phase2-meal-day{margin:12px 0;padding:10px;border:1px solid rgba(218,174,69,.16);border-radius:10px;background:#ffffff04}
+.phase2-meal-date{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 3px 9px;color:#f0d58d}.phase2-meal-date span{color:#aaa;font-size:10px}
+@media(max-width:760px){.phase3-calendar-toolbar{grid-template-columns:1fr auto}.phase3-calendar-views{grid-column:1/-1}.phase3-calendar-views button{flex:1}.phase3-calendar-shell{padding:9px}.phase3-calendar-day{min-height:60px;padding:4px}.phase3-event-chip{font-size:8px;padding:2px}.phase3-week-grid{grid-template-columns:1fr}.phase3-week-grid .phase3-calendar-day{min-height:70px}.phase2-household-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.phase3-profile-open{font-size:9px}}
+@media(max-width:390px){.phase3-calendar-actions button{padding:5px 7px}.phase3-calendar-heading strong{font-size:17px}.phase3-calendar-day{min-height:50px}.phase3-weekday{font-size:8px}}
