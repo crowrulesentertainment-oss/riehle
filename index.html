@@ -412,6 +412,49 @@
             <label>Due date<input id="home-task-due" type="date"></label><button class="button button-primary" type="submit">Add home task</button>
           </form>
           <div class="household-subhead"><strong>Home task list</strong><span id="home-task-count" class="meta">—</span></div><div id="home-task-list" class="household-list"><p class="muted">Loading home tasks…</p></div>
+
+          <div class="phase17-divider"><span>PHASE 17 · HOME & PROPERTY CARE</span></div>
+          <div class="phase17-grid">
+            <section class="phase17-card">
+              <div class="card-top"><div><div class="eyebrow">RECURRING CARE</div><h3>Maintenance schedule</h3></div><span class="soft-icon">◷</span></div>
+              <p class="muted">Set recurring reminders for filters, gutters, smoke alarms, servicing and seasonal upkeep.</p>
+              <form id="phase17-maintenance-form" class="household-form phase17-manager-form">
+                <label>Maintenance task<input id="phase17-maint-title" maxlength="160" required placeholder="Replace HVAC filter"></label>
+                <div class="form-row"><label>Area<select id="phase17-maint-area"><option>Heating & cooling</option><option>Kitchen</option><option>Bathroom</option><option>Roof & gutters</option><option>Safety</option><option>Yard</option><option>General</option></select></label><label>Repeat every (months)<input id="phase17-maint-interval" type="number" min="1" max="120" value="3" required></label></div>
+                <div class="form-row"><label>Last completed<input id="phase17-maint-last" type="date"></label><label>Next due<input id="phase17-maint-next" type="date" required></label></div>
+                <label>Assign to<select id="phase17-maint-assignee"></select></label>
+                <label>Notes<input id="phase17-maint-notes" maxlength="1000" placeholder="Instructions or supplies"></label>
+                <button class="button button-primary" type="submit">Add recurring maintenance</button>
+              </form>
+              <div id="phase17-maintenance-list" class="household-list"></div>
+            </section>
+            <section class="phase17-card">
+              <div class="card-top"><div><div class="eyebrow">HOME INVENTORY</div><h3>Appliances & warranties</h3></div><span class="soft-icon">⌂</span></div>
+              <p class="muted">Keep appliance details, purchase dates, serial numbers and warranty expiration dates together.</p>
+              <form id="phase17-asset-form" class="household-form phase17-manager-form">
+                <label>Item name<input id="phase17-asset-name" maxlength="160" required placeholder="Refrigerator"></label>
+                <div class="form-row"><label>Category<select id="phase17-asset-category"><option>Appliance</option><option>Electronics</option><option>Furniture</option><option>Tools</option><option>Safety equipment</option><option>Other</option></select></label><label>Location<input id="phase17-asset-location" maxlength="100" placeholder="Kitchen"></label></div>
+                <div class="form-row"><label>Brand<input id="phase17-asset-brand" maxlength="100"></label><label>Model<input id="phase17-asset-model" maxlength="100"></label></div>
+                <div class="form-row"><label>Serial number<input id="phase17-asset-serial" maxlength="120"></label><label>Retailer<input id="phase17-asset-retailer" maxlength="120"></label></div>
+                <div class="form-row"><label>Purchase date<input id="phase17-asset-purchase" type="date"></label><label>Warranty expires<input id="phase17-asset-warranty" type="date"></label></div>
+                <div class="form-row"><label>Purchase price ($)<input id="phase17-asset-price" type="number" min="0" step="0.01"></label><label>Notes<input id="phase17-asset-notes" maxlength="1000"></label></div>
+                <button class="button button-primary" type="submit">Save inventory item</button>
+              </form>
+              <div id="phase17-asset-list" class="household-list"></div>
+            </section>
+            <section class="phase17-card">
+              <div class="card-top"><div><div class="eyebrow">HOUSEHOLD SERVICES</div><h3>Utilities & providers</h3></div><span class="soft-icon">⌁</span></div>
+              <p class="muted">Keep provider names, estimated monthly costs, due-day reminders and account reference notes in one place.</p>
+              <form id="phase17-utility-form" class="household-form phase17-manager-form">
+                <label>Utility or service<input id="phase17-utility-name" maxlength="120" required placeholder="Electricity"></label>
+                <div class="form-row"><label>Provider<input id="phase17-utility-provider" maxlength="120" placeholder="Provider name"></label><label>Monthly estimate ($)<input id="phase17-utility-cost" type="number" min="0" step="0.01"></label></div>
+                <div class="form-row"><label>Usual due day<input id="phase17-utility-day" type="number" min="1" max="31" placeholder="e.g. 15"></label><label>Website<input id="phase17-utility-site" type="url" maxlength="300" placeholder="https://"></label></div>
+                <label>Account reference / notes<input id="phase17-utility-account" maxlength="120" placeholder="Optional reference (avoid passwords)"></label>
+                <button class="button button-primary" type="submit">Add utility</button>
+              </form>
+              <div id="phase17-utility-list" class="household-list"></div>
+            </section>
+          </div>
         </section>
         <section class="panel household-panel" id="trips-section">
           <div class="card-top"><div><div class="eyebrow">MAKE PLANS TOGETHER</div><h2>Vacation planning</h2></div><span class="soft-icon">⌖</span></div>
