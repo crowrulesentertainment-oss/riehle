@@ -147,3 +147,26 @@ footer{background:#090a0b;color:#bdb19b;border-top:1px solid rgba(222,174,65,.22
 .site-navigation a.active{color:#f5d477;border-bottom-color:#b52c2d;background:linear-gradient(0deg,rgba(181,44,45,.12),transparent)}
 .site-navigation a:focus-visible{outline:2px solid #f0c65a;outline-offset:-3px;border-radius:5px}
 @media(max-width:760px){.site-navigation-inner{padding-bottom:1px}.site-navigation a{font-size:10px}}
+
+/* Phase 3 — page-specific cinematic feature headers */
+.page-route-hidden{display:none!important}
+.page-feature-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:285px;margin:0 0 30px;padding:clamp(28px,5vw,58px);overflow:hidden;border:1px solid rgba(229,183,75,.45);border-radius:22px;background-color:#101114;background-position:center 52%;background-size:cover;box-shadow:0 22px 55px #0008}
+.page-feature-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,7,8,.94),rgba(5,7,8,.72) 52%,rgba(5,7,8,.24)),linear-gradient(0deg,rgba(5,7,8,.32),transparent)}
+.page-feature-copy{max-width:760px;position:relative;z-index:1}
+.page-feature-copy h1{margin:12px 0;color:#fff4d9;font-family:Georgia,serif;font-size:clamp(34px,5.4vw,62px);line-height:1.04;text-shadow:0 3px 22px #000}
+.page-feature-copy p{max-width:650px;margin:12px 0 0;color:#eee5d4;font-size:clamp(14px,1.6vw,18px);line-height:1.65}
+.page-feature-rule{margin-top:24px;color:#f0c65a;font-size:9px;font-weight:800;letter-spacing:.22em}
+.page-feature-rule span{padding:0 10px;color:#c43a35}
+.page-feature-mark{flex:0 0 auto;width:100px;height:100px;display:grid;place-items:center;border:1px solid #e2b64c;border-radius:50%;background:rgba(5,6,8,.7);box-shadow:0 0 0 7px rgba(164,38,38,.24),0 12px 36px #0008;color:#f4cf6c;font-family:Georgia,serif;font-size:68px}
+.page-feature-directory{background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2000&q=85')}
+.page-feature-calendar{background-image:url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85')}
+.page-feature-household{background-image:url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=85')}
+.page-feature-goals{background-image:url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85')}
+.page-feature-memories{background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2000&q=85')}
+.page-feature-news{background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=85')}
+.page-feature-admin{background-image:url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2000&q=85')}
+.page-list-tools{display:grid;gap:7px;margin:16px 0 12px;padding:13px;border:1px solid rgba(222,174,65,.2);border-radius:12px;background:rgba(8,10,12,.32)}
+.page-search-label{font-size:9px;font-weight:800;letter-spacing:.16em;color:#e7bd58}
+.page-list-tools input{width:100%;min-height:44px;border-radius:8px;padding:10px 13px}
+.page-list-tools [hidden]{display:none!important}
+@media(max-width:700px){.page-feature-hero{min-height:260px;padding:26px 20px;border-radius:16px}.page-feature-mark{width:66px;height:66px;font-size:45px}.page-feature-copy h1{font-size:clamp(32px,9vw,46px)}.page-feature-copy p{font-size:14px}.page-feature-rule{font-size:8px;letter-spacing:.13em}.page-list-tools{padding:10px}}
