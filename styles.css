@@ -36,3 +36,8 @@ body.dark .chat-bubble{background:#ffffff12}body.dark .chat-bubble.mine{backgrou
 
 /* Phase 9 health, wellness and care */
 .phase9-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0 32px}.health-record{padding:12px 0;border-bottom:1px solid var(--line)}.health-record strong{display:block;font-size:12px}.health-record small{display:block;color:var(--muted);font-size:10px;margin-top:4px;white-space:pre-wrap}.health-record p{font-size:11px;line-height:1.6;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:850px){.phase9-grid{grid-template-columns:1fr}}
+
+
+/* Phase 10 smart family reminders and daily briefing */
+.phase10-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0 32px}.digest-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.digest-stats>div{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--surface)}.digest-stats strong{display:block;font:600 23px var(--serif)}.digest-stats small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.digest-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.digest-kind{min-width:88px;font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);padding-top:2px}.digest-row>div{min-width:0}.digest-row strong{display:block;font-size:12px}.digest-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.digest-row .digest-overdue{color:#b15a50}.phase10-grid .health-record:last-child{border-bottom:0}
+@media(max-width:850px){.phase10-grid{grid-template-columns:1fr}}
