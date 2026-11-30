@@ -677,3 +677,66 @@ body::after{z-index:0;position:fixed;inset:0}
 .bw-subpanel .business-work-log{margin-top:.4rem}
 @media(max-width:760px){.bw-sections{grid-template-columns:1fr}.bw-command-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.bw-entry{display:grid}.bw-entry-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;flex-basis:auto}.bw-entry-actions select{grid-column:1/-1}.bw-entry-fields,.bw-badge-grid{grid-template-columns:1fr}.business-work-heading{align-items:flex-start}}
+
+
+/* Riehle Family Home — complete Version 2.0 design system */
+:root{--v2-forest:#20382d;--v2-gold:#d3ad68;--v2-crimson:#8d2837;--v2-radius:20px;--v2-elevation:0 18px 48px rgba(26,42,31,.09)}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(211,173,104,.12),transparent 34rem),linear-gradient(180deg,#f8f7f2 0%,#f1efe8 100%);min-height:100vh}
+.site-v2{max-width:1560px;padding-inline:clamp(16px,3.5vw,52px)}
+.site-v2 .header{position:sticky;top:0;z-index:50;gap:clamp(10px,1.5vw,24px);padding:13px 0;background:rgba(248,247,242,.94);backdrop-filter:blur(18px);border-bottom:1px solid rgba(32,56,45,.12);box-shadow:0 8px 24px rgba(25,40,29,.045)}
+.site-v2 .brand{gap:10px;font-size:13px;letter-spacing:.075em}
+.site-v2 .brand-logo{width:46px;height:46px;object-fit:contain;border-radius:12px;box-shadow:0 5px 14px rgba(32,56,45,.12)}
+.version-chip{display:inline-flex;align-items:center;justify-content:center;margin-left:3px;padding:5px 8px;border:1px solid rgba(183,143,73,.4);border-radius:999px;background:linear-gradient(135deg,rgba(211,173,104,.2),rgba(141,40,55,.08));color:#85622e;font-size:9px;font-weight:900;letter-spacing:.1em}
+.site-v2 .site-nav{gap:7px}
+.site-v2 .nav-dropdown>summary{border-radius:999px;padding:9px 12px;background:rgba(255,255,255,.78);font-size:9px;letter-spacing:.13em;transition:background .18s,border-color .18s,transform .18s}
+.site-v2 .nav-dropdown>summary:hover{transform:translateY(-1px)}
+.site-v2 .nav-menu{border-radius:15px;padding:8px;box-shadow:0 18px 42px rgba(15,28,20,.16)}
+.site-v2 .nav-menu a{border-radius:9px;padding:11px 13px}
+.site-v2 .account-profile{min-width:105px;padding-left:12px;border-left:1px solid rgba(32,56,45,.14)}
+.site-v2 .account-profile strong{font-size:11px;color:var(--text-main,#26332b)}
+.site-v2 .account-profile small{font-size:9px;color:var(--text-muted,#788078)}
+.site-v2 .theme-toggle{border-radius:999px;padding:9px 12px;font-size:10px}
+.site-v2 .sign-out-v2{border-radius:999px;padding:9px 14px;font-size:10px}
+.site-v2 #view{min-height:62vh;outline:none}
+.site-v2 .hero{border-radius:26px;box-shadow:0 25px 65px rgba(19,37,26,.19)}
+.site-v2 .panel,.site-v2 .card,.site-v2 .stat,.site-v2 .wellness-card,.site-v2 .occasion-card{border-radius:var(--v2-radius);box-shadow:var(--v2-elevation);transition:border-color .18s,box-shadow .18s,transform .18s}
+.site-v2 .panel:hover,.site-v2 .card:hover{border-color:rgba(183,143,73,.35)}
+.site-v2 .btn{min-height:40px;transition:transform .16s,box-shadow .16s,background .16s}
+.site-v2 .btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(25,43,31,.12)}
+.site-v2 input:not([type=checkbox]):not([type=radio]):not([type=range]),.site-v2 select,.site-v2 textarea{border-radius:11px}
+.site-v2 :focus-visible{outline:3px solid rgba(190,148,76,.72);outline-offset:3px}
+.site-v2 footer{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:24px 0 32px;border-top:1px solid rgba(32,56,45,.12);color:var(--text-muted,#788078);font-size:9px;font-weight:800;letter-spacing:.15em}
+.footer-version{color:#9b763d}
+.skip-link{position:fixed;z-index:100;top:8px;left:8px;padding:10px 14px;transform:translateY(-150%);border-radius:10px;background:#20382d;color:#fff;font-weight:800}
+.skip-link:focus{transform:translateY(0)}
+.site-v2 .admin-panel-toggle{min-height:34px}
+.site-v2 .admin-panel-chevron{background:rgba(211,173,104,.08)}
+.site-v2 .admin-panel-content{animation:v2-reveal .18s ease-out}
+@keyframes v2-reveal{from{opacity:.65;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){
+ .site-v2 .header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .site-v2 .brand{grid-column:1;grid-row:1}
+ .site-v2 .account-profile{grid-column:2;grid-row:1;justify-self:end}
+ .site-v2 .site-nav{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;overflow:visible}
+ .site-v2 .theme-toggle{grid-column:1;grid-row:3;justify-self:start}
+ .site-v2 .sign-out-v2{grid-column:2;grid-row:3;justify-self:end}
+}
+@media(max-width:650px){
+ .site-v2{padding-inline:14px}
+ .site-v2 .header{top:0;padding:10px 0;gap:9px}
+ .site-v2 .brand{font-size:11px;gap:7px}
+ .site-v2 .brand-logo{width:39px;height:39px}
+ .site-v2 .brand small{font-size:7px}
+ .version-chip{font-size:8px;padding:4px 6px}
+ .site-v2 .account-profile{min-width:0;max-width:125px;padding-left:8px}
+ .site-v2 .account-profile strong{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .site-v2 .site-nav{gap:6px}
+ .site-v2 .nav-dropdown>summary{padding:8px 10px;font-size:8px}
+ .site-v2 .nav-menu{position:fixed;top:auto;left:14px;right:14px;min-width:0;max-height:65vh;overflow:auto}
+ .site-v2 .theme-toggle,.site-v2 .sign-out-v2{font-size:9px;padding:8px 11px}
+ .site-v2 .hero{min-height:0;padding:30px 22px;border-radius:20px;gap:18px;flex-direction:column;align-items:stretch}
+ .site-v2 .hero-aside{width:100%}
+ .site-v2 footer{gap:7px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.site-v2 *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
