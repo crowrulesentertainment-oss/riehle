@@ -459,8 +459,18 @@
   $("announcement-form").addEventListener("submit",async e=>{
     e.preventDefault();
     try {
-      const {error}=await client.from("family_announcements").insert({family_id:activeFamily.id,title:$("announcement-title").value.trim(),body:$("announcement-body").value.trim(),priority:$("announcement-priority").value,created_by:user.id});
-      if(error) throw error; e.target.reset(); await loadDashboard(); message("Family announcement posted.");
+      const announcementTitle=$("announcement-title").value.trim(),announcementBody=$("announcement-body").value.trim();
+      const {error}=await client.from("family_announcements").insert({family_id:activeFamily.id,title:announcementTitle,body:announcementBody,priority:$("announcement-priority").value,created_by:user.id});
+      if(error) throw error;
+      if(["owner","admin"].includes(activeFamily.role)){
+        const recipients=await client.from("family_members").select("user_id").eq("family_id",activeFamily.id).eq("status","active").neq("user_id",user.id);
+        if(recipients.error)throw recipients.error;
+        if(recipients.data.length){
+          const notices=await client.from("family_notifications").insert(recipients.data.map(member=>({family_id:activeFamily.id,user_id:member.user_id,title:announcementTitle,body:announcementBody||"A new family announcement was posted.",notification_type:"announcement"})));
+          if(notices.error)throw notices.error;
+        }
+      }
+      e.target.reset(); await loadDashboard(); await loadPhase5(); message("Family announcement posted.");
     } catch(err){fail(err);}
   });
   $("invitation-form").addEventListener("submit",async e=>{
