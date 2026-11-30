@@ -200,7 +200,8 @@
   window.addEventListener("appinstalled",()=>{message("Family Hub installed.");$("install-app").disabled=true;});
   if("serviceWorker" in navigator && /^https?:$/.test(location.protocol))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")phase13CheckAlerts().catch(console.error);});
-\n  const phase12DefaultWidgets={tasks:true,goals:true,agenda:true,reminders:true,notifications:true,activity:true};
+
+  const phase12DefaultWidgets={tasks:true,goals:true,agenda:true,reminders:true,notifications:true,activity:true};
   const phase12DefaultShortcuts=["#chores-section","#calendar-section","#goals-section","#meals-section"];
   let phase12Preferences=null;
   const phase12Targets={tasks:"my-chore-count",goals:"my-goal-count",agenda:"my-agenda",reminders:"my-reminders",notifications:"my-notifications",activity:"family-activity-feed"};
