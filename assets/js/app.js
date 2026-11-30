@@ -22,8 +22,9 @@ const brandNote=header.querySelector(".brand small");if(brandNote)brandNote.text
 const brandVersion=header.querySelector(".version-chip");if(brandVersion)brandVersion.textContent="3.0";
 sidebar.innerHTML='<div class="v3-sidebar-heading"><small>YOUR FAMILY SPACE</small><strong>Welcome, '+esc((current()?.name||adminName||"Family").split(" ")[0])+'</strong></div>';
 sidebar.appendChild(oldNav);layout.appendChild(sidebar);layout.appendChild(mainView);header.after(layout);
+document.querySelector(".site-v3")?.classList.add("sidebar-expanded");toggle.setAttribute("aria-expanded","true");
 const setSidebar=open=>{sidebar.classList.toggle("is-open",open);document.querySelector(".site-v3")?.classList.toggle("sidebar-expanded",open);toggle.setAttribute("aria-expanded",String(open));document.body.classList.toggle("v3-menu-open",open)};
-toggle.addEventListener("click",()=>setSidebar(!sidebar.classList.contains("is-open")));
+toggle.addEventListener("click",()=>{if(innerWidth>900){document.querySelector(".site-v3")?.classList.toggle("sidebar-collapsed");return}setSidebar(!sidebar.classList.contains("is-open"))});
 sidebar.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{if(innerWidth<=900)setSidebar(false)}));
 document.addEventListener("click",event=>{if(innerWidth<=900&&sidebar.classList.contains("is-open")&&!event.target.closest(".v3-sidebar")&&!event.target.closest("#v3SidebarToggle"))setSidebar(false)});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")setSidebar(false)});
