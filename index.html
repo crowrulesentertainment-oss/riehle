@@ -55,14 +55,23 @@
           <p id="auth-subtitle">Sign in to continue to your family space.</p>
         </div>
         <form id="auth-form">
-          <label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-          <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
-          <label id="display-name-wrap" class="hidden">Your name<input id="display-name" type="text" autocomplete="name" maxlength="100" placeholder="How should your family see you?"></label>
-          <button id="auth-submit" class="button button-primary full-width" type="submit">Sign in</button>
+          <div id="manager-login-fields"><label>Email address<input id="auth-email" type="email" autocomplete="username" required placeholder="Manager email address"></label></div>
+          <div id="member-login-fields" class="hidden"><label>Your family name<input id="auth-member-name" type="text" autocomplete="username" maxlength="80" placeholder="Your invited name"></label></div>
+          <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Your password"></label>
+          <button id="auth-submit" class="button button-primary full-width" type="submit">Manager sign in</button>
         </form>
         <p id="auth-message" class="form-message" role="status"></p>
-        <div class="auth-switch"><span id="switch-prompt">New to the Hub?</span> <button id="auth-switch" class="text-button" type="button">Create an account</button></div>
-        <p class="fine-print">Access is limited to family members and people who receive an invitation.</p>
+        <div id="auth-mode-switch" class="auth-switch"><span>Invited family member?</span> <button id="auth-mode-toggle" class="text-button" type="button">Sign in with your name</button></div>
+        <section id="invited-account-setup" class="panel hidden" style="margin-top:18px">
+          <div class="eyebrow">YOUR FAMILY INVITATION</div><h3>Welcome, <span id="invite-display-name"></span></h3>
+          <p id="invite-family-name" class="muted"></p><p>Your family login name: <strong id="invite-login-name"></strong></p>
+          <form id="invite-account-form">
+            <label>Create your password<input id="invite-account-password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="At least 10 characters"></label>
+            <label>Confirm password<input id="invite-account-password-confirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="Enter it again"></label>
+            <button class="button button-primary full-width" type="submit">Create family login</button>
+          </form><p id="invite-account-message" class="form-message" role="status"></p>
+        </section>
+        <p class="fine-print">The main family manager signs in with email and password. Invited relatives use their assigned family name and password.</p>
       </div>
     </section>
 
@@ -567,9 +576,9 @@
       <details id="family-invitations" class="panel collapsible-panel">
         <summary><span><span class="eyebrow">GROW OUR CIRCLE</span><strong>Invite a family member or relative</strong></span><span class="summary-mark">＋</span></summary>
         <div class="details-content">
-          <p>Invitations are tied to the recipient’s email address and expire after seven days. The invite link is shown only once—copy it and send it privately.</p>
+          <p>Invite a relative by name. They receive a private setup link and create their own password. Invitations expire after seven days.</p>
           <form id="invitation-form" class="invite-form">
-            <label>Email address<input id="invite-email" type="email" required placeholder="relative@example.com"></label>
+            <label>Relative’s full name<input id="invite-name" type="text" minlength="2" maxlength="80" required placeholder="e.g. Jennifer Riehle"></label>
             <label>Access level<select id="invite-role"><option value="relative">Invited relative</option><option value="member">Family member</option><option value="adult">Adult member</option></select></label>
             <button class="button button-primary" type="submit">Create invitation</button>
           </form>
