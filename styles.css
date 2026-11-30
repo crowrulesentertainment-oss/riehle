@@ -101,3 +101,37 @@ body.dark .phase13-mobile-nav{background:#252a32f2;color:#eee8dc}body.dark .phas
 .phase27-panel{margin-top:22px}.phase27-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.phase27-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--surface)}.phase27-card h3{font:600 18px var(--serif);margin:0 0 12px}.phase27-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.phase27-item strong{display:block;font-size:14px}.phase27-item small{display:block;color:var(--muted);font-size:11px;line-height:1.6}.phase27-item p{font-size:12px;margin:6px 0;white-space:pre-wrap}.phase27-item details{font-size:12px;margin-top:8px}.phase27-content{white-space:pre-wrap;line-height:1.6}.phase27-actions{display:flex;gap:8px;flex-wrap:wrap}.phase27-check{display:flex;align-items:center;gap:8px}.phase27-check input{width:auto}@media(max-width:760px){.phase27-grid{grid-template-columns:1fr}.phase27-card{padding:12px}}
 
 .phase28-panel{margin-top:22px}.phase28-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.phase28-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--surface)}.phase28-card h3{font:600 18px var(--serif);margin:0 0 12px}.phase28-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.phase28-item strong{display:block;font-size:14px}.phase28-item small{display:block;color:var(--muted);font-size:11px;line-height:1.6}.phase28-item p{font-size:12px;margin:6px 0;white-space:pre-wrap}.phase28-item details{font-size:12px;margin-top:8px}.phase28-story{white-space:pre-wrap;line-height:1.65}.phase28-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.phase28-stats article{background:var(--surface-alt,var(--bg-soft));padding:12px;border-radius:10px}.phase28-stats strong{display:block;font-size:19px}.phase28-stats small{font-size:11px;color:var(--muted)}.phase28-check{display:flex;align-items:center;gap:8px}.phase28-check input{width:auto}@media(max-width:760px){.phase28-grid{grid-template-columns:1fr}.phase28-card{padding:12px}.phase28-stats strong{font-size:16px}}
+
+
+/* RIEHLE FAMILY 2.0 — cinematic Pacific Northwest identity */
+:root{--paper:#101114;--paper2:#1c1d20;--ink:#f4efe5;--muted:#c0b8aa;--walnut:#d7a83f;--gold:#f0c65a;--sage:#b7a078;--line:rgba(224,185,86,.2);--card:rgba(24,24,27,.91);--shadow:0 20px 60px rgba(0,0,0,.32)}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(143,36,26,.22),transparent 42%),linear-gradient(145deg,#090a0c,#171719 54%,#0d1010);color:var(--ink)}
+.ambient-one{background:radial-gradient(circle,#a9792555,transparent 68%)}.ambient-two{background:radial-gradient(circle,#8d1f2540,transparent 68%)}
+.topbar{background:rgba(8,9,11,.92);border-bottom:1px solid rgba(222,174,65,.32);backdrop-filter:blur(18px)}
+.brand{color:#fff}.brand-mark{border:1px solid #d7aa43;border-radius:10px;color:#f6d16b;background:linear-gradient(145deg,#2a1710,#08090b);box-shadow:inset 0 0 0 2px #8e2222;font-weight:700}
+.brand strong{color:#f5d77e;letter-spacing:.08em;text-transform:uppercase}.brand small{color:#c9bda5}
+.status-pill{color:#d0c5b0}.icon-button{background:#171719;color:#f3ce69;border-color:#6e5529}
+.page-shell{max-width:1320px}
+.site-navigation{position:sticky;top:82px;z-index:9;background:rgba(12,13,15,.96);border-bottom:1px solid rgba(222,174,65,.24);backdrop-filter:blur(18px);padding:0 clamp(14px,4vw,54px)}
+.site-navigation-inner{max-width:1320px;margin:auto;display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:thin}
+.site-navigation a{flex:0 0 auto;text-decoration:none;color:#d8d0c2;font-size:11px;font-weight:700;letter-spacing:.06em;padding:17px 14px;border-bottom:2px solid transparent;white-space:nowrap}
+.site-navigation a:hover,.site-navigation a:focus,.site-navigation a.nav-home{color:#f5d477;border-bottom-color:#a92929}
+.cinematic-family-hero{position:relative;isolation:isolate;overflow:hidden;min-height:370px;padding:clamp(30px,6vw,72px);border:1px solid rgba(229,183,75,.48);border-radius:24px;background:linear-gradient(90deg,rgba(4,5,6,.94),rgba(4,5,6,.72) 48%,rgba(4,5,6,.2)),linear-gradient(0deg,rgba(4,5,6,.3),transparent),url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2200&q=85') center 52%/cover;box-shadow:0 24px 70px #0009}
+.cinematic-family-hero:after{content:"";position:absolute;inset:12px;border:1px solid rgba(232,190,85,.32);border-radius:17px;pointer-events:none;z-index:-1}
+.cinematic-family-hero>div:first-child{position:relative;z-index:1;max-width:720px}
+.dashboard-hero h1{color:#fff6df;text-shadow:0 4px 28px #000;font-size:clamp(44px,7vw,78px)}
+.dashboard-hero h1 em{color:#f0c65a}.dashboard-hero .lead{color:#eee5d4;margin:0;max-width:620px}
+.hero-motto{margin-top:26px;color:#f2cc68;font-size:10px;letter-spacing:.24em;font-weight:800}.hero-motto span{color:#bd3330;padding:0 10px}
+.hero-seal{border:2px solid #d8ad4c;background:rgba(8,8,9,.74);color:#f2cc68;box-shadow:0 0 0 5px rgba(143,29,29,.55),0 14px 40px #0008}
+.panel,.module-card{background:var(--card);border:1px solid rgba(222,174,65,.2);color:var(--ink);box-shadow:var(--shadow)}
+.panel h2,.setup-card h2,.module-card h3{color:#f3dfb0}
+.panel p,.panel-heading p,.module-card p,.section-heading p,.muted{color:#c0b8aa}
+.eyebrow{color:#e7bd58}.soft-icon,.feature-icon{background:#2c2118;color:#f1c75c}
+input,textarea,select{background:#111316;color:#f5efe4;border-color:rgba(222,174,65,.28)}
+label{color:#ded1b9}.button-primary{background:linear-gradient(135deg,#b58a31,#7f1e24);color:#fff8e8;box-shadow:0 8px 22px #0007}
+.button-quiet{color:#f1ce73;border-color:rgba(222,174,65,.35)}
+.quick-links a,.module-card,.member-card,.household-list>*{border-color:rgba(222,174,65,.2)}
+footer{background:#090a0b;color:#bdb19b;border-top:1px solid rgba(222,174,65,.22)}
+.phase13-mobile-nav{background:rgba(10,11,13,.97);border-top:1px solid rgba(222,174,65,.3)}
+.phase13-mobile-nav a{color:#e7d9bb}
+@media(max-width:760px){.site-navigation{top:68px}.site-navigation a{padding:14px 11px}.cinematic-family-hero{min-height:340px;padding:28px 22px;background-position:58% center}.hero-seal{display:none}.hero-motto{font-size:9px;letter-spacing:.14em}}
