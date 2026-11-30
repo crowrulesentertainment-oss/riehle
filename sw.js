@@ -1,11 +1,11 @@
-const CACHE_NAME = "riehle-family-shell-v15";
+const CACHE_NAME = "riehle-family-shell-v16";
 const APP_SHELL = [
   "/riehle/",
   "/riehle/index.html",
   "/riehle/manifest.webmanifest",
-  "/riehle/assets/css/style.css?v=20261129-wellness-dark-v4",
+  "/riehle/assets/css/style.css?v=20261129-resolutions-v1",
   "/riehle/assets/js/config.js?v=20261128-membership",
-  "/riehle/assets/js/app.js?v=20261129-wellness-dark-v4",
+  "/riehle/assets/js/app.js?v=20261129-resolutions-v1",
   "/riehle/assets/js/pwa.js?v=20261128-install-links-v3",
   "/riehle/assets/images/riehle-app-icon.svg",
   "/riehle/assets/images/riehle-family-crest.webp"
