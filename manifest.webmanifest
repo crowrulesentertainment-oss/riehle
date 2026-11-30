@@ -1,8 +1,8 @@
 {
   "id": "/riehle/",
-  "name": "Riehle Family",
-  "short_name": "Riehle Family",
-  "description": "The Riehle family home, calendar, goals, rewards, and shout-outs.",
+  "name": "Riehle Family Home 3.0",
+  "short_name": "Riehle Home",
+  "description": "Our Life. Our Home. Our Future. A personal and family life management platform.",
   "start_url": "/riehle/",
   "scope": "/riehle/",
   "display": "standalone",
