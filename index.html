@@ -528,7 +528,44 @@
    <article><strong>Family challenge</strong><p>Set a shared goal and track each small win.</p></article>
   </div></section>
  </div>
-</section>
+</section
+<section class="panel phase26-panel" id="community-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 26 · MAKE A DIFFERENCE TOGETHER</div><h2>Community, volunteering & giving</h2></div><span class="soft-icon">♡</span></div>
+ <p class="muted">Find ways to help, plan family service projects, set giving goals and keep a record of kindness and community contributions.</p>
+ <div class="phase26-grid">
+  <section class="phase26-card"><h3>Plan a community project</h3>
+   <form id="phase26-project-form" class="household-form">
+    <label>Project or opportunity<input id="phase26-title" maxlength="180" required placeholder="Community food drive, help a relative…"></label>
+    <div class="form-row"><label>Type<select id="phase26-type"><option value="volunteer">Volunteer opportunity</option><option value="community_service">Community service</option><option value="fundraiser">Fundraiser</option><option value="family_help">Helping relatives</option><option value="giving_goal">Family giving goal</option><option value="opportunity">Other opportunity</option></select></label><label>Status<select id="phase26-status"><option value="planned">Planned</option><option value="idea">Idea</option><option value="active">Active</option><option value="completed">Completed</option></select></label></div>
+    <div class="form-row"><label>Organization<input id="phase26-org" maxlength="180" placeholder="Optional"></label><label>Location<input id="phase26-location" maxlength="180" placeholder="Optional"></label></div>
+    <div class="form-row"><label>Start date<input id="phase26-start" type="date"></label><label>End date<input id="phase26-end" type="date"></label></div>
+    <div class="form-row"><label>Giving target ($)<input id="phase26-target-amount" type="number" min="0" step=".01"></label><label>Volunteer hours goal<input id="phase26-target-hours" type="number" min="0" step=".25"></label></div>
+    <label>Details<textarea id="phase26-details" rows="2" maxlength="1800" placeholder="What would the family do?"></textarea></label>
+    <button class="button button-primary" type="submit">Save community project</button>
+   </form>
+  </section>
+  <section class="phase26-card"><h3>Family projects & giving goals</h3>
+   <label>Show<select id="phase26-project-filter"><option value="all">All projects</option><option value="idea">Ideas</option><option value="planned">Planned</option><option value="active">Active</option><option value="completed">Completed</option></select></label>
+   <div id="phase26-project-list" class="household-list"><p class="muted">Loading projects…</p></div>
+  </section>
+  <section class="phase26-card"><h3>Record an act of kindness</h3>
+   <form id="phase26-log-form" class="household-form">
+    <label>What happened?<input id="phase26-log-title" maxlength="180" required placeholder="Helped a neighbor, donated supplies…"></label>
+    <div class="form-row"><label>Activity type<select id="phase26-log-type"><option value="act_of_kindness">Act of kindness</option><option value="volunteer_hours">Volunteer hours</option><option value="donation">Donation</option><option value="fundraising">Fundraising</option><option value="helping_relative">Helping a relative</option><option value="community_service">Community service</option></select></label><label>Date<input id="phase26-log-date" type="date" required></label></div>
+    <label>Related project<select id="phase26-log-project"><option value="">No linked project</option></select></label>
+    <div class="form-row"><label>Hours<input id="phase26-log-hours" type="number" min="0" step=".25"></label><label>Donation / amount ($)<input id="phase26-log-amount" type="number" min="0" step=".01"></label></div>
+    <label>Organization / recipient<input id="phase26-log-org" maxlength="180" placeholder="Optional"></label>
+    <label>Family member<select id="phase26-log-member"><option value="">Family-wide / not specified</option></select></label>
+    <label>Notes<textarea id="phase26-log-details" rows="2" maxlength="1400"></textarea></label>
+    <button class="button button-primary" type="submit">Save contribution</button>
+   </form>
+  </section>
+  <section class="phase26-card"><h3>Our family impact</h3>
+   <div class="phase26-stats"><article><strong id="phase26-total-hours">0</strong><small>Volunteer hours</small></article><article><strong id="phase26-total-giving">$0.00</strong><small>Donations recorded</small></article><article><strong id="phase26-total-acts">0</strong><small>Acts of service & kindness</small></article></div>
+   <div id="phase26-log-list" class="household-list"><p class="muted">Loading family contributions…</p></div>
+  </section>
+ </div>
+</section>>
       </div>
       <div class="section-heading" id="phase6-tools"><div><div class="eyebrow">PHASE 6 · HOLIDAYS & SPECIAL OCCASIONS</div><h2>Celebrate the moments</h2></div><p>Look ahead to birthdays, holidays, family traditions, gift ideas and special days worth celebrating.</p></div>
       <nav class="hub-tabs" aria-label="Special occasion tools"><a href="#holiday-calendar">Holiday calendar</a><a href="#special-dates">Family dates</a><a href="#wishlist-section">Wish lists</a><a href="#traditions-section">Traditions</a></nav>
