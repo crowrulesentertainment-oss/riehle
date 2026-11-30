@@ -603,6 +603,65 @@
 
 
 
+
+  async function loadPhase16(){
+    const section=$("family-finance");if(!section||!activeFamily||!user)return;
+    if(!financeAdult())return;
+    const fid=activeFamily.id;
+    const [expenses,shares,milestones,members]=await Promise.all([
+      client.from("family_shared_expenses").select("id,title,amount,category,expense_date,paid_by_user_id,notes").eq("family_id",fid).order("expense_date",{ascending:false}).limit(100),
+      client.from("family_expense_shares").select("id,expense_id,member_id,share_amount,settled").eq("family_id",fid),
+      client.from("family_financial_milestones").select("id,title,milestone_date,amount,milestone_type,notes").eq("family_id",fid).order("milestone_date",{ascending:false}).limit(100),
+      client.from("family_members").select("user_id,display_name,role").eq("family_id",fid).eq("status","active").order("display_name")
+    ]);
+    for(const x of [expenses,shares,milestones,members])if(x.error)throw x.error;
+    const adults=members.data.filter(m=>["owner","admin","adult"].includes(m.role));
+    const people=Object.fromEntries(members.data.map(m=>[m.user_id,m.display_name]));
+    const option=adults.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    $("phase16-expense-payer").innerHTML=option;
+    $("phase16-expense-members").innerHTML=option;
+    const grouped=Object.groupBy?Object.groupBy(shares.data,x=>x.expense_id):shares.data.reduce((o,x)=>((o[x.expense_id]??=[]).push(x),o),{});
+    $("phase16-expense-count").textContent=expenses.data.length+" expenses";
+    $("phase16-expense-list").innerHTML=expenses.data.map(x=>{
+      const parts=grouped[x.id]||[],unsettled=parts.filter(p=>!p.settled).length;
+      return '<article class="phase16-expense-row"><div class="phase16-expense-top"><div><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.expense_date)+' · '+escapeHtml(x.category)+' · Paid by '+escapeHtml(people[x.paid_by_user_id]||"Family member")+'</small></div><b>'+money(x.amount)+'</b></div><div class="phase16-shares">'+parts.map(p=>'<span>'+escapeHtml(people[p.member_id]||"Member")+': '+money(p.share_amount)+' · '+(p.settled?'Settled':'Open')+(p.settled?'':' <button type="button" class="text-button small-button" data-phase16-settle="'+escapeHtml(p.id)+'">Mark settled</button>')+'</span>').join("")+'</div><small class="meta">'+unsettled+' unsettled share'+(unsettled===1?'':'s')+'</small><button type="button" class="text-button small-button" data-phase16-expense-delete="'+escapeHtml(x.id)+'">Remove expense</button></article>';
+    }).join("")||'<p class="muted">Shared household expenses will appear here.</p>';
+    $("phase16-milestone-count").textContent=milestones.data.length+" milestones";
+    $("phase16-milestone-list").innerHTML=milestones.data.map(x=>'<article class="phase16-milestone-row"><div><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.milestone_date)+' · '+escapeHtml(x.milestone_type.replaceAll("_"," "))+(x.amount!==null?' · '+money(x.amount):'')+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</div><button type="button" class="text-button small-button" data-phase16-milestone-delete="'+escapeHtml(x.id)+'">Remove</button></article>').join("")||'<p class="muted">Your family's financial milestones will be recorded here.</p>';
+  }
+  $("phase16-expense-date").value=localToday();$("phase16-milestone-date").value=localToday();
+  $("phase16-expense-form").addEventListener("submit",async e=>{
+    e.preventDefault();let expenseId=null;
+    try{
+      if(!financeAdult())throw new Error("Adult family access is required.");
+      const memberIds=[...$("phase16-expense-members").selectedOptions].map(o=>o.value);
+      if(!memberIds.length)throw new Error("Select at least one adult to share the expense.");
+      const amount=Math.round(Number($("phase16-expense-amount").value)*100),cents=Math.floor(amount/memberIds.length),remainder=amount-cents*memberIds.length;
+      const {data,error}=await client.from("family_shared_expenses").insert({family_id:activeFamily.id,title:$("phase16-expense-title").value.trim(),amount:amount/100,category:$("phase16-expense-category").value.trim()||"Other",expense_date:$("phase16-expense-date").value,paid_by_user_id:$("phase16-expense-payer").value,notes:$("phase16-expense-notes").value.trim(),created_by:user.id}).select("id").single();
+      if(error)throw error;expenseId=data.id;
+      const rows=memberIds.map((member_id,i)=>({family_id:activeFamily.id,expense_id:expenseId,member_id,share_amount:(cents+(i===0?remainder:0))/100,settled:false}));
+      const sharesResult=await client.from("family_expense_shares").insert(rows);
+      if(sharesResult.error)throw sharesResult.error;
+      e.target.reset();$("phase16-expense-date").value=localToday();$("phase16-expense-category").value="Household";await loadPhase16();message("Shared expense saved and split.");
+    }catch(err){if(expenseId)await client.from("family_shared_expenses").delete().eq("id",expenseId).eq("family_id",activeFamily.id);fail(err);}
+  });
+  $("phase16-milestone-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      if(!financeAdult())throw new Error("Adult family access is required.");
+      const amount=$("phase16-milestone-amount").value;
+      const {error}=await client.from("family_financial_milestones").insert({family_id:activeFamily.id,title:$("phase16-milestone-title").value.trim(),milestone_date:$("phase16-milestone-date").value,milestone_type:$("phase16-milestone-type").value,amount:amount===""?null:Number(amount),notes:$("phase16-milestone-notes").value.trim(),created_by:user.id});
+      if(error)throw error;e.target.reset();$("phase16-milestone-date").value=localToday();await loadPhase16();message("Financial milestone saved.");
+    }catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{
+    const settle=e.target.closest("[data-phase16-settle]"),expense=e.target.closest("[data-phase16-expense-delete]"),milestone=e.target.closest("[data-phase16-milestone-delete]");
+    try{
+      if(settle){const {error}=await client.from("family_expense_shares").update({settled:true}).eq("id",settle.dataset.phase16Settle).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase16();message("Share marked settled.");}
+      if(expense){const {error}=await client.from("family_shared_expenses").delete().eq("id",expense.dataset.phase16ExpenseDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase16();message("Shared expense removed.");}
+      if(milestone){const {error}=await client.from("family_financial_milestones").delete().eq("id",milestone.dataset.phase16MilestoneDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase16();message("Financial milestone removed.");}
+    }catch(err){fail(err);}
+  });
+
   async function loadPhase15(){
     if(!activeFamily||!user)return;
     const fid=activeFamily.id;
@@ -995,7 +1054,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase16(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
@@ -1012,7 +1071,7 @@
           if(notices.error)throw notices.error;
         }
       }
-      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); await loadPhase14(); await loadPhase15(); message("Family announcement posted.");
+      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); await loadPhase16(); await loadPhase14(); await loadPhase15(); message("Family announcement posted.");
     } catch(err){fail(err);}
   });
   $("invitation-form").addEventListener("submit",async e=>{
