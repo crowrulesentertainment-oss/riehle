@@ -1222,9 +1222,9 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
   document.addEventListener("submit",async e=>{
     if(e.target.id==="phase3-profile-edit"){
       e.preventDefault();let path=null;
-      try{const file=$("phase3-photo").files[0],old=phase3ProfileCache.find(x=>x.user_id===document.querySelector("[data-member-profile].active")?.dataset.memberProfile);
-        if(file){if(file.size>5*1024*1024)throw new Error("Profile photos must be 5 MB or smaller.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";path=activeFamily.id+"/"+user.id+"/"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("family-profiles").upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;}
-        const current=phase3ProfileCache.find(x=>x.user_id===user.id),payload={family_id:activeFamily.id,user_id:user.id,biography:$("phase3-bio").value.trim(),photo_path:path||current?.photo_path||"",updated_by:user.id,updated_at:new Date().toISOString()};
+      try{const target=phase3SelectedMember||user.id,file=$("phase3-photo").files[0];
+        if(file){if(file.size>5*1024*1024)throw new Error("Profile photos must be 5 MB or smaller.");const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";path=activeFamily.id+"/"+target+"/"+crypto.randomUUID()+"."+ext;const up=await client.storage.from("family-profiles").upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;}
+        const current=phase3ProfileCache.find(x=>x.user_id===target),payload={family_id:activeFamily.id,user_id:target,biography:$("phase3-bio").value.trim(),photo_path:path||current?.photo_path||"",updated_by:user.id,updated_at:new Date().toISOString()};
         const {error}=await client.from("family_member_profiles").upsert(payload,{onConflict:"family_id,user_id"});if(error)throw error;
         await loadPhase8();message("Family profile saved.");
       }catch(err){if(path)await client.storage.from("family-profiles").remove([path]);fail(err);}
