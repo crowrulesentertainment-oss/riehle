@@ -114,8 +114,8 @@
       <div class="module-grid">
         <a class="module-card module-link" href="#chores-section"><span>☷</span><h3>Daily life</h3><p>Chores, cleaning and household routines.</p><small>OPEN HOUSEHOLD TOOLS</small></a>
         <a class="module-card module-link" href="#meals-section"><span>♨</span><h3>Meals & groceries</h3><p>Meal plans and shared shopping.</p><small>OPEN HOUSEHOLD TOOLS</small></a>
-        <article class="module-card"><span>▦</span><h3>Family calendar</h3><p>Events, appointments and celebrations.</p><small>COMING IN PHASE 3</small></article>
-        <article class="module-card"><span>✧</span><h3>Goals & traditions</h3><p>Resolutions, milestones and family traditions.</p><small>COMING IN PHASE 3</small></article>
+        <a class="module-card module-link" href="#calendar-section"><span>▦</span><h3>Family calendar</h3><p>Events, appointments and celebrations.</p><small>OPEN FAMILY CALENDAR</small></a>
+        <a class="module-card module-link" href="#goals-section"><span>✧</span><h3>Goals & traditions</h3><p>Resolutions, milestones and family traditions.</p><small>OPEN GOALS & RESOLUTIONS</small></a>
       </div>
 
 
@@ -174,6 +174,44 @@
           </form>
           <div class="household-subhead"><strong>Shopping list</strong><span id="grocery-count" class="meta">—</span></div>
           <div id="grocery-list" class="household-list"><p class="muted">Loading shopping list…</p></div>
+        </section>
+      </div>
+
+      <div class="section-heading" id="phase3-tools"><div><div class="eyebrow">PHASE 3 · FAMILY LIFE & PLANNING</div><h2>Plan what matters</h2></div><p>Bring family events, personal goals and everyday encouragement into one shared space.</p></div>
+      <nav class="hub-tabs" aria-label="Family planning tools"><a href="#calendar-section">Family calendar</a><a href="#goals-section">Goals & resolutions</a><a href="#journals-section">Family journals</a></nav>
+      <div class="phase3-grid">
+        <section class="panel household-panel" id="calendar-section">
+          <div class="card-top"><div><div class="eyebrow">DATES THAT MATTER</div><h2>Family calendar</h2></div><span class="soft-icon">▦</span></div>
+          <p class="muted">Keep appointments, birthdays, anniversaries, holidays and family plans together.</p>
+          <form id="event-form" class="household-form">
+            <label>Event title<input id="event-title" maxlength="140" required placeholder="e.g. Grandma's birthday"></label>
+            <div class="form-row"><label>Event type<select id="event-type"><option value="family">Family event</option><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="holiday">Holiday</option><option value="appointment">Appointment</option><option value="school">School</option><option value="work">Work</option><option value="other">Other</option></select></label><label>Date & time<input id="event-start" type="datetime-local" required></label></div>
+            <label>Location<input id="event-location" maxlength="180" placeholder="Optional location"></label>
+            <label>Details<textarea id="event-description" rows="2" maxlength="1500" placeholder="Details, reminders or what to bring"></textarea></label>
+            <button class="button button-primary" type="submit">Add family event</button>
+          </form>
+          <div class="household-subhead"><strong>Upcoming events</strong><span id="event-count" class="meta">—</span></div><div id="event-list" class="household-list"><p class="muted">Loading events…</p></div>
+        </section>
+        <section class="panel household-panel" id="goals-section">
+          <div class="card-top"><div><div class="eyebrow">GROW TOGETHER</div><h2>Goals & resolutions</h2></div><span class="soft-icon">✧</span></div>
+          <p class="muted">Create family goals, personal milestones and New Year's resolutions.</p>
+          <form id="goal-form" class="household-form">
+            <label>Goal or resolution<input id="goal-title" maxlength="140" required placeholder="e.g. Have one family game night each week"></label>
+            <label>Details<textarea id="goal-description" rows="2" maxlength="1500" placeholder="What does success look like?"></textarea></label>
+            <div class="form-row"><label>Goal type<select id="goal-type"><option value="family">Family goal</option><option value="personal">Personal goal</option><option value="resolution">New Year's resolution</option></select></label><label>For whom<select id="goal-assignee"><option value="">Everyone / unassigned</option></select></label></div>
+            <label>Target date<input id="goal-date" type="date"></label><button class="button button-primary" type="submit">Create goal</button>
+          </form>
+          <div class="household-subhead"><strong>Active goals</strong><span id="goal-count" class="meta">—</span></div><div id="goal-list" class="household-list"><p class="muted">Loading goals…</p></div>
+        </section>
+        <section class="panel household-panel" id="journals-section">
+          <div class="card-top"><div><div class="eyebrow">A PLACE TO BE HEARD</div><h2>Family journals & support</h2></div><span class="soft-icon">♡</span></div>
+          <p class="muted">Write a private reflection or share an encouraging note with the family. Private entries are visible only to their author.</p>
+          <form id="journal-form" class="household-form">
+            <label>Entry title<input id="journal-title" maxlength="140" placeholder="A thought for today"></label><label>Your entry<textarea id="journal-body" rows="4" maxlength="12000" required placeholder="Write what's on your mind…"></textarea></label>
+            <div class="form-row"><label>Entry date<input id="journal-date" type="date" required></label><label>Sharing<select id="journal-visibility"><option value="private">Private — only me</option><option value="family">Share with family</option></select></label></div>
+            <button class="button button-primary" type="submit">Save journal entry</button>
+          </form>
+          <div class="household-subhead"><strong>My entries & family shares</strong><span id="journal-count" class="meta">—</span></div><div id="journal-list" class="household-list"><p class="muted">Loading journal entries…</p></div>
         </section>
       </div>
       <div class="content-columns">
