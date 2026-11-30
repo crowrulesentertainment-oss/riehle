@@ -157,3 +157,8 @@ Adds family community projects and opportunities, including volunteer projects, 
 ## Phase 27 — Family Skills, Talents & Knowledge Sharing Center
 
 Adds family member skills and talents with experience levels and teach/share availability; a shared family knowledge library for guides, how-to notes, documents, videos, links, recipes and tips; and a schedule for workshops, mentoring, skill-sharing and family learning sessions. Sessions can be linked to a family skill, teacher and learner. Data is shared only with active family members through RLS; records are attributed to the creator, with creator/adult role controls for edits and deletion.
+
+
+## Phase 28 — Family History, Genealogy & Ancestry Center
+
+Adds multigenerational ancestor profiles with dates, places, generation/branch labels, biographies and optional photo URLs; explicit relative-to-relative relationships; sourced historical records (certificates, census, newspaper, military, immigration, letters and photos); and written oral histories with storyteller attribution and optional audio links. Four new tables use family-membership RLS, authenticated-only grants and creator/adult-manager edit/delete permissions. Composite foreign keys ensure linked people and records belong to the same family. URLs are references only; this phase does not upload documents/audio or automatically retrieve genealogy records. Relationship entries are manually recorded and are not an automatically inferred family tree.
