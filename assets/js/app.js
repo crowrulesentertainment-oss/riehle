@@ -273,7 +273,7 @@ const headings=[...card.querySelectorAll(":scope > h1, :scope > h2, :scope > h3,
 const heading=headings.find(el=>!el.closest(".admin-panel-content"));
 if(!heading)return;
 const headerBlock=[...card.children].find(child=>child===heading||child.contains(heading));
-if(!headerBlock)return;
+if(!headerBlock||!headerBlock.nextSibling)return;
 const content=document.createElement("div");
 content.className="admin-panel-content";
 content.id="site-card-content-"+(++cardIndex);
