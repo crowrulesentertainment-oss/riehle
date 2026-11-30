@@ -544,3 +544,17 @@ body::before{animation:riehleBackdropCycle 64s steps(1,end) infinite}
 .wellness-habits{display:grid;gap:.55rem}.wellness-check{display:flex;align-items:center;gap:.65rem;padding:.45rem 0}.wellness-check input{width:18px;height:18px;accent-color:var(--forest)}.wellness-add-habit{display:flex;gap:.6rem;margin-top:.7rem}.wellness-add-habit input{flex:1;min-width:0}
 .wellness-achievements article b{display:block;font-size:1.35rem;color:var(--forest);font-variant-numeric:tabular-nums}
 @media(max-width:760px){.wellness-stats,.wellness-achievements{grid-template-columns:repeat(2,minmax(0,1fr))}.wellness-columns{grid-template-columns:1fr}.wellness-card{padding:.9rem}.wellness-add-habit{flex-direction:column}.wellness-heading{align-items:center}}
+
+
+/* Full-page background layering fix: keep the photographic backdrop visible
+   behind the complete document, including long Daily Planner pages. */
+html{min-height:100%;background:var(--page-bg)}
+body{min-height:100vh;background:var(--page-bg);position:relative;isolation:isolate}
+body::before{z-index:0;position:fixed;inset:0;transform:none}
+body::after{z-index:0;position:fixed;inset:0}
+#app,.site,#view{position:relative;z-index:1;background:transparent;min-height:100vh}
+.site{isolation:isolate}
+#view,.content,.page{background:transparent}
+.wellness-panel,.wellness-card{background:rgba(255,253,248,.86);border-color:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(25,39,29,.10);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+:root[data-theme="dark"] .wellness-panel,:root[data-theme="dark"] .wellness-card{background:rgba(25,33,27,.88);border-color:rgba(255,255,255,.10);box-shadow:0 16px 42px rgba(0,0,0,.22)}
+@media(max-width:650px){body::before,body::after{position:fixed}}
