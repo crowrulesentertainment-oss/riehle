@@ -363,6 +363,42 @@
   });
 
 
+  let phase3CalendarView="month", phase3CalendarDate=new Date();
+  const phase3DateKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
+  const phase3StartOfWeek=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;};
+  const phase3Countdown=iso=>{const now=new Date(),target=new Date(iso);const a=new Date(now.getFullYear(),now.getMonth(),now.getDate()),b=new Date(target.getFullYear(),target.getMonth(),target.getDate());const days=Math.round((b-a)/86400000);return days<0?"Past event":days===0?"Today":days===1?"Tomorrow":"In "+days+" days";};
+  function phase3RenderCalendar(events){
+    const section=$("calendar-section");if(!section)return;
+    let shell=$("phase3-calendar-view");
+    if(!shell){shell=document.createElement("div");shell.id="phase3-calendar-view";shell.className="phase3-calendar-shell";const list=$("event-list");list.parentNode.insertBefore(shell,list);}
+    const date=new Date(phase3CalendarDate),year=date.getFullYear(),month=date.getMonth();
+    const rangeStart=phase3CalendarView==="month"?new Date(year,month,1):phase3CalendarView==="week"?phase3StartOfWeek(date):new Date(year,month,date.getDate());
+    const rangeEnd=phase3CalendarView==="month"?new Date(year,month+1,0):phase3CalendarView==="week"?new Date(rangeStart.getFullYear(),rangeStart.getMonth(),rangeStart.getDate()+6):new Date(year,month,date.getDate());
+    const days=[];for(let d=new Date(rangeStart);d<=rangeEnd;d.setDate(d.getDate()+1))days.push(new Date(d));
+    if(phase3CalendarView==="month"){const start=phase3StartOfWeek(rangeStart);days.length=0;for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(d);}}
+    const eventsByDay=new Map();events.forEach(ev=>{const key=phase3DateKey(ev.starts_at);if(!eventsByDay.has(key))eventsByDay.set(key,[]);eventsByDay.get(key).push(ev);});
+    const heading=phase3CalendarView==="month"?date.toLocaleDateString(undefined,{month:"long",year:"numeric"}):phase3CalendarView==="week"?(rangeStart.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" – "+rangeEnd.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})):date.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+    const chips=d=>(eventsByDay.get(phase3DateKey(d))||[]).slice(0,3).map(ev=>'<span class="phase3-event-chip type-'+escapeHtml(ev.event_type||"family")+'">'+escapeHtml(ev.title)+'</span>').join("");
+    let grid="";
+    if(phase3CalendarView==="month")grid='<div class="phase3-calendar-grid phase3-month-grid">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div class="phase3-weekday">'+d+'</div>').join("")+days.map(d=>'<button type="button" class="phase3-calendar-day '+(d.getMonth()!==month?"outside":"")+' '+(phase3DateKey(d)===phase3DateKey(new Date())?"today":"")+'" data-calendar-date="'+phase3DateKey(d)+'"><span class="phase3-day-number">'+d.getDate()+'</span>'+chips(d)+'</button>').join("")+'</div>';
+    else if(phase3CalendarView==="week")grid='<div class="phase3-calendar-grid phase3-week-grid">'+days.map(d=>'<button type="button" class="phase3-calendar-day '+(phase3DateKey(d)===phase3DateKey(new Date())?"today":"")+'" data-calendar-date="'+phase3DateKey(d)+'"><span class="phase3-day-number">'+d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+'</span>'+chips(d)+'</button>').join("")+'</div>';
+    else grid='<div class="phase3-day-agenda">'+(eventsByDay.get(phase3DateKey(date))||[]).map(ev=>'<article class="phase3-day-event type-'+escapeHtml(ev.event_type||"family")+'"><strong>'+escapeHtml(ev.title)+'</strong><span>'+escapeHtml(new Date(ev.starts_at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))+' · '+escapeHtml(ev.event_type)+' · '+escapeHtml(phase3Countdown(ev.starts_at))+'</span></article>').join("")||'<p class="muted">Nothing scheduled for this day.</p>'+'</div>';
+    shell.innerHTML='<div class="phase3-calendar-toolbar"><div class="phase3-calendar-heading"><strong>'+escapeHtml(heading)+'</strong><span>'+events.length+' scheduled</span></div><div class="phase3-calendar-actions"><button type="button" data-calendar-shift="-1">‹</button><button type="button" data-calendar-today>Today</button><button type="button" data-calendar-shift="1">›</button></div><div class="phase3-calendar-views">'+["month","week","day"].map(v=>'<button type="button" data-calendar-view="'+v+'" class="'+(phase3CalendarView===v?"active":"")+'">'+v[0].toUpperCase()+v.slice(1)+'</button>').join("")+'</div></div>'+grid;
+    shell.querySelectorAll("[data-calendar-view]").forEach(b=>b.addEventListener("click",()=>{phase3CalendarView=b.dataset.calendarView;phase3RenderCalendar(events);}));
+    shell.querySelectorAll("[data-calendar-date]").forEach(b=>b.addEventListener("click",()=>{phase3CalendarDate=new Date(b.dataset.calendarDate+"T12:00:00");phase3CalendarView="day";phase3RenderCalendar(events);}));
+    shell.querySelectorAll("[data-calendar-shift]").forEach(b=>b.addEventListener("click",()=>{const step=Number(b.dataset.calendarShift);if(phase3CalendarView==="month")phase3CalendarDate.setMonth(phase3CalendarDate.getMonth()+step);else phase3CalendarDate.setDate(phase3CalendarDate.getDate()+step*(phase3CalendarView==="week"?7:1));phase3RenderCalendar(events);}));
+    shell.querySelector("[data-calendar-today]")?.addEventListener("click",()=>{phase3CalendarDate=new Date();phase3RenderCalendar(events);});
+  }
+  function phase3RenderMemberProfiles(members){
+    const root=$("phase8-member-directory");if(!root)return;
+    root.innerHTML=members.map(m=>'<button type="button" class="phase8-member phase3-member-card" data-member-profile="'+escapeHtml(m.user_id)+'"><span class="avatar">'+escapeHtml(initials(m.display_name))+'</span><span class="phase3-member-copy"><strong>'+escapeHtml(m.display_name)+'</strong><small>'+escapeHtml(m.role)+'</small></span><span class="phase3-profile-open">View profile ↗</span></button>').join("")||'<p class="phase8-muted">No active family members.</p>';
+    let dialog=$("phase3-member-dialog");if(!dialog){dialog=document.createElement("dialog");dialog.id="phase3-member-dialog";dialog.className="phase3-member-dialog";document.body.appendChild(dialog);}
+    root.querySelectorAll("[data-member-profile]").forEach(card=>card.addEventListener("click",()=>{
+      const m=members.find(x=>x.user_id===card.dataset.memberProfile);if(!m)return;
+      dialog.innerHTML='<button type="button" class="phase3-dialog-close" aria-label="Close profile">×</button><div class="phase3-profile-avatar">'+escapeHtml(initials(m.display_name))+'</div><div class="eyebrow">FAMILY MEMBER</div><h2>'+escapeHtml(m.display_name)+'</h2><p class="phase3-profile-role">'+escapeHtml(m.role)+'</p><div class="phase3-profile-details"><span>Membership</span><strong>'+escapeHtml(m.status||"Active")+'</strong>'+(m.joined_at?'<span>Joined</span><strong>'+escapeHtml(new Date(m.joined_at).toLocaleDateString())+'</strong>':'')+'</div><p class="muted">Profile information currently available to this family account.</p>';
+      dialog.querySelector(".phase3-dialog-close").addEventListener("click",()=>dialog.close());dialog.showModal();
+    }));
+  }
   async function loadPhase3(){
     if(!activeFamily)return;
     const fid=activeFamily.id;
@@ -376,10 +412,12 @@
     const memberName=id=>members.data.find(m=>m.user_id===id)?.display_name||"Family member";
     $("goal-assignee").innerHTML='<option value="">Everyone / unassigned</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
     $("event-count").textContent=events.data.length+" upcoming";
+    phase3RenderCalendar(events.data);
     $("event-list").innerHTML=events.data.map(ev=>{
       const dateLabel=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(ev.starts_at));
+      const countdown=phase3Countdown(ev.starts_at);
       const canDelete=ev.created_by===user.id||["owner","admin","adult"].includes(activeFamily.role);
-      return '<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(ev.title)+'</strong><small>'+escapeHtml(ev.event_type)+' · '+escapeHtml(dateLabel)+(ev.location?' · '+escapeHtml(ev.location):'')+'</small>'+(ev.description?'<p>'+escapeHtml(ev.description)+'</p>':'')+'</div>'+(canDelete?'<button type="button" class="text-button small-button" data-delete-event="'+escapeHtml(ev.id)+'">Remove</button>':'')+'</div>';
+      return '<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(ev.title)+'</strong><small>'+escapeHtml(ev.event_type)+' · '+escapeHtml(dateLabel)+' · '+escapeHtml(countdown)+(ev.location?' · '+escapeHtml(ev.location):'')+'</small>'+(ev.description?'<p>'+escapeHtml(ev.description)+'</p>':'')+'</div>'+(canDelete?'<button type="button" class="text-button small-button" data-delete-event="'+escapeHtml(ev.id)+'">Remove</button>':'')+'</div>';
     }).join("")||'<p class="muted">No upcoming events. Add a birthday, holiday or family plan.</p>';
     $("goal-count").textContent=goals.data.length+" active";
     $("goal-list").innerHTML=goals.data.map(g=>{
@@ -1176,7 +1214,7 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
       client.from("family_poll_votes").select("id,poll_id,user_id,option_text").eq("family_id",fid),
       client.from("family_emergency_contacts").select("id,contact_name,relationship,phone,email,notes,is_primary,created_by").eq("family_id",fid).order("is_primary",{ascending:false}).order("contact_name"),
       client.from("family_documents").select("id,title,description,file_name,mime_type,size_bytes,uploaded_by,created_at,storage_path").eq("family_id",fid).order("created_at",{ascending:false}).limit(50),
-      client.from("family_members").select("user_id,display_name,role,status").eq("family_id",fid).eq("status","active").order("display_name")
+      client.from("family_members").select("user_id,display_name,role,status,joined_at").eq("family_id",fid).eq("status","active").order("display_name")
     ]);
     for(const result of [messages,notes,polls,votes,contacts,documents,members])if(result.error)throw result.error;
     familyMembersCache.splice(0,familyMembersCache.length,...members.data);
@@ -1187,7 +1225,7 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
     $("emergency-contact-form").classList.toggle("hidden",!phase8Adults());
     $("emergency-contacts-list").innerHTML=contacts.data.map(c=>'<article class="contact-card"><strong>'+escapeHtml(c.contact_name)+(c.is_primary?' · Primary':'')+'</strong><small>'+escapeHtml(c.relationship)+'</small>'+(c.phone?'<small>Phone: <a href="tel:'+escapeHtml(c.phone)+'">'+escapeHtml(c.phone)+'</a></small>':'')+(c.email?'<small>Email: <a href="mailto:'+escapeHtml(c.email)+'">'+escapeHtml(c.email)+'</a></small>':'')+(c.notes?'<small>'+escapeHtml(c.notes)+'</small>':'')+(phase8Adults()?'<div class="phase8-actions"><button type="button" class="text-button" data-contact-delete="'+escapeHtml(c.id)+'">Remove</button></div>':'')+'</article>').join("")||'<p class="phase8-muted">No emergency contacts have been added.</p>';
     $("family-documents-list").innerHTML=documents.data.map(d=>'<article class="document-card"><strong>'+escapeHtml(d.title)+'</strong><small>'+escapeHtml(d.file_name)+' · '+(d.size_bytes/1024/1024).toFixed(2)+' MB · '+escapeHtml(phase8Time(d.created_at))+'</small>'+(d.description?'<small>'+escapeHtml(d.description)+'</small>':'')+'<div class="phase8-actions"><button type="button" class="text-button" data-document-open="'+escapeHtml(d.id)+'" data-document-path="'+escapeHtml(d.storage_path)+'">Open securely</button>'+(d.uploaded_by===user.id||phase8Admin()?'<button type="button" class="text-button" data-document-delete="'+escapeHtml(d.id)+'" data-document-path="'+escapeHtml(d.storage_path)+'">Delete</button>':'')+'</div></article>').join("")||'<p class="phase8-muted">No documents uploaded yet.</p>';
-    $("phase8-member-directory").innerHTML=members.data.map(m=>'<div class="phase8-member"><div class="avatar">'+escapeHtml(initials(m.display_name))+'</div><div><strong>'+escapeHtml(m.display_name)+'</strong><small>'+escapeHtml(m.role)+'</small></div></div>').join("")||'<p class="phase8-muted">No active family members.</p>';
+    phase3RenderMemberProfiles(members.data);
     phase8Channel=client.channel("family-messages-"+fid).on("postgres_changes",{event:"INSERT",schema:"public",table:"family_messages",filter:"family_id=eq."+fid},payload=>{const msg=payload.new;if(msg.sender_id!==user.id)message("New family message from "+phase8Name(msg.sender_id));loadPhase8MessagesOnly(fid).catch(fail);loadPhase14().catch(fail);}).subscribe();
   }
   async function loadPhase8MessagesOnly(fid){
