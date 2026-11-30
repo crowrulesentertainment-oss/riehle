@@ -59,6 +59,8 @@
     await loadDashboard();
     $("meal-date").value=localToday();
     await loadPhase2();
+    $("journal-date").value=localToday();
+    await loadPhase3();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -80,6 +82,8 @@
       await loadDashboard();
       $("meal-date").value=localToday();
       await loadPhase2();
+      $("journal-date").value=localToday();
+      await loadPhase3();
     };
   }
   async function loadDashboard() {
@@ -195,6 +199,64 @@
     try{const isChecked=!!checked;const {error}=await client.from("family_grocery_items").update({is_checked:isChecked,checked_by:isChecked?user.id:null,checked_at:isChecked?new Date().toISOString():null}).eq("id",id).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase2();}catch(err){fail(err);}
   });
 
+
+  async function loadPhase3(){
+    if(!activeFamily)return;
+    const fid=activeFamily.id;
+    const [events,goals,journals,members]=await Promise.all([
+      client.from("family_events").select("id,title,description,event_type,starts_at,location,created_by").eq("family_id",fid).gte("starts_at",new Date(Date.now()-86400000).toISOString()).order("starts_at").limit(40),
+      client.from("family_goals").select("id,title,description,goal_type,assigned_to,target_date,status,progress,created_by").eq("family_id",fid).neq("status","completed").order("target_date",{ascending:true}).limit(60),
+      client.from("family_journals").select("id,title,body,entry_date,visibility,author_id").eq("family_id",fid).or("author_id.eq."+user.id+",visibility.eq.family").order("entry_date",{ascending:false}).limit(30),
+      client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active").order("display_name")
+    ]);
+    for(const r of [events,goals,journals,members])if(r.error)throw r.error;
+    const memberName=id=>members.data.find(m=>m.user_id===id)?.display_name||"Family member";
+    $("goal-assignee").innerHTML='<option value="">Everyone / unassigned</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    $("event-count").textContent=events.data.length+" upcoming";
+    $("event-list").innerHTML=events.data.map(ev=>{
+      const dateLabel=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(ev.starts_at));
+      const canDelete=ev.created_by===user.id||["owner","admin","adult"].includes(activeFamily.role);
+      return '<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(ev.title)+'</strong><small>'+escapeHtml(ev.event_type)+' · '+escapeHtml(dateLabel)+(ev.location?' · '+escapeHtml(ev.location):'')+'</small>'+(ev.description?'<p>'+escapeHtml(ev.description)+'</p>':'')+'</div>'+(canDelete?'<button type="button" class="text-button small-button" data-delete-event="'+escapeHtml(ev.id)+'">Remove</button>':'')+'</div>';
+    }).join("")||'<p class="muted">No upcoming events. Add a birthday, holiday or family plan.</p>';
+    $("goal-count").textContent=goals.data.length+" active";
+    $("goal-list").innerHTML=goals.data.map(g=>{
+      const assigned=g.assigned_to?memberName(g.assigned_to):"Everyone";
+      const canEdit=g.created_by===user.id||g.assigned_to===user.id||["owner","admin","adult"].includes(activeFamily.role);
+      return '<div class="goal-item"><div class="goal-top"><div><strong>'+escapeHtml(g.title)+'</strong><small>'+escapeHtml(g.goal_type)+' · '+escapeHtml(assigned)+(g.target_date?' · Target '+escapeHtml(g.target_date):'')+'</small></div><span class="goal-percent">'+g.progress+'%</span></div><div class="goal-track"><span style="width:'+g.progress+'%"></span></div>'+(g.description?'<p>'+escapeHtml(g.description)+'</p>':'')+(canEdit?'<div class="goal-actions"><input aria-label="Goal progress percentage" type="range" min="0" max="100" step="5" value="'+g.progress+'" data-goal-progress="'+escapeHtml(g.id)+'"><button type="button" class="text-button small-button" data-goal-complete="'+escapeHtml(g.id)+'">Complete</button></div>':'')+'</div>';
+    }).join("")||'<p class="muted">No active goals. Start with one small family resolution.</p>';
+    $("journal-count").textContent=journals.data.length+" entries";
+    $("journal-list").innerHTML=journals.data.map(entry=>'<div class="journal-entry"><div class="journal-entry-head"><strong>'+escapeHtml(entry.title||"Journal entry")+'</strong><span class="journal-privacy">'+(entry.visibility==="private"?"Private":"Family shared")+'</span></div><small>'+escapeHtml(memberName(entry.author_id))+' · '+escapeHtml(entry.entry_date)+'</small><p>'+escapeHtml(entry.body)+'</p>'+(entry.author_id===user.id?'<button type="button" class="text-button small-button" data-delete-journal="'+escapeHtml(entry.id)+'">Delete my entry</button>':'')+'</div>').join("")||'<p class="muted">Your journal is ready whenever you are.</p>';
+  }
+  $("event-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const starts=new Date($("event-start").value);if(Number.isNaN(starts.getTime()))throw new Error("Please choose a valid event date and time.");
+      const {error}=await client.from("family_events").insert({family_id:activeFamily.id,title:$("event-title").value.trim(),event_type:$("event-type").value,starts_at:starts.toISOString(),location:$("event-location").value.trim(),description:$("event-description").value.trim(),created_by:user.id});
+      if(error)throw error;e.target.reset();await loadPhase3();message("Family event added to the calendar.");
+    }catch(err){fail(err);}
+  });
+  $("goal-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const {error}=await client.from("family_goals").insert({family_id:activeFamily.id,title:$("goal-title").value.trim(),description:$("goal-description").value.trim(),goal_type:$("goal-type").value,assigned_to:$("goal-assignee").value||null,target_date:$("goal-date").value||null,created_by:user.id});
+      if(error)throw error;e.target.reset();await loadPhase3();message("New family goal created.");
+    }catch(err){fail(err);}
+  });
+  $("journal-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const {error}=await client.from("family_journals").insert({family_id:activeFamily.id,author_id:user.id,title:$("journal-title").value.trim(),body:$("journal-body").value.trim(),entry_date:$("journal-date").value||localToday(),visibility:$("journal-visibility").value});
+      if(error)throw error;e.target.reset();$("journal-date").value=localToday();await loadPhase3();message("Journal entry saved.");
+    }catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{
+    const de=e.target.closest("[data-delete-event]"),cg=e.target.closest("[data-goal-complete]"),dj=e.target.closest("[data-delete-journal]");
+    if(de){try{const {error}=await client.from("family_events").delete().eq("id",de.dataset.deleteEvent).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase3();message("Event removed.");}catch(err){fail(err);}}
+    if(cg){try{const {error}=await client.from("family_goals").update({status:"completed",progress:100}).eq("id",cg.dataset.goalComplete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase3();message("Goal completed. Congratulations!");}catch(err){fail(err);}}
+    if(dj){try{const {error}=await client.from("family_journals").delete().eq("id",dj.dataset.deleteJournal).eq("family_id",activeFamily.id).eq("author_id",user.id);if(error)throw error;await loadPhase3();message("Journal entry deleted.");}catch(err){fail(err);}}
+  });
+  document.addEventListener("change",async e=>{
+    const slider=e.target.closest("[data-goal-progress]");if(!slider)return;
+    try{const {error}=await client.from("family_goals").update({progress:Number(slider.value)}).eq("id",slider.dataset.goalProgress).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase3();message("Goal progress updated.");}catch(err){fail(err);}
+  });
+
   $("auth-switch").addEventListener("click",()=>authMode(!isSignup));
   $("auth-form").addEventListener("submit",async e=>{
     e.preventDefault(); const email=$("auth-email").value.trim(), password=$("auth-password").value;
@@ -217,7 +279,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
