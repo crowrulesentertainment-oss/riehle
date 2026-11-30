@@ -1,4 +1,4 @@
-const CACHE_NAME = "riehle-family-shell-v41";
+const CACHE_NAME = "riehle-family-shell-v42";
 const APP_SHELL = [
   "/riehle/",
   "/riehle/index.html",
@@ -10,7 +10,10 @@ const APP_SHELL = [
   "/riehle/assets/js/v4-foundation.js?v=20261129-v4",
   "/riehle/assets/js/pwa.js?v=20261128-install-links-v3",
   "/riehle/assets/images/riehle-app-icon.svg",
-  "/riehle/assets/images/riehle-family-crest.webp"
+  "/riehle/assets/images/riehle-family-crest.webp",
+  "/riehle/pages/my-space.html",
+  "/riehle/pages/our-home.html",
+  "/riehle/pages/family-command.html"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
