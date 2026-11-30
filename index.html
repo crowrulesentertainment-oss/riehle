@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f3eee4">
+  <meta name="description" content="A private family home for planning, organizing and staying connected.">
+  <title>Riehle Family Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Riehle Family Hub home">
+      <span class="brand-mark">R</span>
+      <span><strong>Riehle Family</strong><small>HOME • FAMILY • TOGETHER</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="connection-status" class="status-pill"><i></i> Connecting</span>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle appearance">☼</button>
+      <button id="sign-out" class="button button-quiet hidden" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section id="loading-view" class="welcome-panel">
+      <div class="eyebrow">A PLACE FOR OUR FAMILY</div>
+      <h1>Making room for<br><em>what matters most.</em></h1>
+      <p class="lead">Your family’s private place to plan, organize, remember and support one another.</p>
+      <div class="loader" aria-label="Loading"></div>
+    </section>
+
+    <section id="auth-view" class="auth-layout hidden">
+      <div class="welcome-panel">
+        <div class="eyebrow">THE RIEHLE FAMILY HUB</div>
+        <h1>One family.<br><em>One shared home.</em></h1>
+        <p class="lead">Bring everyday plans, household responsibilities and family moments together in one welcoming place.</p>
+        <div class="welcome-note"><span>✦</span> A little more organized. A little more connected.</div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="panel-heading">
+          <div class="eyebrow">PRIVATE FAMILY ACCESS</div>
+          <h2 id="auth-title">Welcome home</h2>
+          <p id="auth-subtitle">Sign in to continue to your family space.</p>
+        </div>
+        <form id="auth-form">
+          <label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+          <label id="display-name-wrap" class="hidden">Your name<input id="display-name" type="text" autocomplete="name" maxlength="100" placeholder="How should your family see you?"></label>
+          <button id="auth-submit" class="button button-primary full-width" type="submit">Sign in</button>
+        </form>
+        <p id="auth-message" class="form-message" role="status"></p>
+        <div class="auth-switch"><span id="switch-prompt">New to the Hub?</span> <button id="auth-switch" class="text-button" type="button">Create an account</button></div>
+        <p class="fine-print">Access is limited to family members and people who receive an invitation.</p>
+      </div>
+    </section>
+
+    <section id="setup-view" class="hidden">
+      <div class="section-intro">
+        <div class="eyebrow">YOUR FAMILY SPACE</div>
+        <h1>Let’s make this <em>home.</em></h1>
+        <p class="lead">Create your family space or accept an invitation from a relative.</p>
+      </div>
+      <div class="setup-grid">
+        <article class="panel setup-card">
+          <div class="feature-icon">⌂</div><h2>Create a family hub</h2>
+          <p>Start a private space and become its family owner.</p>
+          <form id="family-form">
+            <label>Family name<input id="family-name" maxlength="100" required value="Riehle Family"></label>
+            <label>Your display name<input id="family-display-name" maxlength="100" required placeholder="Your name"></label>
+            <button class="button button-primary full-width" type="submit">Create family space</button>
+          </form>
+        </article>
+        <article class="panel setup-card invitation-card">
+          <div class="feature-icon">✉</div><h2>Joining by invitation?</h2>
+          <p>Open the personal invitation link you received. It will be connected to the email address used for your account.</p>
+          <div id="invite-status" class="notice">No invitation link detected.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="dashboard-view" class="hidden">
+      <div class="dashboard-hero">
+        <div><div class="eyebrow">YOUR FAMILY HOME</div><h1 id="family-heading">Welcome home</h1><p id="member-greeting" class="lead">A place to plan, share and stay connected.</p></div>
+        <div class="hero-seal">R<span>FAMILY</span></div>
+      </div>
+      <div id="family-switcher-wrap" class="family-switcher hidden"><label for="family-switcher">Family space</label><select id="family-switcher"></select></div>
+      <div class="dashboard-grid">
+        <article class="panel summary-panel">
+          <div class="card-top"><div><div class="eyebrow">AT A GLANCE</div><h2>Our family today</h2></div><span class="soft-icon">✦</span></div>
+          <div class="summary-stats">
+            <div><strong id="member-count">—</strong><span>Family members</span></div>
+            <div><strong id="announcement-count">—</strong><span>Announcements</span></div>
+            <div><strong id="pending-invites">—</strong><span>Open invitations</span></div>
+          </div>
+        </article>
+        <article class="panel quick-panel">
+          <div class="eyebrow">QUICK ACCESS</div><h2>Coming together</h2>
+          <div class="quick-links">
+            <a href="#family-announcements"><span>✎</span> Family announcements</a>
+            <a href="#family-members"><span>♧</span> Family members</a>
+            <a href="#family-invitations"><span>✉</span> Invite a relative</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-heading"><div><div class="eyebrow">OUR SHARED SPACE</div><h2>Family essentials</h2></div><p>More rooms will open as the Hub grows.</p></div>
+      <div class="module-grid">
+        <article class="module-card"><span>☷</span><h3>Daily life</h3><p>Chores, cleaning and household routines.</p><small>COMING IN PHASE 2</small></article>
+        <article class="module-card"><span>♨</span><h3>Meals & groceries</h3><p>Recipes, meal plans and shared shopping.</p><small>COMING IN PHASE 2</small></article>
+        <article class="module-card"><span>▦</span><h3>Family calendar</h3><p>Events, appointments and celebrations.</p><small>COMING IN PHASE 3</small></article>
+        <article class="module-card"><span>✧</span><h3>Goals & traditions</h3><p>Resolutions, milestones and family traditions.</p><small>COMING IN PHASE 3</small></article>
+      </div>
+
+      <div class="content-columns">
+        <article id="family-announcements" class="panel">
+          <div class="card-top"><div><div class="eyebrow">KEEP EVERYONE IN THE LOOP</div><h2>Family announcements</h2></div><span class="soft-icon">✎</span></div>
+          <form id="announcement-form" class="inline-form">
+            <label class="sr-only" for="announcement-title">Announcement title</label><input id="announcement-title" maxlength="140" placeholder="Share a family update..." required>
+            <label class="sr-only" for="announcement-body">Announcement details</label><textarea id="announcement-body" rows="2" placeholder="Add a few details (optional)"></textarea>
+            <div class="form-row"><select id="announcement-priority" aria-label="Announcement priority"><option value="normal">General</option><option value="important">Important</option><option value="urgent">Urgent</option></select><button class="button button-primary" type="submit">Post announcement</button></div>
+          </form>
+          <div id="announcement-list" class="announcement-list"><p class="muted">Loading family updates…</p></div>
+        </article>
+        <article id="family-members" class="panel">
+          <div class="card-top"><div><div class="eyebrow">OUR PEOPLE</div><h2>Family members</h2></div><span class="soft-icon">♧</span></div>
+          <div id="member-list" class="member-list"><p class="muted">Loading family members…</p></div>
+        </article>
+      </div>
+
+      <details id="family-invitations" class="panel collapsible-panel">
+        <summary><span><span class="eyebrow">GROW OUR CIRCLE</span><strong>Invite a family member or relative</strong></span><span class="summary-mark">＋</span></summary>
+        <div class="details-content">
+          <p>Invitations are tied to the recipient’s email address and expire after seven days. The invite link is shown only once—copy it and send it privately.</p>
+          <form id="invitation-form" class="invite-form">
+            <label>Email address<input id="invite-email" type="email" required placeholder="relative@example.com"></label>
+            <label>Access level<select id="invite-role"><option value="relative">Invited relative</option><option value="member">Family member</option><option value="adult">Adult member</option></select></label>
+            <button class="button button-primary" type="submit">Create invitation</button>
+          </form>
+          <div id="invitation-result" class="notice hidden"></div>
+          <div id="invitation-list" class="invitation-list"></div>
+        </div>
+      </details>
+
+      <details class="panel collapsible-panel">
+        <summary><span><span class="eyebrow">YOUR ACCOUNT</span><strong>Profile & family settings</strong></span><span class="summary-mark">＋</span></summary>
+        <div class="details-content">
+          <p id="account-email" class="muted"></p>
+          <p class="fine-print">Phase 1 settings establish the family identity and Pacific time zone. More personal preferences will be added in later releases.</p>
+        </div>
+      </details>
+    </section>
+
+    <div id="global-message" class="toast hidden" role="status"></div>
+  </main>
+  <footer><span>Riehle Family Hub</span><span>Made for the moments that matter.</span></footer>
+</body>
+</html>
