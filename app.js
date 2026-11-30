@@ -63,6 +63,7 @@
     await loadPhase3();
     $("care-date").value=localToday();
     await loadPhase4();
+    await loadPhase5();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -88,6 +89,7 @@
       await loadPhase3();
       $("care-date").value=localToday();
       await loadPhase4();
+      await loadPhase5();
     };
   }
   async function loadDashboard() {
@@ -370,6 +372,59 @@
     }catch(err){fail(err);}
   });
 
+
+  async function loadPhase5(){
+    if(!activeFamily||!user)return;
+    const fid=activeFamily.id,today=localToday(),now=new Date().toISOString();
+    const [chores,goals,events,meals,reminders,notifications,activity,members]=await Promise.all([
+      client.from("family_chores").select("id,title,category,due_date,recurrence").eq("family_id",fid).eq("assigned_to",user.id).eq("is_active",true).order("due_date",{ascending:true}).limit(20),
+      client.from("family_goals").select("id,title,target_date,progress,goal_type").eq("family_id",fid).eq("assigned_to",user.id).neq("status","completed").order("target_date",{ascending:true}).limit(20),
+      client.from("family_events").select("id,title,event_type,starts_at,location").eq("family_id",fid).gte("starts_at",now).order("starts_at").limit(8),
+      client.from("family_meal_plans").select("id,title,meal_type,plan_date").eq("family_id",fid).eq("plan_date",today).order("meal_type"),
+      client.from("family_reminders").select("id,title,details,remind_at,completed_at").eq("family_id",fid).eq("user_id",user.id).order("remind_at",{ascending:true}).limit(30),
+      client.from("family_notifications").select("id,title,body,notification_type,read_at,created_at").eq("family_id",fid).eq("user_id",user.id).order("created_at",{ascending:false}).limit(10),
+      client.from("family_activity_log").select("id,actor_user_id,activity_type,summary,created_at").eq("family_id",fid).order("created_at",{ascending:false}).limit(10),
+      client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active")
+    ]);
+    for(const result of [chores,goals,events,meals,reminders,notifications,activity,members])if(result.error)throw result.error;
+    const openReminders=reminders.data.filter(x=>!x.completed_at);
+    const unread=notifications.data.filter(x=>!x.read_at);
+    $("my-chore-count").textContent=chores.data.length;
+    $("my-goal-count").textContent=goals.data.length;
+    $("my-event-count").textContent=events.data.length;
+    $("my-unread-count").textContent=unread.length;
+    const dateLabel=value=>new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric"}).format(new Date(value+"T12:00:00"));
+    const timeLabel=value=>new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",month:"short",day:"numeric"}).format(new Date(value));
+    const agenda=[];
+    meals.data.forEach(m=>agenda.push({sort:m.meal_type==="breakfast"?1:m.meal_type==="lunch"?2:m.meal_type==="dinner"?3:4,title:m.title,meta:"Today's "+m.meal_type,kind:"Meal"}));
+    chores.data.filter(c=>!c.due_date||c.due_date<=today).forEach(c=>agenda.push({sort:5,title:c.title,meta:"Chore"+(c.due_date?" · Due "+dateLabel(c.due_date):" · No due date"),kind:"Chore"}));
+    goals.data.filter(g=>g.target_date===today).forEach(g=>agenda.push({sort:6,title:g.title,meta:"Goal due today · "+g.progress+"% complete",kind:"Goal"}));
+    events.data.filter(ev=>ev.starts_at.slice(0,10)===today).forEach(ev=>agenda.push({sort:7,title:ev.title,meta:timeLabel(ev.starts_at)+" · "+ev.event_type,kind:"Event"}));
+    openReminders.filter(r=>r.remind_at&&r.remind_at.slice(0,10)===today).forEach(r=>agenda.push({sort:8,title:r.title,meta:"Reminder · "+timeLabel(r.remind_at),kind:"Reminder"}));
+    $("my-agenda").innerHTML=agenda.sort((x,y)=>x.sort-y.sort).map(x=>'<div class="personal-row"><div class="personal-row-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.meta)+'</small></div><span class="personal-kind">'+escapeHtml(x.kind)+'</span></div>').join("")||'<p class="muted">A clear day so far. Add a meal, task or reminder whenever you need one.</p>';
+    $("my-reminders").innerHTML=openReminders.map(r=>'<div class="personal-row"><div class="personal-row-main"><strong>'+escapeHtml(r.title)+'</strong><small>'+(r.remind_at?escapeHtml(timeLabel(r.remind_at)):"No time set")+'</small>'+(r.details?'<p>'+escapeHtml(r.details)+'</p>':'')+'</div><div class="personal-actions"><button type="button" class="text-button small-button" data-reminder-done="'+escapeHtml(r.id)+'">Done</button><button type="button" class="text-button small-button" data-reminder-delete="'+escapeHtml(r.id)+'">×</button></div></div>').join("")||'<p class="muted">No reminders yet. Add a personal reminder above.</p>';
+    $("my-notifications").innerHTML=notifications.data.map(n=>'<div class="personal-row '+(!n.read_at?'unread':'')+'"><div class="personal-row-main"><strong>'+escapeHtml(n.title)+'</strong><small>'+escapeHtml(n.notification_type)+' · '+escapeHtml(timeLabel(n.created_at))+'</small>'+(n.body?'<p>'+escapeHtml(n.body)+'</p>':'')+'</div>'+(!n.read_at?'<button type="button" class="text-button small-button" data-notification-read="'+escapeHtml(n.id)+'">Mark read</button>':'<span class="personal-kind">Read</span>')+'</div>').join("")||'<p class="muted">No notifications yet. Family updates will appear here.</p>';
+    const memberName=id=>members.data.find(m=>m.user_id===id)?.display_name||"A family member";
+    $("family-activity-feed").innerHTML=activity.data.map(x=>'<div class="personal-row"><div class="personal-row-main"><strong>'+escapeHtml(x.summary)+'</strong><small>'+escapeHtml(x.actor_user_id===user.id?"You":memberName(x.actor_user_id))+' · '+escapeHtml(timeLabel(x.created_at))+'</small></div></div>').join("")||'<p class="muted">Family activity will appear here as everyone uses the Hub.</p>';
+  }
+  $("personal-reminder-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const raw=$("personal-reminder-date").value;
+      const remindAt=raw?new Date(raw).toISOString():null;
+      const {error}=await client.from("family_reminders").insert({family_id:activeFamily.id,user_id:user.id,title:$("personal-reminder-title").value.trim(),details:$("personal-reminder-details").value.trim(),remind_at:remindAt});
+      if(error)throw error;e.target.reset();await loadPhase5();message("Personal reminder saved.");
+    }catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{
+    const done=e.target.closest("[data-reminder-done]"),remove=e.target.closest("[data-reminder-delete]"),read=e.target.closest("[data-notification-read]");
+    try{
+      if(done){const {error}=await client.from("family_reminders").update({completed_at:new Date().toISOString()}).eq("id",done.dataset.reminderDone).eq("family_id",activeFamily.id).eq("user_id",user.id);if(error)throw error;await loadPhase5();message("Reminder completed.");}
+      if(remove){const {error}=await client.from("family_reminders").delete().eq("id",remove.dataset.reminderDelete).eq("family_id",activeFamily.id).eq("user_id",user.id);if(error)throw error;await loadPhase5();message("Reminder removed.");}
+      if(read){const {error}=await client.from("family_notifications").update({read_at:new Date().toISOString()}).eq("id",read.dataset.notificationRead).eq("family_id",activeFamily.id).eq("user_id",user.id);if(error)throw error;await loadPhase5();}
+    }catch(err){fail(err);}
+  });
+
   $("auth-switch").addEventListener("click",()=>authMode(!isSignup));
   $("auth-form").addEventListener("submit",async e=>{
     e.preventDefault(); const email=$("auth-email").value.trim(), password=$("auth-password").value;
@@ -392,7 +447,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); await loadPhase4(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); await loadPhase4(); await loadPhase5(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
