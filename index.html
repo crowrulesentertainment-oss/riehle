@@ -352,6 +352,55 @@
             <button class="button button-primary" type="submit">Save family memory</button>
           </form>
           <div class="household-subhead"><strong>Family album</strong><span id="memory-count" class="meta">—</span></div><div id="memory-list" class="memory-grid"><p class="muted">Loading family memories…</p></div>
+          <div class="legacy-divider"><span>THE FAMILY LEGACY CENTER</span></div>
+          <div class="legacy-intro"><h3>Our family, remembered</h3><p>Preserve the people, places, stories and milestones that make your family yours.</p></div>
+          <div class="legacy-grid">
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">ORGANIZE PHOTOGRAPHS & FILMS</div><h3>Family albums</h3></div><span class="soft-icon">▧</span></div>
+              <form id="legacy-album-form" class="household-form">
+                <label>Album title<input id="legacy-album-title" maxlength="120" required placeholder="Summer gatherings, 2026"></label>
+                <label>About this album<textarea id="legacy-album-description" rows="2" maxlength="1000" placeholder="A collection of moments from…"></textarea></label>
+                <button class="button button-primary" type="submit">Create album</button>
+              </form>
+              <div id="legacy-album-list" class="legacy-album-list"><p class="muted">Loading albums…</p></div>
+            </section>
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">PHOTOS & FAMILY VIDEOS</div><h3>Add to the archive</h3></div><span class="soft-icon">▶</span></div>
+              <form id="legacy-media-form" class="household-form">
+                <label>Choose an album<select id="legacy-media-album"><option value="">Unsorted family archive</option></select></label>
+                <label>Photo or video<input id="legacy-media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required></label>
+                <label>Caption<input id="legacy-media-caption" maxlength="1000" placeholder="Who, what, where, or why it matters"></label>
+                <label>Date captured<input id="legacy-media-date" type="date"></label>
+                <p class="meta">Private family archive. Photos and videos up to 100 MB each. Supported: JPG, PNG, WebP, GIF, MP4, WebM and MOV.</p>
+                <button class="button button-primary" type="submit">Preserve this moment</button>
+              </form>
+              <div class="household-subhead"><strong>Archive collection</strong><span id="legacy-media-count" class="meta">—</span></div>
+              <div id="legacy-media-list" class="legacy-media-grid"><p class="muted">Your family archive will appear here.</p></div>
+            </section>
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">OUR SHARED HISTORY</div><h3>Family timeline</h3></div><span class="soft-icon">◷</span></div>
+              <form id="legacy-timeline-form" class="household-form">
+                <label>Milestone or occasion<input id="legacy-timeline-title" maxlength="160" required placeholder="A new beginning"></label>
+                <label>What happened?<textarea id="legacy-timeline-description" rows="2" maxlength="3000" placeholder="Add details worth remembering…"></textarea></label>
+                <div class="form-row"><label>Date<input id="legacy-timeline-date" type="date" required></label><label>Kind<select id="legacy-timeline-type"><option value="milestone">Milestone</option><option value="anniversary">Anniversary</option><option value="birthday">Birthday</option><option value="family_history">Family history</option><option value="celebration">Celebration</option><option value="other">Other</option></select></label></div>
+                <label>Family member (optional)<select id="legacy-timeline-member"><option value="">Whole family</option></select></label>
+                <label class="legacy-check"><input id="legacy-timeline-repeat" type="checkbox"> Remember this every year</label>
+                <button class="button button-primary" type="submit">Add to family timeline</button>
+              </form>
+              <div id="legacy-timeline-list" class="legacy-timeline-list"><p class="muted">Family milestones will appear here.</p></div>
+            </section>
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">VOICES ACROSS GENERATIONS</div><h3>Family stories & history</h3></div><span class="soft-icon">✎</span></div>
+              <form id="legacy-story-form" class="household-form">
+                <label>Story title<input id="legacy-story-title" maxlength="160" required placeholder="The story of our family"></label>
+                <label>Who is telling this story?<input id="legacy-storyteller" maxlength="120" placeholder="Relative's name"></label>
+                <label>Story<textarea id="legacy-story-body" rows="5" maxlength="12000" required placeholder="Share a memory, family tradition, origin story or lesson for future generations…"></textarea></label>
+                <label>When did this story take place?<input id="legacy-story-date" type="date"></label>
+                <button class="button button-primary" type="submit">Save family story</button>
+              </form>
+              <div id="legacy-story-list" class="legacy-story-list"><p class="muted">Your family's stories will live here.</p></div>
+            </section>
+          </div>
         </section>
         <section class="panel household-panel" id="home-section">
           <div class="card-top"><div><div class="eyebrow">TAKE CARE OF HOME</div><h2>Home management</h2></div><span class="soft-icon">⌂</span></div>
