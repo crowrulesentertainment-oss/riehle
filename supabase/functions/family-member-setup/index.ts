@@ -12,9 +12,8 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: cors });
   try {
-    const { invite_token, password } = await req.json();
+    const { action = "setup", invite_token, password } = await req.json();
     if (typeof invite_token !== "string" || invite_token.length !== 64) throw new Error("This invitation link is invalid or expired.");
-    if (typeof password !== "string" || password.length < 10 || password.length > 128) throw new Error("Choose a password with at least 10 characters.");
     const url = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !serviceKey) throw new Error("Family account setup is temporarily unavailable.");
@@ -28,6 +27,13 @@ Deno.serve(async (req: Request) => {
     if (!invitation || !invitation.login_name || invitation.accepted_at || invitation.revoked_at || new Date(invitation.expires_at) <= new Date()) {
       throw new Error("This invitation is invalid, expired, or has already been used.");
     }
+    const { data: family, error: familyError } = await admin.from("families").select("name").eq("id", invitation.family_id).single();
+    if (familyError) throw familyError;
+    if (action === "preview") {
+      return new Response(JSON.stringify({ ok: true, login_name: invitation.login_name, display_name: invitation.display_name, family_name: family.name }), { status: 200, headers: cors });
+    }
+    if (action !== "setup") throw new Error("Unsupported invitation action.");
+    if (typeof password !== "string" || password.length < 10 || password.length > 128) throw new Error("Choose a password with at least 10 characters.");
     const { error: createError } = await admin.auth.admin.createUser({
       email: invitation.email,
       password,
