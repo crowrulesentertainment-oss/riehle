@@ -170,7 +170,8 @@
       message("Your personal family space has been updated.");
     }catch(err){fail(err);}
   });
-\n  const localToday = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+
+  const localToday = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
   const familyMembersCache = [];
   async function loadPhase2() {
     if (!activeFamily) return;
