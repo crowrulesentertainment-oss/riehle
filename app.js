@@ -113,7 +113,7 @@
       await loadPhase5();
       await loadPhase6();
       await loadPhase7();
-      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20();
+      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21();
     };
   }
   async function loadDashboard() {
