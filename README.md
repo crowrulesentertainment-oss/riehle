@@ -142,3 +142,8 @@ Adds a celebration calendar for birthdays (including member profile birthdays), 
 ## Phase 24 — Family Pets & Animal Care Center
 
 Expanded existing family pet profiles with optional photo URL, sex, weight, microchip ID and emergency care instructions. Adds pet health records (veterinary appointments, vaccinations and medication instructions), feeding/grooming/exercise schedules, pet supply inventory and pet expense logs. Existing pet profile and care log functionality remains. New tables use family-member RLS; records are tied to a pet in the same family. Shared supplies may be family-wide. This is an organizer, not a veterinary dosing or medical advice system.
+
+
+## Phase 25 — Family Recreation, Hobbies & Entertainment Center
+
+Adds shared family activity planning for movie nights, game nights, hobbies, sports, outdoor activities and local outings. Activities can be saved to a wish list, kept as ideas, scheduled or marked completed, with dates, locations, estimated costs and notes. Adds family challenges with start/end dates, progress counts and completion tracking. The module is family-shared and available to invited members; creator/adult role checks govern record editing and deletion.
