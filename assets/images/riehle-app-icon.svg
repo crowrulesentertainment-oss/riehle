@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#111111"/>
-<path d="M256 35 420 112v133c0 112-70 185-164 232C162 430 92 357 92 245V112z" fill="#8d1d2d" stroke="#c49a45" stroke-width="15"/>
-<path d="M256 72 385 133v111c0 88-51 148-129 192-78-44-129-104-129-192V133z" fill="#171717" stroke="#f1d28a" stroke-width="6"/>
-<text x="256" y="300" text-anchor="middle" font-family="Georgia,serif" font-size="174" font-weight="700" fill="#f0d28b">RF</text>
-<path d="M163 345h186" stroke="#b88a36" stroke-width="9" stroke-linecap="round"/>
-<text x="256" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" letter-spacing="7" fill="#fff">FAMILY</text>
-</svg>
