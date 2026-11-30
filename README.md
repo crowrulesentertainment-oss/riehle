@@ -1,0 +1,79 @@
+# Riehle Family Hub — Phase 1
+
+Private family organization platform built as a GitHub Pages static site with Supabase Auth, Postgres and Row Level Security.
+
+## Project infrastructure
+
+- GitHub repository: `crowrulesentertainment-oss/riehle`
+- Supabase project: `knmumexvxpesodavpbtf`
+- Supabase region: `us-east-2`
+- Frontend: static HTML, CSS and JavaScript
+- Client API key: Supabase publishable key only
+
+## Phase 1 includes
+
+- Email/password account creation and sign-in
+- Family creation and owner membership
+- Family-specific membership directory
+- Invitation creation with a single-use, hashed token
+- Invitation acceptance tied to the authenticated email address
+- Family settings foundation
+- Family announcements
+- In-app notification foundation
+- Family activity log
+- Responsive elegant/traditional design and light/dark theme
+
+Later modules (chores, meals, calendar, goals, journals, photos, budget, vacations, documents, pets) are intentionally not enabled yet.
+
+## Files
+
+- `index.html` — application shell
+- `styles.css` — responsive visual system
+- `app.js` — authentication and Phase 1 interactions
+- `config.js` — public Supabase URL and publishable key
+- `supabase/migrations/20261130000100_phase1_foundation.sql` — database schema and access policies
+
+## Supabase setup
+
+The Phase 1 migration has been applied to the Riehle Family Supabase project. The migration file is committed for reproducibility and future environments.
+
+The browser config contains a publishable key. Publishable keys are intentionally public; security is enforced through Supabase Auth, database grants and RLS. Never add a secret or service-role key to this repository.
+
+## GitHub Pages
+
+1. Merge the `phase-1-foundation` branch into `main` after review.
+2. In GitHub repository Settings → Pages, select deployment from the `main` branch and root folder (or the repository's existing Pages workflow if configured).
+3. Wait for the deployment.
+4. Add the Pages URL to Supabase Authentication → URL Configuration:
+   - Site URL: `https://crowrulesentertainment-oss.github.io/riehle/`
+   - Redirect URL: `https://crowrulesentertainment-oss.github.io/riehle/**`
+5. Verify the email confirmation template redirects back to the Pages URL.
+6. Test sign-up, email confirmation, sign-in, family creation, announcements and invitations.
+
+Do not disable email confirmation just to make the first sign-up test easier. The app handles confirmation-required sign-ups.
+
+## Invitation flow
+
+1. A family owner/admin creates an invitation for an email address.
+2. The database stores only a SHA-256 hash of the random token.
+3. The raw token is returned once and is shown as a private invitation URL.
+4. The recipient signs in or registers using the invited email address.
+5. Opening the invite link accepts the invitation; the database verifies email, expiry, revocation and single-use status.
+
+The invite link is a bearer credential. Send it privately and do not post it publicly.
+
+## Security notes
+
+- RLS is enabled on all Phase 1 public tables.
+- Private journals, documents and financial details are not part of Phase 1 yet.
+- Member roles cannot be self-edited through the client.
+- The family member list is visible only to active members of that family.
+- Invitations are restricted to family administrators.
+- Public repository contents must never include Supabase secret/service-role credentials.
+
+## Current limitations
+
+- Email delivery of invitations is not configured; the owner copies and sends the generated link.
+- Supabase Auth email confirmation and redirect settings must be verified in the Dashboard.
+- No automated email reminders or background scheduler are included in Phase 1.
+- Production security review and a second-user invitation test are required before sharing with relatives.
