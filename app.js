@@ -64,7 +64,7 @@
     const token = hash.get("invite");
     if (!token) return;
     history.replaceState(null, "", location.pathname + location.search);
-    const { data, error } = await client.rpc("accept_family_invitation",{p_token_hash:token});
+    const { data, error } = await client.rpc("accept_family_invitation",{p_token:token});
     if (error) throw error;
     message("Your invitation was accepted. Welcome to the family!");
   }
