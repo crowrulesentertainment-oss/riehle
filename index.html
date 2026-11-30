@@ -424,6 +424,22 @@
         </section>
       </div>
 
+
+      <div class="section-heading" id="phase10-tools"><div><div class="eyebrow">PHASE 10 · FAMILY AUTOMATION & SMART REMINDERS</div><h2>Make the busy days easier</h2></div><p>A shared reminder center and a daily overview of the things coming up across your family space.</p></div>
+      <nav class="hub-tabs" aria-label="Family automation tools"><a href="#family-reminders">Smart reminders</a><a href="#family-digest">Daily overview</a><a href="#chores-section">Recurring chores</a><a href="#calendar-section">Family calendar</a></nav>
+      <div class="phase10-grid">
+        <section class="panel household-panel" id="family-reminders"><div class="card-top"><div><div class="eyebrow">REMEMBER TOGETHER</div><h2>Family smart reminders</h2></div><span class="soft-icon">⏰</span></div>
+          <p class="muted">Create a reminder for the whole family or assign it to one person. Reminders appear here when family members open the Hub.</p>
+          <form id="family-smart-reminder-form" class="household-form"><label>Reminder<input id="smart-reminder-title" maxlength="160" required placeholder="e.g. Put bins out tonight"></label><label>Details<input id="smart-reminder-details" maxlength="1000" placeholder="Optional details"></label><div class="form-row"><label>Who should see it?<select id="smart-reminder-recipient"><option value="">Everyone in the family</option></select></label><label>Remind on<input id="smart-reminder-date" type="datetime-local" required></label></div><button class="button button-primary">Save family reminder</button></form>
+          <div class="household-subhead"><strong>Open reminders</strong><span id="smart-reminder-count" class="meta">—</span></div><div id="smart-reminder-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="family-digest"><div class="card-top"><div><div class="eyebrow">YOUR DAILY FAMILY BRIEFING</div><h2>Coming up & overdue</h2></div><span class="soft-icon">▦</span></div>
+          <p class="muted">A quick combined view of reminders, events, chores and care tasks due soon.</p>
+          <div class="digest-stats"><div><strong id="digest-today-count">—</strong><small>Today</small></div><div><strong id="digest-overdue-count">—</strong><small>Overdue</small></div><div><strong id="digest-week-count">—</strong><small>Next 7 days</small></div></div>
+          <div id="family-digest-list" class="household-list"></div>
+        </section>
+      </div>
+
       <div class="content-columns">
         <article id="family-announcements" class="panel">
           <div class="card-top"><div><div class="eyebrow">KEEP EVERYONE IN THE LOOP</div><h2>Family announcements</h2></div><span class="soft-icon">✎</span></div>
