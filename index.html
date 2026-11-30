@@ -565,7 +565,48 @@
    <div id="phase26-log-list" class="household-list"><p class="muted">Loading family contributions…</p></div>
   </section>
  </div>
-</section>>
+</section>
+
+<section class="panel phase27-panel" id="skills-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 27 · LEARN FROM ONE ANOTHER</div><h2>Family skills, talents & knowledge</h2></div><span class="soft-icon">✧</span></div>
+ <p class="muted">Discover what family members know, share practical knowledge, and arrange informal mentoring, workshops and skill-sharing sessions.</p>
+ <div class="phase27-grid">
+  <section class="phase27-card"><h3>Family skills & talents</h3>
+   <form id="phase27-skill-form" class="household-form">
+    <label>Family member<select id="phase27-skill-member" required></select></label>
+    <div class="form-row"><label>Skill or talent<input id="phase27-skill-name" maxlength="140" required placeholder="Cooking, gardening, budgeting…"></label><label>Category<input id="phase27-skill-category" maxlength="80" placeholder="Practical life skills"></label></div>
+    <label>Experience level<select id="phase27-skill-level"><option value="learning">Currently learning</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></label>
+    <label>Description<textarea id="phase27-skill-description" rows="2" maxlength="1200" placeholder="What can this person do or share?"></textarea></label>
+    <label class="phase27-check"><input id="phase27-skill-teach" type="checkbox"> Willing to teach or help others learn</label>
+    <button class="button button-primary" type="submit">Add family skill</button>
+   </form>
+   <div id="phase27-skill-list" class="household-list"><p class="muted">Loading family skills…</p></div>
+  </section>
+  <section class="phase27-card"><h3>Shared family knowledge library</h3>
+   <form id="phase27-resource-form" class="household-form">
+    <label>Guide or resource title<input id="phase27-resource-title" maxlength="180" required placeholder="How to change a tire…"></label>
+    <div class="form-row"><label>Category<input id="phase27-resource-category" maxlength="80" placeholder="Home, cooking, technology…"></label><label>Type<select id="phase27-resource-type"><option value="guide">Guide</option><option value="how_to">How-to</option><option value="document">Document</option><option value="video">Video</option><option value="link">Website link</option><option value="recipe">Recipe</option><option value="tip">Helpful tip</option><option value="other">Other</option></select></label></div>
+    <label>Description<textarea id="phase27-resource-description" rows="2" maxlength="1200"></textarea></label>
+    <label>Instructions, notes or knowledge<textarea id="phase27-resource-content" rows="4" maxlength="12000" placeholder="Write down the steps so the family can refer to them later…"></textarea></label>
+    <label>Related link (optional)<input id="phase27-resource-url" type="url" maxlength="1000" placeholder="https://…"></label>
+    <button class="button button-primary" type="submit">Save to family library</button>
+   </form>
+   <div id="phase27-resource-list" class="household-list"><p class="muted">Loading shared knowledge…</p></div>
+  </section>
+  <section class="phase27-card"><h3>Mentoring, workshops & skill sharing</h3>
+   <form id="phase27-session-form" class="household-form">
+    <label>Session title<input id="phase27-session-title" maxlength="180" required placeholder="Learn basic home repairs…"></label>
+    <label>Session type<select id="phase27-session-type"><option value="workshop">Family workshop</option><option value="mentoring">One-to-one mentoring</option><option value="skill_share">Skill-sharing session</option><option value="family_learning">Family learning activity</option></select></label>
+    <div class="form-row"><label>Teacher / mentor<select id="phase27-session-teacher"></select></label><label>Learner<select id="phase27-session-learner"></select></label></div>
+    <label>Related family skill<select id="phase27-session-skill"><option value="">Not linked to a listed skill</option></select></label>
+    <div class="form-row"><label>Date & time<input id="phase27-session-date" type="datetime-local"></label><label>Location<input id="phase27-session-location" maxlength="180" placeholder="Home, online…"></label></div>
+    <label>Details<textarea id="phase27-session-details" rows="2" maxlength="1400"></textarea></label>
+    <button class="button button-primary" type="submit">Schedule learning session</button>
+   </form>
+   <div id="phase27-session-list" class="household-list"><p class="muted">Loading family sessions…</p></div>
+  </section>
+ </div>
+</section>
       </div>
       <div class="section-heading" id="phase6-tools"><div><div class="eyebrow">PHASE 6 · HOLIDAYS & SPECIAL OCCASIONS</div><h2>Celebrate the moments</h2></div><p>Look ahead to birthdays, holidays, family traditions, gift ideas and special days worth celebrating.</p></div>
       <nav class="hub-tabs" aria-label="Special occasion tools"><a href="#holiday-calendar">Holiday calendar</a><a href="#special-dates">Family dates</a><a href="#wishlist-section">Wish lists</a><a href="#traditions-section">Traditions</a></nav>
