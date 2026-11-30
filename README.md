@@ -31,7 +31,7 @@ Later modules (chores, meals, calendar, goals, journals, photos, budget, vacatio
 - `styles.css` — responsive visual system
 - `app.js` — authentication and Phase 1 interactions
 - `config.js` — public Supabase URL and publishable key
-- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies
+- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies\n- `database/phase1-security-reference.sql` — reference snapshot of the security hardening and column-level permissions
 
 ## Supabase setup
 
