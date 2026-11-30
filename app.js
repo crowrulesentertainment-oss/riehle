@@ -536,7 +536,7 @@
       client.from("family_chores").select("id,title,assigned_to,due_date,recurrence").eq("family_id",fid).eq("is_active",true).limit(300),
       client.from("family_goals").select("id,title,status,progress,target_date,assigned_to").eq("family_id",fid).limit(300),
       client.from("family_achievements").select("id,member_id,title,description,points,achievement_type,awarded_at").eq("family_id",fid).gte("awarded_at",stamp).order("awarded_at",{ascending:false}).limit(300),
-      client.from("family_events").select("id,title,starts_at,event_type").eq("family_id",fid).gte("starts_at",stamp).order("starts_at",{ascending:true}).limit(300),
+      client.from("family_events").select("id,title,starts_at,event_type").eq("family_id",fid).gte("starts_at",stamp).lte("starts_at",new Date().toISOString()).order("starts_at",{ascending:true}).limit(300),
       client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active").order("display_name")
     ]);
     for(const x of [completions,chores,goals,awards,events,members])if(x.error)throw x.error;
