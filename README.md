@@ -1,4 +1,4 @@
-# Riehle Family Hub — Phase 1
+# Riehle Family Hub — Phase 2
 
 Private family organization platform built as a GitHub Pages static site with Supabase Auth, Postgres and Row Level Security.
 
@@ -23,19 +23,19 @@ Private family organization platform built as a GitHub Pages static site with Su
 - Family activity log
 - Responsive elegant/traditional design and light/dark theme
 
-Later modules (chores, meals, calendar, goals, journals, photos, budget, vacations, documents, pets) are intentionally not enabled yet.
+Phase 2 adds shared chores and cleaning, chore assignments and completion history, meal planning, and a collaborative grocery list. Later modules (calendar, goals, journals, photos, budget, vacations, documents, pets) are not enabled yet.
 
 ## Files
 
 - `index.html` — application shell
 - `styles.css` — responsive visual system
-- `app.js` — authentication and Phase 1 interactions
+- `app.js` — authentication, household chores, meal planning and grocery list interactions
 - `config.js` — public Supabase URL and publishable key
-- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies\n- `database/phase1-security-reference.sql` — reference snapshot of the security hardening and column-level permissions
+- `database/phase1-schema-reference.sql` — reference snapshot of the database schema and access policies\n- `database/phase1-security-reference.sql` — reference snapshot of the security hardening and column-level permissions\n- `database/phase2-household-reference.sql` — Phase 2 chores, completion history, meals and grocery schema/policies
 
 ## Supabase setup
 
-The Phase 1 database objects were applied directly to the Riehle Family Supabase project and verified. The SQL reference snapshots are stored under `database/` for review. They are not registered as Supabase CLI migrations: the project already has eight historical migration records, so do not run `supabase db push` until a clean, ordered migration history is generated and reconciled.
+The Phase 1 and Phase 2 database objects were applied directly to the Riehle Family Supabase project and verified. The SQL reference snapshots are stored under `database/` for review. They are not registered as Supabase CLI migrations: the project already has eight historical migration records, so do not run `supabase db push` until a clean, ordered migration history is generated and reconciled.
 
 The browser config contains a publishable key. Publishable keys are intentionally public; security is enforced through Supabase Auth, database grants and RLS. Never add a secret or service-role key to this repository.
 
@@ -64,8 +64,8 @@ The invite link is a bearer credential. Send it privately and do not post it pub
 
 ## Security notes
 
-- RLS is enabled on all Phase 1 public tables.
-- Private journals, documents and financial details are not part of Phase 1 yet.
+- RLS is enabled on all Phase 1 and Phase 2 public tables.
+- Private journals, documents and financial details are planned for later phases.
 - Member roles cannot be self-edited through the client.
 - The family member list is visible only to active members of that family.
 - Invitations are restricted to family administrators.
@@ -75,5 +75,5 @@ The invite link is a bearer credential. Send it privately and do not post it pub
 
 - Email delivery of invitations is not configured; the owner copies and sends the generated link.
 - Supabase Auth email confirmation and redirect settings must be verified in the Dashboard.
-- No automated email reminders or background scheduler are included in Phase 1.
+- No automated email reminders or background scheduler are included yet.
 - Production security review and a second-user invitation test are required before sharing with relatives.
