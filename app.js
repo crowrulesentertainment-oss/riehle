@@ -975,7 +975,7 @@
     if(!window.supabase || !cfg.supabaseUrl || !cfg.supabasePublishableKey){setConnection("Configuration needed");show("auth-view");$("auth-message").textContent="Supabase client configuration is missing.";return;}
     client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
     client.auth.onAuthStateChange((_event,session)=>{if(!session){user=null;}});
-    try {await prepareNameInvitation();authMode();await openApp();setConnection("Connected",true);}
+    try {authMode();await prepareNameInvitation();await openApp();setConnection("Connected",true);}
     catch(err){setConnection("Connection issue");show("auth-view");$("auth-message").textContent=err.message;console.error(err);}
   }
   start();
