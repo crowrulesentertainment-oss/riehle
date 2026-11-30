@@ -83,7 +83,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22(); await loadPhase23();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22(); await loadPhase23(); await loadPhase25();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -549,6 +549,17 @@
       if(error)throw error;e.target.reset();$("care-date").value=localToday(); $("wellness-date").value=localToday();await loadPhase4();message("Pet care record saved.");
     }catch(err){fail(err);}
   });
+
+  $("phase25-activity-form").addEventListener("submit",async e=>{e.preventDefault();try{const cost=$("phase25-cost").value;const {error}=await client.from("family_recreation_activities").insert({family_id:activeFamily.id,category:$("phase25-category").value,title:$("phase25-title").value.trim(),details:$("phase25-details").value.trim(),status:$("phase25-status").value,planned_for:$("phase25-date").value||null,location:$("phase25-location").value.trim(),estimated_cost:cost===""?null:Number(cost),created_by:user.id});if(error)throw error;e.target.reset();await loadPhase25();message("Family activity saved.");}catch(err){fail(err);}});
+  $("phase25-challenge-form").addEventListener("submit",async e=>{e.preventDefault();try{const goal=Number($("phase25-challenge-goal").value);const {error}=await client.from("family_recreation_challenges").insert({family_id:activeFamily.id,title:$("phase25-challenge-title").value.trim(),details:$("phase25-challenge-details").value.trim(),starts_on:$("phase25-challenge-start").value||null,ends_on:$("phase25-challenge-end").value||null,goal,created_by:user.id});if(error)throw error;e.target.reset();$("phase25-challenge-goal").value=5;await loadPhase25();message("Family challenge created.");}catch(err){fail(err);}});
+  $("phase25-filter").addEventListener("change",()=>loadPhase25().catch(fail));
+  document.addEventListener("click",async e=>{const complete=e.target.closest("[data-phase25-complete]"),remove=e.target.closest("[data-phase25-delete]"),progress=e.target.closest("[data-phase25-progress]"),finish=e.target.closest("[data-phase25-challenge-done]"),challengeDelete=e.target.closest("[data-phase25-challenge-delete]");try{
+   if(complete){const {error}=await client.from("family_recreation_activities").update({status:"completed"}).eq("id",complete.dataset.phase25Complete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase25();message("Activity marked complete.");}
+   if(remove){const {error}=await client.from("family_recreation_activities").delete().eq("id",remove.dataset.phase25Delete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase25();message("Activity removed.");}
+   if(progress){const {data,error}=await client.from("family_recreation_challenges").select("progress,goal").eq("id",progress.dataset.phase25Progress).eq("family_id",activeFamily.id).single();if(error)throw error;const {error:updateError}=await client.from("family_recreation_challenges").update({progress:Math.min(data.goal,data.progress+1),status:data.progress+1>=data.goal?"completed":"active"}).eq("id",progress.dataset.phase25Progress).eq("family_id",activeFamily.id);if(updateError)throw updateError;await loadPhase25();message("Challenge progress updated.");}
+   if(finish){const {error}=await client.from("family_recreation_challenges").update({status:"completed",progress:1}).eq("id",finish.dataset.phase25ChallengeDone).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase25();message("Family challenge completed.");}
+   if(challengeDelete){const {error}=await client.from("family_recreation_challenges").delete().eq("id",challengeDelete.dataset.phase25ChallengeDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase25();message("Challenge removed.");}
+  }catch(err){fail(err);}});
   document.addEventListener("click",async e=>{
     const reward=e.target.closest("[data-delete-reward]"),memory=e.target.closest("[data-delete-memory]"),home=e.target.closest("[data-home-complete]"),trip=e.target.closest("[data-delete-trip]"),pet=e.target.closest("[data-delete-pet]"),care=e.target.closest("[data-care-complete]"),maintDone=e.target.closest("[data-phase17-maint-done]"),maintDelete=e.target.closest("[data-phase17-maint-delete]"),assetDelete=e.target.closest("[data-phase17-asset-delete]"),utilityDelete=e.target.closest("[data-phase17-utility-delete]");
     try{
@@ -641,6 +652,21 @@
 
 
 
+
+async function loadPhase25(){
+ if(!activeFamily||!user)return;
+ const fid=activeFamily.id;
+ const [activities,challenges]=await Promise.all([
+  client.from("family_recreation_activities").select("id,category,title,details,status,planned_for,location,estimated_cost,created_by,created_at").eq("family_id",fid).order("planned_for",{ascending:true}).order("created_at",{ascending:false}),
+  client.from("family_recreation_challenges").select("id,title,details,starts_on,ends_on,goal,progress,status,created_by,created_at").eq("family_id",fid).order("created_at",{ascending:false})
+ ]);
+ if(activities.error)throw activities.error;if(challenges.error)throw challenges.error;
+ const labels={movie_night:"Movie night",game_night:"Game night",hobby:"Hobby",sports:"Sports",outdoor:"Outdoor",local_outing:"Local outing",other:"Other"};
+ const filter=$("phase25-filter").value;
+ const rows=activities.data.filter(x=>filter==="all"||x.status===filter);
+ $("phase25-activity-list").innerHTML=rows.map(x=>'<article class="phase25-item"><div><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(labels[x.category]||x.category)+' · '+escapeHtml(x.status)+(x.planned_for?' · '+escapeHtml(x.planned_for):' · Date not set')+(x.location?' · '+escapeHtml(x.location):'')+(x.estimated_cost!==null?' · '+money(x.estimated_cost):'')+'</small>'+(x.details?'<p>'+escapeHtml(x.details)+'</p>':'')+'</div><div class="phase25-item-actions">'+(x.status!=="completed"?'<button type="button" class="text-button small-button" data-phase25-complete="'+escapeHtml(x.id)+'">Mark complete</button>':'<span class="phase25-done">Completed ✓</span>')+'<button type="button" class="text-button small-button" data-phase25-delete="'+escapeHtml(x.id)+'">Remove</button></div></article>').join("")||'<p class="muted">No activities in this view yet. Add your first family plan.</p>';
+ $("phase25-challenge-list").innerHTML=challenges.data.map(x=>'<article class="phase25-item"><div><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.status)+(x.starts_on?' · Starts '+escapeHtml(x.starts_on):'')+(x.ends_on?' · Ends '+escapeHtml(x.ends_on):'')+'</small>'+(x.details?'<p>'+escapeHtml(x.details)+'</p>':'')+'<div class="phase25-progress"><span style="width:'+Math.min(100,Math.round(x.progress/x.goal*100))+'%"></span></div><small>'+x.progress+' of '+x.goal+' completed</small></div><div class="phase25-item-actions">'+(x.status==="active"&&x.progress<x.goal?'<button type="button" class="text-button small-button" data-phase25-progress="'+escapeHtml(x.id)+'">Add progress</button>':'')+(x.status!=="completed"?'<button type="button" class="text-button small-button" data-phase25-challenge-done="'+escapeHtml(x.id)+'">Finish</button>':'<span class="phase25-done">Achieved ✓</span>')+'<button type="button" class="text-button small-button" data-phase25-challenge-delete="'+escapeHtml(x.id)+'">Remove</button></div></article>').join("")||'<p class="muted">Create a friendly family challenge to get started.</p>';
+}
 
 async function loadPhase19(){
  if(!activeFamily||!user)return;
