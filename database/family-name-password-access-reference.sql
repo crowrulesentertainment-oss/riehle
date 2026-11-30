@@ -25,20 +25,7 @@ end; $$;
 revoke all on function public.create_family_name_invitation(uuid,text,text) from public,anon;
 grant execute on function public.create_family_name_invitation(uuid,text,text) to authenticated;
 
-create or replace function public.get_family_name_invitation(p_token text)
-returns table(login_name text,display_name text,family_name text,role text)
-language sql security definer set search_path='' as $$
- select i.login_name,i.display_name,f.name,i.role
- from public.family_invitations i join public.families f on f.id=i.family_id
- where char_length(coalesce(p_token,''))=64
- and i.token_hash=encode(extensions.digest(p_token,'sha256'),'hex')
- and i.login_name is not null and i.accepted_at is null and i.revoked_at is null and i.expires_at>now()
- limit 1;
-$$;
-revoke all on function public.get_family_name_invitation(text) from public;
-grant execute on function public.get_family_name_invitation(text) to anon,authenticated;
-
-create or replace function private.create_family_invitation_impl(p_family_id uuid,p_email text,p_role text)
+-- Invitation previews are served by the protected family-member-setup Edge Function, not a public SECURITY DEFINER RPC.\n\ncreate or replace function private.create_family_invitation_impl(p_family_id uuid,p_email text,p_role text)
 returns text language plpgsql security definer set search_path='' as $$
 declare v_token text;
 begin
@@ -68,3 +55,4 @@ end; $$;
 
 -- Existing accept_family_invitation_impl matches the generated internal email
 -- and copies display_name into family_members, then marks the invitation accepted.
+\n-- Keep the obsolete token-preview RPC unavailable.\nrevoke all on function public.get_family_name_invitation(text) from public,anon,authenticated;\n
