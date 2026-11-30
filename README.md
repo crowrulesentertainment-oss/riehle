@@ -137,3 +137,8 @@ Adds shared and individual future plans for family dreams, bucket-list experienc
 ## Phase 23 — Family Traditions, Celebrations & Special Occasions Center
 
 Adds a celebration calendar for birthdays (including member profile birthdays), anniversaries, holidays, reunions and annual events. Yearly recurring dates roll forward to their next occurrence. Family recipe entries store ingredients and instructions; gift planning supports recipient, linked occasion, budget, notes and status. Uses `family_celebrations` and `family_gift_plans` with family-membership RLS. Existing Phase 6 traditions and wish lists remain intact.
+
+
+## Phase 24 — Family Pets & Animal Care Center
+
+Expanded existing family pet profiles with optional photo URL, sex, weight, microchip ID and emergency care instructions. Adds pet health records (veterinary appointments, vaccinations and medication instructions), feeding/grooming/exercise schedules, pet supply inventory and pet expense logs. Existing pet profile and care log functionality remains. New tables use family-member RLS; records are tied to a pet in the same family. Shared supplies may be family-wide. This is an organizer, not a veterinary dosing or medical advice system.
