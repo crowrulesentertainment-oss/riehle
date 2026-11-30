@@ -95,7 +95,7 @@
       await loadPhase5();
       await loadPhase6();
       await loadPhase7();
-      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11();
+      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12();
     };
   }
   async function loadDashboard() {
@@ -743,7 +743,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
