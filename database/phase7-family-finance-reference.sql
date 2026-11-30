@@ -1,0 +1,3 @@
+-- Riehle Family Hub Phase 7: private adult-only household finance tables.
+-- Applied to the linked Supabase project. Finance access is restricted to owner/admin/adult roles.
+create table if not exists public.family_monthly_budgets (id uuid primary key default gen_random_uuid(),family_id uuid not null references public.families(id) on delete cascade,month_start date not null,category text not null check(char_length(trim(category)) between 1 and 80),planned_amount numeric(12,2) not null check(planned_amount>=0),created_by uuid not null references auth.users(id),created_at timestamptz not null default now(),updated_at timestamptz not null default now(),unique(family_id,month_start,category));
