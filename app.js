@@ -95,7 +95,7 @@
       await loadPhase5();
       await loadPhase6();
       await loadPhase7();
-      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13();
+      await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14();
     };
   }
   async function loadDashboard() {
@@ -631,7 +631,7 @@
       ...messages.data.map(x=>({date:x.created_at,title:"Family conversation",body:x.body,by:people[x.sender_id]||"Family member"}))
     ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,18);
     $("phase14-activity-stream").innerHTML=stream.map(x=>'<article class="phase14-stream-item"><span class="phase14-stream-dot"></span><div><strong>'+escapeHtml(x.title)+'</strong><p>'+escapeHtml(x.body)+'</p><small>'+escapeHtml(x.by)+' · '+escapeHtml(phase8Time(x.date))+'</small></div></article>').join("")||'<p class="muted">Family moments and updates will appear here.</p>';
-    $("phase14-birthday-form").classList.toggle("hidden",!phase8Adults());
+    $("phase14-birthday-form").classList.toggle("hidden",!phase8Admin());
     $("phase14-birthday-member").innerHTML='<option value="">Choose a family member</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
     $("phase14-birthday-list").innerHTML=members.data.map(m=>'<div class="phase14-birthday-edit"><span>'+escapeHtml(m.display_name)+'</span><span>'+(m.birthday?escapeHtml(m.birthday):"Not set")+'</span></div>').join("");
     if(phase14DirectChannel){client.removeChannel(phase14DirectChannel);phase14DirectChannel=null;}
@@ -671,10 +671,11 @@
     }catch(err){fail(err);}
   });
   $("phase14-birthday-form").addEventListener("submit",async e=>{
-    e.preventDefault();try{if(!phase8Adults())throw new Error("Adult family access is required.");const id=$("phase14-birthday-member").value;if(!id)throw new Error("Choose a family member.");const {error}=await client.from("family_members").update({birthday:$("phase14-birthday-date").value||null}).eq("family_id",activeFamily.id).eq("user_id",id);if(error)throw error;await loadPhase14();message("Family birthday updated.");}catch(err){fail(err);}
+    e.preventDefault();try{if(!phase8Admin())throw new Error("Family administrator access is required.");const id=$("phase14-birthday-member").value;if(!id)throw new Error("Choose a family member.");const {error}=await client.from("family_members").update({birthday:$("phase14-birthday-date").value||null}).eq("family_id",activeFamily.id).eq("user_id",id);if(error)throw error;await loadPhase14();message("Family birthday updated.");}catch(err){fail(err);}
   });
   document.addEventListener("click",async e=>{const b=e.target.closest("[data-dm-read]");if(!b)return;try{const {error}=await client.from("family_direct_messages").update({read_at:new Date().toISOString()}).eq("id",b.dataset.dmRead).eq("recipient_id",user.id);if(error)throw error;await loadPhase14();}catch(err){fail(err);}});
-\n  let phase8Channel=null;
+
+  let phase8Channel=null;
   const phase8Adults=()=>!!activeFamily&&["owner","admin","adult"].includes(activeFamily.role);
   const phase8Admin=()=>!!activeFamily&&["owner","admin"].includes(activeFamily.role);
   const phase8Name=id=>familyMembersCache.find(m=>m.user_id===id)?.display_name||(id===user?.id?"You":"Family member");
@@ -916,7 +917,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
