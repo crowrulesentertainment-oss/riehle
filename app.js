@@ -83,7 +83,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -690,6 +690,36 @@ document.addEventListener("click",async e=>{const v=e.target.closest("[data-phas
     else return;if(r.error)throw r.error;await loadPhase20();}catch(err){fail(err);}
   });
 
+  async function loadPhase21(){
+    if(!activeFamily||!user)return;
+    const fid=activeFamily.id,adult=["owner","admin","adult"].includes(activeFamily.role);
+    const [profiles,goals,items,members]=await Promise.all([
+      client.from("family_education_profiles").select("*").eq("family_id",fid).order("created_at",{ascending:false}),
+      client.from("family_learning_goals").select("*").eq("family_id",fid).order("created_at",{ascending:false}),
+      client.from("family_learning_items").select("*").eq("family_id",fid).order("due_date",{ascending:true}),
+      client.from("family_members").select("user_id,display_name,role").eq("family_id",fid).eq("status","active").order("display_name")
+    ]);
+    for(const r of [profiles,goals,items,members])if(r.error)throw r.error;
+    const people=members.data;
+    const opts=people.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    ["phase21-profile-member","phase21-goal-member","phase21-item-member"].forEach(id=>$(id).innerHTML='<option value="">'+(id==="phase21-profile-member"?"Choose member":"Family / unassigned")+'</option>'+opts);
+    document.querySelectorAll(".phase21-manager-form").forEach(f=>f.classList.toggle("hidden",!adult));
+    const name=id=>people.find(m=>m.user_id===id)?.display_name||"Family member";
+    $("phase21-profile-list").innerHTML=profiles.data.map(p=>'<article class="phase21-item"><div><strong>'+escapeHtml(name(p.member_user_id))+' · '+escapeHtml(p.institution)+'</strong><small>'+escapeHtml(p.education_type)+(p.level?' · '+escapeHtml(p.level):'')+(p.program?' · '+escapeHtml(p.program):'')+'</small>'+(p.instructor?'<small>Advisor: '+escapeHtml(p.instructor)+'</small>':'')+(p.notes?'<p>'+escapeHtml(p.notes)+'</p>':'')+'</div>'+(adult?'<button class="text-button" data-phase21-profile-delete="'+p.id+'">Remove</button>':'')+'</article>').join("")||'<p class="muted">No education profiles added yet.</p>';
+    $("phase21-goal-list").innerHTML=goals.data.map(g=>'<article class="phase21-item"><div><strong>'+escapeHtml(g.goal_title)+'</strong><small>'+escapeHtml(g.category)+' · '+escapeHtml(g.assigned_user_id?name(g.assigned_user_id):"Family goal")+(g.target_date?' · Target '+escapeHtml(g.target_date):'')+'</small><div class="phase21-progress"><span style="width:'+g.progress+'%"></span></div><small>'+g.progress+'% · '+escapeHtml(g.status.replace("_"," "))+'</small>'+(g.notes?'<p>'+escapeHtml(g.notes)+'</p>':'')+'</div><div class="phase21-actions"><button class="text-button" data-phase21-goal-progress="'+g.id+'" data-progress="'+g.progress+'">+10%</button>'+(adult||g.created_by===user.id?'<button class="text-button" data-phase21-goal-delete="'+g.id+'">Remove</button>':'')+'</div></article>').join("")||'<p class="muted">No learning goals yet.</p>';
+    const typeLabel={course:"Course",reading:"Reading",skill:"Skill",certificate:"Certificate",assignment:"Assignment",study_session:"Study session",family_activity:"Family activity"};
+    $("phase21-item-list").innerHTML=items.data.filter(x=>x.item_type!=="certificate").map(x=>'<article class="phase21-item"><div><strong>'+escapeHtml(x.item_title)+'</strong><small>'+escapeHtml(typeLabel[x.item_type]||x.item_type)+' · '+escapeHtml(x.assigned_user_id?name(x.assigned_user_id):"Family learning")+(x.due_date?' · Due '+escapeHtml(x.due_date):'')+(x.scheduled_for?' · Study '+escapeHtml(new Date(x.scheduled_for).toLocaleString()):'')+'</small>'+(x.provider?'<small>'+escapeHtml(x.provider)+'</small>':'')+(x.resource_url?'<a href="'+escapeHtml(x.resource_url)+'" target="_blank" rel="noopener">Open resource</a>':'')+'<div class="phase21-progress"><span style="width:'+x.progress+'%"></span></div><small>'+x.progress+'% complete</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</div><div class="phase21-actions"><button class="text-button" data-phase21-item-progress="'+x.id+'" data-progress="'+x.progress+'">+10%</button>'+(adult||x.created_by===user.id?'<button class="text-button" data-phase21-item-delete="'+x.id+'">Remove</button>':'')+'</div></article>').join("")||'<p class="muted">No courses, reading or study items yet.</p>';
+    const certs=items.data.filter(x=>x.item_type==="certificate"||x.completed_at);
+    $("phase21-certificate-list").innerHTML=certs.map(x=>'<article class="phase21-item"><div><strong>'+escapeHtml(x.item_title)+'</strong><small>'+escapeHtml(x.item_type==="certificate"?"Certificate / achievement":"Completed learning")+' · '+escapeHtml(x.assigned_user_id?name(x.assigned_user_id):"Family member")+(x.certificate_issuer?' · Issued by '+escapeHtml(x.certificate_issuer):'')+(x.certificate_date?' · '+escapeHtml(x.certificate_date):'')+'</small></div></article>').join("")||'<p class="muted">Completed courses and certificates will appear here.</p>';
+    $("phase21-active-count").textContent=items.data.filter(x=>!x.completed_at&&x.progress<100).length;
+    $("phase21-goal-count").textContent=goals.data.filter(x=>x.status!=="completed").length;
+    $("phase21-complete-count").textContent=items.data.filter(x=>x.completed_at||x.progress===100).length;
+  }
+  $("phase21-profile-form").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await client.from("family_education_profiles").insert({family_id:activeFamily.id,member_user_id:$("phase21-profile-member").value,institution:$("phase21-institution").value.trim(),education_type:$("phase21-education-type").value,level:$("phase21-level").value.trim()||null,program:$("phase21-program").value.trim()||null,instructor:$("phase21-instructor").value.trim()||null,start_date:$("phase21-profile-start").value||null,end_date:$("phase21-profile-end").value||null,notes:$("phase21-profile-notes").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();await loadPhase21();message("Education profile saved.");}catch(err){fail(err);}});
+  $("phase21-goal-form").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await client.from("family_learning_goals").insert({family_id:activeFamily.id,goal_title:$("phase21-goal-title").value.trim(),category:$("phase21-goal-category").value,assigned_user_id:$("phase21-goal-member").value||null,target_date:$("phase21-goal-date").value||null,notes:$("phase21-goal-notes").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();await loadPhase21();message("Learning goal added.");}catch(err){fail(err);}});
+  $("phase21-item-form").addEventListener("submit",async e=>{e.preventDefault();try{const scheduled=$("phase21-scheduled").value;const {error}=await client.from("family_learning_items").insert({family_id:activeFamily.id,assigned_user_id:$("phase21-item-member").value||null,item_type:$("phase21-item-type").value,item_title:$("phase21-item-title").value.trim(),provider:$("phase21-provider").value.trim()||null,resource_url:$("phase21-url").value.trim()||null,scheduled_for:scheduled?new Date(scheduled).toISOString():null,due_date:$("phase21-due").value||null,notes:$("phase21-item-notes").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();await loadPhase21();message("Learning item added.");}catch(err){fail(err);}});
+  document.addEventListener("click",async e=>{const p=e.target.closest("[data-phase21-profile-delete]"),g=e.target.closest("[data-phase21-goal-delete]"),gp=e.target.closest("[data-phase21-goal-progress]"),it=e.target.closest("[data-phase21-item-delete]"),ip=e.target.closest("[data-phase21-item-progress]");try{let r;if(p)r=await client.from("family_education_profiles").delete().eq("id",p.dataset.phase21ProfileDelete).eq("family_id",activeFamily.id);else if(g)r=await client.from("family_learning_goals").delete().eq("id",g.dataset.phase21GoalDelete).eq("family_id",activeFamily.id);else if(gp){const n=Math.min(100,Number(gp.dataset.progress)+10);r=await client.from("family_learning_goals").update({progress:n,status:n===100?"completed":"in_progress"}).eq("id",gp.dataset.phase21GoalProgress).eq("family_id",activeFamily.id);}else if(it)r=await client.from("family_learning_items").delete().eq("id",it.dataset.phase21ItemDelete).eq("family_id",activeFamily.id);else if(ip){const n=Math.min(100,Number(ip.dataset.progress)+10);r=await client.from("family_learning_items").update({progress:n,completed_at:n===100?new Date().toISOString():null}).eq("id",ip.dataset.phase21ItemProgress).eq("family_id",activeFamily.id);}else return;if(r.error)throw r.error;await loadPhase21();}catch(err){fail(err);}});
+
   async function loadPhase16(){
 
     const section=$("family-finance");if(!section||!activeFamily||!user)return;
@@ -1165,7 +1195,7 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
           if(notices.error)throw notices.error;
         }
       }
-      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); await loadPhase16(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); message("Family announcement posted.");
+      e.target.reset(); await loadDashboard(); await loadPhase5(); await loadPhase7(); await loadPhase16(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase21(); message("Family announcement posted.");
     } catch(err){fail(err);}
   });
   $("invitation-form").addEventListener("submit",async e=>{
