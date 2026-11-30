@@ -3,7 +3,7 @@
   const cfg = window.RIEHLE_HUB_CONFIG || {};
   const $ = (id) => document.getElementById(id);
   const views = ["loading-view","auth-view","setup-view","dashboard-view"];
-  let client = null, user = null, families = [], activeFamily = null, isSignup = false, toastTimer, invitationFamilyId = null;
+  let client = null, user = null, families = [], activeFamily = null, isSignup = false, toastTimer, invitationFamilyId = null, deferredInstallPrompt = null, notificationPrefs = null, notificationTimer = null;
 
   const show = (id) => views.forEach(v => $(v).classList.toggle("hidden", v !== id));
   const message = (text, error = false) => {
@@ -66,7 +66,7 @@
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
-    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12();
+    await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -120,7 +120,87 @@
   }
 
 
-  const phase12DefaultWidgets={tasks:true,goals:true,agenda:true,reminders:true,notifications:true,activity:true};
+
+  let phase13Notified = new Set();
+  function phase13PermissionLabel(){
+    const status=$("notification-permission-status");
+    if(!("Notification" in window)){status.textContent="This browser does not support notifications.";return;}
+    status.textContent="Browser permission: "+Notification.permission+".";
+  }
+  async function loadPhase13(){
+    if(!activeFamily||!user)return;
+    const {data,error}=await client.from("family_member_notification_preferences").select("*").eq("family_id",activeFamily.id).eq("user_id",user.id).maybeSingle();
+    if(error)throw error;
+    notificationPrefs=data||{browser_notifications:false,reminders_enabled:true,calendar_alerts:true,chore_due_alerts:true,care_task_alerts:true,announcements:true,lead_minutes:15,quiet_hours_start:null,quiet_hours_end:null};
+    const p=notificationPrefs;
+    $("notify-reminders").checked=p.reminders_enabled!==false;
+    $("notify-calendar").checked=p.calendar_alerts!==false;
+    $("notify-chores").checked=p.chore_due_alerts!==false;
+    $("notify-care").checked=p.care_task_alerts!==false;
+    $("notify-announcements").checked=p.announcements!==false;
+    $("notify-lead").value=String(p.lead_minutes??15);
+    $("notify-quiet-start").value=p.quiet_hours_start?.slice(0,5)||"";
+    $("notify-quiet-end").value=p.quiet_hours_end?.slice(0,5)||"";
+    phase13PermissionLabel();
+    if(notificationTimer)clearInterval(notificationTimer);
+    notificationTimer=setInterval(()=>phase13CheckAlerts().catch(console.error),60000);
+    phase13CheckAlerts().catch(console.error);
+  }
+  function phase13QuietNow(){
+    const start=notificationPrefs?.quiet_hours_start,end=notificationPrefs?.quiet_hours_end;
+    if(!start||!end)return false;
+    const now=new Date(),minutes=now.getHours()*60+now.getMinutes();
+    const toMin=s=>{const [h,m]=s.split(":").map(Number);return h*60+m;};
+    const a=toMin(start),b=toMin(end);
+    return a<=b?minutes>=a&&minutes<b:minutes>=a||minutes<b;
+  }
+  async function phase13Notify(title,body,key){
+    if(!notificationPrefs?.browser_notifications||!("Notification" in window)||Notification.permission!=="granted"||phase13QuietNow()||phase13Notified.has(key))return;
+    phase13Notified.add(key);
+    try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,{body,icon:"icons/family-hub-192.png",badge:"icons/family-hub-192.png",tag:key,data:{url:"./"}});}else new Notification(title,{body});}catch(e){console.warn("Notification unavailable",e);}
+  }
+  async function phase13CheckAlerts(){
+    if(!activeFamily||!user||!notificationPrefs?.browser_notifications||!document.hidden&&document.visibilityState==="prerender")return;
+    const lead=(notificationPrefs.lead_minutes||0)*60000,now=Date.now(),until=new Date(now+Math.max(lead,60000)).toISOString(),since=new Date(now-60000).toISOString();
+    const tasks=[];
+    if(notificationPrefs.reminders_enabled!==false){
+      const q=await client.from("family_smart_reminders").select("id,title,remind_at,recipient_user_id").eq("family_id",activeFamily.id).is("completed_at",null).gte("remind_at",since).lte("remind_at",until).or("recipient_user_id.is.null,recipient_user_id.eq."+user.id).limit(30);
+      if(q.error)throw q.error;q.data.forEach(x=>tasks.push({id:"reminder-"+x.id,title:"Family reminder",body:x.title}));
+    }
+    if(notificationPrefs.calendar_alerts!==false){
+      const q=await client.from("family_events").select("id,title,starts_at").eq("family_id",activeFamily.id).gte("starts_at",since).lte("starts_at",until).limit(30);
+      if(q.error)throw q.error;q.data.forEach(x=>tasks.push({id:"event-"+x.id,title:"Family calendar",body:x.title}));
+    }
+    for(const item of tasks)await phase13Notify(item.title,item.body,item.id);
+  }
+  $("notification-preferences-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const start=$("notify-quiet-start").value||null,end=$("notify-quiet-end").value||null;
+      if(Boolean(start)!==Boolean(end))throw new Error("Set both quiet-hours times, or leave both blank.");
+      const payload={family_id:activeFamily.id,user_id:user.id, browser_notifications:notificationPrefs?.browser_notifications===true,reminders_enabled:$("notify-reminders").checked,calendar_alerts:$("notify-calendar").checked,chore_due_alerts:$("notify-chores").checked,care_task_alerts:$("notify-care").checked,announcements:$("notify-announcements").checked,lead_minutes:Number($("notify-lead").value),quiet_hours_start:start,quiet_hours_end:end,updated_at:new Date().toISOString()};
+      const {error}=await client.from("family_member_notification_preferences").upsert(payload,{onConflict:"family_id,user_id"});if(error)throw error;
+      notificationPrefs=payload;message("Notification preferences saved.");
+    }catch(err){fail(err);}
+  });
+  $("enable-browser-notifications").addEventListener("click",async()=>{
+    try{
+      if(!("Notification" in window))throw new Error("This browser does not support notifications.");
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted")throw new Error("Browser notifications were not enabled. Check your browser's site permissions.");
+      const payload={family_id:activeFamily.id,user_id:user.id,browser_notifications:true,reminders_enabled:notificationPrefs?.reminders_enabled!==false,calendar_alerts:notificationPrefs?.calendar_alerts!==false,chore_due_alerts:notificationPrefs?.chore_due_alerts!==false,care_task_alerts:notificationPrefs?.care_task_alerts!==false,announcements:notificationPrefs?.announcements!==false,lead_minutes:notificationPrefs?.lead_minutes??15,quiet_hours_start:notificationPrefs?.quiet_hours_start||null,quiet_hours_end:notificationPrefs?.quiet_hours_end||null,updated_at:new Date().toISOString()};
+      const {error}=await client.from("family_member_notification_preferences").upsert(payload,{onConflict:"family_id,user_id"});if(error)throw error;notificationPrefs=payload;phase13PermissionLabel();message("Browser notifications enabled for this family space.");phase13CheckAlerts();
+    }catch(err){fail(err);}
+  });
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;$("install-app").disabled=false;});
+  $("install-app").addEventListener("click",async()=>{
+    if(!deferredInstallPrompt)return;
+    deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$("install-app").disabled=true;
+  });
+  window.addEventListener("appinstalled",()=>{message("Family Hub installed.");$("install-app").disabled=true;});
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")phase13CheckAlerts().catch(console.error);});
+\n  const phase12DefaultWidgets={tasks:true,goals:true,agenda:true,reminders:true,notifications:true,activity:true};
   const phase12DefaultShortcuts=["#chores-section","#calendar-section","#goals-section","#meals-section"];
   let phase12Preferences=null;
   const phase12Targets={tasks:"my-chore-count",goals:"my-goal-count",agenda:"my-agenda",reminders:"my-reminders",notifications:"my-notifications",activity:"family-activity-feed"};
