@@ -1425,7 +1425,7 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
       client.from("family_history_people").select("id,full_name,display_name,birth_date,death_date,is_living,biography,photo_path,notes,linked_member_user_id,created_by").eq("family_id",fid).order("full_name"),
       client.from("family_history_relationships").select("id,person_id,related_person_id,relationship_type,notes,created_by").eq("family_id",fid),
       client.from("family_history_events").select("id,person_id,title,event_type,event_date,description,created_by").eq("family_id",fid).order("event_date",{ascending:false}),
-      client.from("family_history_records").select("id,ancestor_id,title,record_type,record_date,source_name,source_url,storage_url,notes,created_by").eq("family_id",fid).order("created_at",{ascending:false})
+      client.from("family_history_records").select("id,ancestor_id,history_person_id,title,record_type,record_date,source_name,source_url,storage_url,notes,created_by").eq("family_id",fid).order("created_at",{ascending:false})
     ]);
     for(const x of [people,rels,events,records])if(x.error)throw x.error;
     phase3dPeople=people.data||[];phase3dRelationships=rels.data||[];phase3dEvents=events.data||[];phase3dRecords=records.data||[];
@@ -1476,7 +1476,7 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
     $("phase3d-record-form").addEventListener("submit",async e=>{e.preventDefault();try{
       const file=$("phase3d-record-file").files[0];if(!file)throw new Error("Choose a photograph or document first.");if(file.size>15*1024*1024)throw new Error("Files must be 15 MB or smaller.");if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type))throw new Error("Use a JPG, PNG, WebP or PDF file.");
       const path=activeFamily.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),upload=await client.storage.from("family-history-archive").upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;
-      const {error}=await client.from("family_history_records").insert({family_id:activeFamily.id,ancestor_id:$("phase3d-record-person").value||null,title:$("phase3d-record-title").value.trim(),record_type:$("phase3d-record-type").value,record_date:$("phase3d-record-date").value||null,source_name:file.name,source_url:"",storage_url:path,notes:$("phase3d-record-description").value.trim(),created_by:user.id});
+      const {error}=await client.from("family_history_records").insert({family_id:activeFamily.id,history_person_id:$("phase3d-record-person").value||null,title:$("phase3d-record-title").value.trim(),record_type:$("phase3d-record-type").value,record_date:$("phase3d-record-date").value||null,source_name:file.name,source_url:"",storage_url:path,notes:$("phase3d-record-description").value.trim(),created_by:user.id});
       if(error){await client.storage.from("family-history-archive").remove([path]);throw error;}e.target.reset();await loadPhase3D();message("Private family record saved.");
     }catch(err){fail(err);}});
     document.addEventListener("click",async e=>{
