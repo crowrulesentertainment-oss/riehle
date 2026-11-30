@@ -48,3 +48,24 @@ body{background:var(--v4-cream);color:var(--v4-ink);transition:background-color 
 .v4-theme-mode button[aria-pressed="true"]{background:var(--v4-forest);color:white}
 @media(max-width:760px){.site{padding:0 16px}.hero{min-height:360px;padding:32px 24px}.hero-aside{display:none}.v4-theme-trigger{padding:8px}.v4-theme-trigger .theme-name{display:none}.v4-theme-panel{top:72px;right:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Version 4.0 — three connected family spaces */
+.v4-welcome{padding:34px 0 10px}
+.v4-welcome-copy{max-width:760px;margin:0 auto 26px;text-align:center}
+.v4-welcome-copy h1{font:600 clamp(36px,5vw,58px)/1.08 "Playfair Display",Georgia,serif;letter-spacing:-.035em;margin:12px 0;color:var(--v4-ink)}
+.v4-welcome-copy h1 em{font-style:normal;color:var(--v4-forest)}
+.v4-welcome-copy p{max-width:570px;margin:12px auto 0;color:var(--v4-muted);font-size:14px;line-height:1.8}
+.v4-portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.v4-portal-card{min-height:220px;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:23px;border:1px solid var(--v4-line);border-radius:22px;text-decoration:none;color:var(--v4-ink);background:var(--v4-paper);box-shadow:var(--v4-shadow);overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.v4-portal-card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--portal-accent)}
+.v4-portal-card:hover{transform:translateY(-3px);box-shadow:0 22px 55px rgba(22,42,31,.13)}
+.v4-portal-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--portal-accent) 15%,transparent);color:var(--portal-accent);font-size:21px}
+.v4-portal-card>small{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--v4-muted)}
+.v4-portal-card>strong{font:600 27px "Playfair Display",Georgia,serif}
+.v4-portal-card>span:not(.v4-portal-icon){font-size:12px;line-height:1.7;color:var(--v4-muted);max-width:310px}
+.v4-portal-card>b{margin-top:auto;font-size:11px;color:var(--portal-accent)}
+.v4-personal{--portal-accent:#66866c;--portal-image:url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80")}
+.v4-home{--portal-accent:#b18c53}
+.v4-command{--portal-accent:#7a8a83}
+@media(max-width:850px){.v4-portal-grid{grid-template-columns:1fr 1fr}.v4-portal-card{min-height:205px}}
+@media(max-width:560px){.v4-welcome{padding-top:24px}.v4-welcome-copy{text-align:left}.v4-welcome-copy p{margin-left:0}.v4-portal-grid{grid-template-columns:1fr}.v4-portal-card{min-height:175px}}
