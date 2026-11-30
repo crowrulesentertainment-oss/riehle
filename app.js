@@ -61,6 +61,7 @@
     await loadPhase2();
     $("journal-date").value=localToday();
     await loadPhase3();
+    await loadPhase4();
     show("dashboard-view");
   }
   async function handleInvitation() {
@@ -84,6 +85,7 @@
       await loadPhase2();
       $("journal-date").value=localToday();
       await loadPhase3();
+      await loadPhase4();
     };
   }
   async function loadDashboard() {
@@ -257,6 +259,114 @@
     try{const {error}=await client.from("family_goals").update({progress:Number(slider.value)}).eq("id",slider.dataset.goalProgress).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase3();message("Goal progress updated.");}catch(err){fail(err);}
   });
 
+
+  async function loadPhase4(){
+    if(!activeFamily)return;
+    const fid=activeFamily.id;
+    const [members,rewards,memories,homeTasks,trips,pets]=await Promise.all([
+      client.from("family_members").select("user_id,display_name,role").eq("family_id",fid).eq("status","active").order("display_name"),
+      client.from("family_achievements").select("id,member_id,title,description,points,achievement_type,awarded_at,awarded_by").eq("family_id",fid).order("awarded_at",{ascending:false}).limit(50),
+      client.from("family_memories").select("id,title,story,memory_date,photo_path,created_by,created_at").eq("family_id",fid).order("memory_date",{ascending:false}).limit(40),
+      client.from("family_home_tasks").select("id,title,details,category,assigned_to,due_date,status,created_by").eq("family_id",fid).neq("status","completed").order("due_date",{ascending:true}).limit(50),
+      client.from("family_trips").select("id,title,destination,starts_on,ends_on,estimated_budget,status,notes,created_by").eq("family_id",fid).order("starts_on",{ascending:true}).limit(30),
+      client.from("family_pets").select("id,name,species,breed,birthday,veterinarian,vet_phone,care_notes,created_by").eq("family_id",fid).order("name")
+    ]);
+    for(const r of [members,rewards,memories,homeTasks,trips,pets])if(r.error)throw r.error;
+    const memberName=id=>members.data.find(m=>m.user_id===id)?.display_name||"Family member";
+    const canManage=["owner","admin","adult"].includes(activeFamily.role);
+    $("reward-member").innerHTML=members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    $("home-task-assignee").innerHTML='<option value="">Unassigned</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    $("reward-form").classList.toggle("hidden",!canManage);
+    $("reward-count").textContent=rewards.data.length+" recognitions";
+    const totals=new Map();rewards.data.forEach(x=>totals.set(x.member_id,(totals.get(x.member_id)||0)+x.points));
+    $("reward-list").innerHTML=members.data.map(m=>'<div class="score-row"><div class="avatar">'+escapeHtml(initials(m.display_name))+'</div><div class="member-info"><strong>'+escapeHtml(m.display_name)+'</strong><small>'+rewards.data.filter(x=>x.member_id===m.user_id).length+' achievements</small></div><span class="score-points">★ '+(totals.get(m.user_id)||0)+' pts</span></div>').join("")+
+      rewards.data.map(x=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(memberName(x.member_id))+' · '+escapeHtml(x.achievement_type)+' · '+x.points+' points · '+escapeHtml(niceDate(x.awarded_at))+'</small>'+(x.description?'<p>'+escapeHtml(x.description)+'</p>':'')+'</div>'+(canManage?'<button type="button" class="text-button small-button" data-delete-reward="'+escapeHtml(x.id)+'">Remove</button>':'')+'</div>').join("")||'<p class="muted">Achievements will appear here as your family celebrates wins.</p>';
+    $("memory-count").textContent=memories.data.length+" memories";
+    const memoryCards=await Promise.all(memories.data.map(async x=>{
+      let imageUrl="";
+      if(x.photo_path){const {data,error}=await client.storage.from("family-memories").createSignedUrl(x.photo_path,3600);if(!error)imageUrl=data.signedUrl;}
+      return '<article class="memory-card">'+(imageUrl?'<img src="'+escapeHtml(imageUrl)+'" alt="'+escapeHtml(x.title)+'" loading="lazy">':'')+'<div class="memory-card-copy"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.memory_date||niceDate(x.created_at))+'</small>'+(x.story?'<p>'+escapeHtml(x.story)+'</p>':'')+(x.created_by===user.id||canManage?'<button type="button" class="text-button small-button" data-delete-memory="'+escapeHtml(x.id)+'" data-photo-path="'+escapeHtml(x.photo_path||"")+'">Delete memory</button>':'')+'</div></article>';
+    }));
+    $("memory-list").innerHTML=memoryCards.join("")||'<p class="muted">Your family album is ready for its first memory.</p>';
+    $("home-task-count").textContent=homeTasks.data.length+" open";
+    $("home-task-list").innerHTML=homeTasks.data.map(x=>{
+      const canEdit=x.created_by===user.id||x.assigned_to===user.id||canManage;
+      return '<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.category)+' · '+escapeHtml(x.assigned_to?memberName(x.assigned_to):"Unassigned")+(x.due_date?' · Due '+escapeHtml(x.due_date):'')+'</small>'+(x.details?'<p>'+escapeHtml(x.details)+'</p>':'')+'</div>'+(canEdit?'<button type="button" class="text-button small-button" data-home-complete="'+escapeHtml(x.id)+'">Complete</button>':'')+'</div>';
+    }).join("")||'<p class="muted">No open home tasks. Your household is up to date.</p>';
+    $("trip-count").textContent=trips.data.length+" plans";
+    $("trip-list").innerHTML=trips.data.map(x=>'<div class="trip-card"><div class="goal-top"><div><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.destination||"Destination to be decided")+'</small></div><span class="trip-status">'+escapeHtml(x.status)+'</span></div><small>'+(x.starts_on?escapeHtml(x.starts_on):"Dates TBD")+(x.ends_on?" — "+escapeHtml(x.ends_on):"")+(x.estimated_budget!==null?" · Budget $"+Number(x.estimated_budget).toFixed(2):"")+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+(x.created_by===user.id||canManage?'<button type="button" class="text-button small-button" data-delete-trip="'+escapeHtml(x.id)+'">Delete plan</button>':'')+'</div>').join("")||'<p class="muted">No trips planned yet. Save an idea for your next family adventure.</p>';
+    $("pet-count").textContent=pets.data.length+" pets";
+    $("care-pet").innerHTML=pets.data.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</option>').join("");
+    $("pet-care-form").classList.toggle("hidden",!pets.data.length);
+    $("pet-list").innerHTML=pets.data.map(p=>'<div class="pet-card"><div class="pet-card-head"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.species)+(p.breed?' · '+escapeHtml(p.breed):'')+(p.birthday?' · Born '+escapeHtml(p.birthday):'')+'</small></div>'+(p.created_by===user.id||canManage?'<button type="button" class="text-button small-button" data-delete-pet="'+escapeHtml(p.id)+'">Remove</button>':'')+'</div>'+(p.veterinarian?'<p><strong>Veterinarian:</strong> '+escapeHtml(p.veterinarian)+(p.vet_phone?' · '+escapeHtml(p.vet_phone):'')+'</p>':'')+(p.care_notes?'<p>'+escapeHtml(p.care_notes)+'</p>':'')+'</div>').join("")||'<p class="muted">Add a pet profile to keep care details in one place.</p>';
+    if(pets.data.length){
+      const {data:logs,error}=await client.from("family_pet_care_logs").select("id,pet_id,care_type,scheduled_for,completed_at,notes,created_by").eq("family_id",fid).order("scheduled_for",{ascending:false}).limit(30);
+      if(error)throw error;
+      $("pet-care-list").innerHTML=logs.map(l=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(pets.data.find(p=>p.id===l.pet_id)?.name||"Pet")+' · '+escapeHtml(l.care_type)+'</strong><small>'+escapeHtml(l.scheduled_for||"Date not set")+(l.completed_at?' · Recorded complete':' · Scheduled')+'</small>'+(l.notes?'<p>'+escapeHtml(l.notes)+'</p>':'')+'</div></div>').join("")||'<p class="muted">No pet care records yet.</p>';
+    }else $("pet-care-list").innerHTML="";
+  }
+  $("reward-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const points=Number($("reward-points").value);if(!Number.isInteger(points)||points<0||points>10000)throw new Error("Points must be a whole number from 0 to 10,000.");
+      const {error}=await client.from("family_achievements").insert({family_id:activeFamily.id,member_id:$("reward-member").value,title:$("reward-title").value.trim(),description:$("reward-description").value.trim(),points,achievement_type:$("reward-type").value,awarded_by:user.id});
+      if(error)throw error;e.target.reset();$("reward-points").value=10;await loadPhase4();message("Family achievement awarded.");
+    }catch(err){fail(err);}
+  });
+  $("memory-form").addEventListener("submit",async e=>{
+    e.preventDefault();let photoPath=null;
+    try{
+      const file=$("memory-photo").files[0];
+      if(file){
+        if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))throw new Error("Choose a JPG, PNG, WebP or GIF image.");
+        if(file.size>8*1024*1024)throw new Error("Photo must be 8 MB or smaller.");
+        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+        photoPath=activeFamily.id+"/"+user.id+"/"+crypto.randomUUID()+"-"+safeName;
+        const {error:uploadError}=await client.storage.from("family-memories").upload(photoPath,file,{contentType:file.type,upsert:false});
+        if(uploadError)throw uploadError;
+      }
+      const {error}=await client.from("family_memories").insert({family_id:activeFamily.id,title:$("memory-title").value.trim(),story:$("memory-story").value.trim(),memory_date:$("memory-date").value||null,photo_path:photoPath,created_by:user.id});
+      if(error){if(photoPath)await client.storage.from("family-memories").remove([photoPath]);throw error;}
+      e.target.reset();await loadPhase4();message("Memory saved to your private family album.");
+    }catch(err){fail(err);}
+  });
+  $("home-task-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const {error}=await client.from("family_home_tasks").insert({family_id:activeFamily.id,title:$("home-task-title").value.trim(),details:$("home-task-details").value.trim(),category:$("home-task-category").value,assigned_to:$("home-task-assignee").value||null,due_date:$("home-task-due").value||null,created_by:user.id});
+      if(error)throw error;e.target.reset();await loadPhase4();message("Home task added.");
+    }catch(err){fail(err);}
+  });
+  $("trip-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const start=$("trip-start").value||null,end=$("trip-end").value||null;
+      if(start&&end&&end<start)throw new Error("Trip end date must be on or after the start date.");
+      const budget=$("trip-budget").value;
+      const {error}=await client.from("family_trips").insert({family_id:activeFamily.id,title:$("trip-title").value.trim(),destination:$("trip-destination").value.trim(),starts_on:start,ends_on:end,estimated_budget:budget===""?null:Number(budget),status:$("trip-status").value,notes:$("trip-notes").value.trim(),created_by:user.id});
+      if(error)throw error;e.target.reset();await loadPhase4();message("Trip plan saved.");
+    }catch(err){fail(err);}
+  });
+  $("pet-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const {error}=await client.from("family_pets").insert({family_id:activeFamily.id,name:$("pet-name").value.trim(),species:$("pet-species").value,breed:$("pet-breed").value.trim(),birthday:$("pet-birthday").value||null,veterinarian:$("pet-vet").value.trim(),vet_phone:$("pet-vet-phone").value.trim(),care_notes:$("pet-notes").value.trim(),created_by:user.id});
+      if(error)throw error;e.target.reset();await loadPhase4();message("Pet profile added.");
+    }catch(err){fail(err);}
+  });
+  $("pet-care-form").addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      const {error}=await client.from("family_pet_care_logs").insert({family_id:activeFamily.id,pet_id:$("care-pet").value,care_type:$("care-type").value.trim(),scheduled_for:$("care-date").value||null,notes:$("care-notes").value.trim(),created_by:user.id});
+      if(error)throw error;e.target.reset();$("care-date").value=localToday();await loadPhase4();message("Pet care record saved.");
+    }catch(err){fail(err);}
+  });
+  document.addEventListener("click",async e=>{
+    const reward=e.target.closest("[data-delete-reward]"),memory=e.target.closest("[data-delete-memory]"),home=e.target.closest("[data-home-complete]"),trip=e.target.closest("[data-delete-trip]"),pet=e.target.closest("[data-delete-pet]");
+    try{
+      if(reward){const {error}=await client.from("family_achievements").delete().eq("id",reward.dataset.deleteReward).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Achievement removed.");}
+      if(memory){const path=memory.dataset.photoPath;if(path){const {error}=await client.storage.from("family-memories").remove([path]);if(error)throw error;}const {error}=await client.from("family_memories").delete().eq("id",memory.dataset.deleteMemory).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Memory deleted.");}
+      if(home){const {error}=await client.from("family_home_tasks").update({status:"completed"}).eq("id",home.dataset.homeComplete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Home task completed.");}
+      if(trip){const {error}=await client.from("family_trips").delete().eq("id",trip.dataset.deleteTrip).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Trip plan removed.");}
+      if(pet){const {error}=await client.from("family_pets").delete().eq("id",pet.dataset.deletePet).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Pet profile removed.");}
+    }catch(err){fail(err);}
+  });
+
   $("auth-switch").addEventListener("click",()=>authMode(!isSignup));
   $("auth-form").addEventListener("submit",async e=>{
     e.preventDefault(); const email=$("auth-email").value.trim(), password=$("auth-password").value;
@@ -279,7 +389,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); await loadPhase4(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
