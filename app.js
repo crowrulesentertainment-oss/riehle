@@ -61,6 +61,7 @@
     await loadPhase2();
     $("journal-date").value=localToday();
     await loadPhase3();
+    $("care-date").value=localToday();
     await loadPhase4();
     show("dashboard-view");
   }
@@ -85,6 +86,7 @@
       await loadPhase2();
       $("journal-date").value=localToday();
       await loadPhase3();
+      $("care-date").value=localToday();
       await loadPhase4();
     };
   }
@@ -302,7 +304,7 @@
     if(pets.data.length){
       const {data:logs,error}=await client.from("family_pet_care_logs").select("id,pet_id,care_type,scheduled_for,completed_at,notes,created_by").eq("family_id",fid).order("scheduled_for",{ascending:false}).limit(30);
       if(error)throw error;
-      $("pet-care-list").innerHTML=logs.map(l=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(pets.data.find(p=>p.id===l.pet_id)?.name||"Pet")+' · '+escapeHtml(l.care_type)+'</strong><small>'+escapeHtml(l.scheduled_for||"Date not set")+(l.completed_at?' · Recorded complete':' · Scheduled')+'</small>'+(l.notes?'<p>'+escapeHtml(l.notes)+'</p>':'')+'</div></div>').join("")||'<p class="muted">No pet care records yet.</p>';
+      $("pet-care-list").innerHTML=logs.map(l=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(pets.data.find(p=>p.id===l.pet_id)?.name||"Pet")+' · '+escapeHtml(l.care_type)+'</strong><small>'+escapeHtml(l.scheduled_for||"Date not set")+(l.completed_at?' · Recorded complete':' · Scheduled')+'</small>'+(l.notes?'<p>'+escapeHtml(l.notes)+'</p>':'')+'</div>'+(!l.completed_at&&(l.created_by===user.id||canManage)?'<button type="button" class="text-button small-button" data-care-complete="'+escapeHtml(l.id)+'">Mark done</button>':'')+'</div>').join("")||'<p class="muted">No pet care records yet.</p>';
     }else $("pet-care-list").innerHTML="";
   }
   $("reward-form").addEventListener("submit",async e=>{
@@ -357,13 +359,14 @@
     }catch(err){fail(err);}
   });
   document.addEventListener("click",async e=>{
-    const reward=e.target.closest("[data-delete-reward]"),memory=e.target.closest("[data-delete-memory]"),home=e.target.closest("[data-home-complete]"),trip=e.target.closest("[data-delete-trip]"),pet=e.target.closest("[data-delete-pet]");
+    const reward=e.target.closest("[data-delete-reward]"),memory=e.target.closest("[data-delete-memory]"),home=e.target.closest("[data-home-complete]"),trip=e.target.closest("[data-delete-trip]"),pet=e.target.closest("[data-delete-pet]"),care=e.target.closest("[data-care-complete]");
     try{
       if(reward){const {error}=await client.from("family_achievements").delete().eq("id",reward.dataset.deleteReward).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Achievement removed.");}
       if(memory){const path=memory.dataset.photoPath;if(path){const {error}=await client.storage.from("family-memories").remove([path]);if(error)throw error;}const {error}=await client.from("family_memories").delete().eq("id",memory.dataset.deleteMemory).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Memory deleted.");}
       if(home){const {error}=await client.from("family_home_tasks").update({status:"completed"}).eq("id",home.dataset.homeComplete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Home task completed.");}
       if(trip){const {error}=await client.from("family_trips").delete().eq("id",trip.dataset.deleteTrip).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Trip plan removed.");}
       if(pet){const {error}=await client.from("family_pets").delete().eq("id",pet.dataset.deletePet).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Pet profile removed.");}
+      if(care){const {error}=await client.from("family_pet_care_logs").update({completed_at:new Date().toISOString()}).eq("id",care.dataset.careComplete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Pet care marked complete.");}
     }catch(err){fail(err);}
   });
 
@@ -389,7 +392,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); await loadPhase4(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); await loadPhase4(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
