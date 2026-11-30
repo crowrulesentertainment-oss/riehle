@@ -373,7 +373,42 @@
   });
 
 
-  async function loadPhase5(){
+
+  function hdate(y,m,d){return new Date(y,m-1,d,12);}
+  function hnth(y,m,w,n){const d=new Date(y,m-1,1,12);d.setDate(1+(w-d.getDay()+7)%7+(n-1)*7);return d;}
+  function hlast(y,m,w){const d=new Date(y,m,0,12);d.setDate(d.getDate()-(d.getDay()-w+7)%7);return d;}
+  function heaster(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;return hdate(y,mo,day);}
+  function holidays(){
+    const today=new Date(),out=[];
+    for(let y=today.getFullYear();y<=today.getFullYear()+1;y++){const easter=heaster(y),gf=new Date(easter);gf.setDate(gf.getDate()-2);const list=[["New Year's Day",hdate(y,1,1)],["Martin Luther King Jr. Day",hnth(y,1,1,3)],["Valentine's Day",hdate(y,2,14)],["Presidents' Day",hnth(y,2,1,3)],["St. Patrick's Day",hdate(y,3,17)],["Good Friday",gf],["Easter",easter],["Mother's Day",hnth(y,5,0,2)],["Memorial Day",hlast(y,5,1)],["Juneteenth",hdate(y,6,19)],["Father's Day",hnth(y,6,0,3)],["Independence Day",hdate(y,7,4)],["Labor Day",hnth(y,9,1,1)],["Halloween",hdate(y,10,31)],["Veterans Day",hdate(y,11,11)],["Thanksgiving",hnth(y,11,4,4)],["Christmas Eve",hdate(y,12,24)],["Christmas",hdate(y,12,25)],["New Year's Eve",hdate(y,12,31)]];list.forEach(([title,date])=>out.push({title,date}));}
+    return out.filter(x=>x.date>=new Date(today.getFullYear(),today.getMonth(),today.getDate())).sort((a,b)=>a.date-b.date).slice(0,18);
+  }
+  async function loadPhase6(){
+    if(!activeFamily||!user)return;const fid=activeFamily.id;
+    const [dates,wishes,traditions,members]=await Promise.all([
+      client.from("family_special_dates").select("id,title,occasion_type,occasion_date,member_id,repeats_annually,notes,created_by").eq("family_id",fid).order("occasion_date"),
+      client.from("family_wishlists").select("id,member_id,title,details,item_url,occasion,status,created_by,created_at").eq("family_id",fid).order("created_at",{ascending:false}).limit(80),
+      client.from("family_traditions").select("id,title,description,season,tradition_date,repeats_annually,created_by").eq("family_id",fid).order("tradition_date"),
+      client.from("family_members").select("user_id,display_name").eq("family_id",fid).eq("status","active").order("display_name")]);
+    for(const r of [dates,wishes,traditions,members])if(r.error)throw r.error;
+    const mn=id=>members.data.find(m=>m.user_id===id)?.display_name||"Family";
+    $("special-date-member").innerHTML='<option value="">Family-wide</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
+    const norm=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),12),days=d=>Math.ceil((norm(d)-norm(new Date()))/86400000),label=d=>new Intl.DateTimeFormat(undefined,{month:"long",day:"numeric",year:"numeric"}).format(d);
+    const hol=holidays();$("holiday-count").textContent=hol.length+" upcoming";
+    $("holiday-list").innerHTML=hol.map(x=>'<div class="holiday-item"><div class="holiday-item-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(label(x.date))+'</small></div><span class="countdown">'+(days(x.date)===0?"Today":days(x.date)===1?"Tomorrow":days(x.date)+" days")+'</span></div>').join("")||'<p class="muted">Nothing coming up.</p>';
+    const upcoming=raw=>{let d=new Date(raw+"T12:00:00");d.setFullYear(new Date().getFullYear());if(norm(d)<norm(new Date()))d.setFullYear(d.getFullYear()+1);return d;};
+    const ds=dates.data.map(x=>({...x,next:upcoming(x.occasion_date)})).sort((a,b)=>a.next-b.next);$("special-date-count").textContent=ds.length+" dates";
+    $("special-date-list").innerHTML=ds.map(x=>'<div class="holiday-item special-date-card"><div class="holiday-item-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.occasion_type)+' · '+escapeHtml(x.member_id?mn(x.member_id):"Family-wide")+' · '+escapeHtml(label(x.next))+(x.notes?' · '+escapeHtml(x.notes):'')+'</small></div><span class="countdown">'+days(x.next)+' days</span>'+(x.created_by===user.id||["owner","admin","adult"].includes(activeFamily.role)?'<button type="button" class="text-button small-button" data-sd-delete="'+escapeHtml(x.id)+'">×</button>':'')+'</div>').join("")||'<p class="muted">Add birthdays, anniversaries or milestones.</p>';
+    $("wishlist-count").textContent=wishes.data.length+" ideas";
+    $("wishlist-list").innerHTML=wishes.data.map(x=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(mn(x.member_id))+(x.occasion?' · '+escapeHtml(x.occasion):'')+' · '+escapeHtml(x.status)+'</small>'+(x.details?'<p>'+escapeHtml(x.details)+'</p>':'')+(x.item_url?'<a class="wish-link" href="'+escapeHtml(x.item_url)+'" target="_blank" rel="noopener">Open gift idea</a>':'')+'</div>'+(x.member_id===user.id||["owner","admin","adult"].includes(activeFamily.role)?'<div class="personal-actions">'+(x.status!=="received"?'<button class="text-button small-button" data-wish-received="'+escapeHtml(x.id)+'">Received</button>':'')+'<button class="text-button small-button" data-wish-delete="'+escapeHtml(x.id)+'">×</button></div>':'')+'</div>').join("")||'<p class="muted">No gift ideas saved.</p>';
+    $("tradition-count").textContent=traditions.data.length+" traditions";
+    $("tradition-list").innerHTML=traditions.data.map(x=>'<article class="tradition-card"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.season)+(x.tradition_date?' · '+escapeHtml(x.tradition_date):'')+(x.repeats_annually?' · Annual':'')+'</small>'+(x.description?'<p>'+escapeHtml(x.description)+'</p>':'')+(x.created_by===user.id||["owner","admin","adult"].includes(activeFamily.role)?'<button type="button" class="text-button small-button" data-tradition-delete="'+escapeHtml(x.id)+'">Remove</button>':'')+'</article>').join("")||'<p class="muted">Add traditions to keep family memories alive.</p>';
+  }
+  $("special-date-form").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await client.from("family_special_dates").insert({family_id:activeFamily.id,title:$("special-date-title").value.trim(),occasion_type:$("special-date-type").value,occasion_date:$("special-date").value,member_id:$("special-date-member").value||null,repeats_annually:$("special-date-repeat").checked,notes:$("special-date-notes").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();$("special-date-repeat").checked=true;await loadPhase6();message("Special date saved.");}catch(err){fail(err);}});
+  $("wishlist-form").addEventListener("submit",async e=>{e.preventDefault();try{const url=$("wishlist-url").value.trim();if(url&&!/^https:\/\//i.test(url))throw new Error("Links must start with https://.");const {error}=await client.from("family_wishlists").insert({family_id:activeFamily.id,member_id:user.id,title:$("wishlist-title").value.trim(),details:$("wishlist-details").value.trim(),item_url:url,occasion:$("wishlist-occasion").value.trim(),created_by:user.id});if(error)throw error;e.target.reset();await loadPhase6();message("Wish list item added.");}catch(err){fail(err);}});
+  $("tradition-form").addEventListener("submit",async e=>{e.preventDefault();try{const {error}=await client.from("family_traditions").insert({family_id:activeFamily.id,title:$("tradition-title").value.trim(),description:$("tradition-description").value.trim(),season:$("tradition-season").value.trim()||"Anytime",tradition_date:$("tradition-date").value||null,repeats_annually:$("tradition-repeat").checked,created_by:user.id});if(error)throw error;e.target.reset();$("tradition-repeat").checked=true;await loadPhase6();message("Tradition saved.");}catch(err){fail(err);}});
+  document.addEventListener("click",async e=>{const sd=e.target.closest("[data-sd-delete]"),wd=e.target.closest("[data-wish-delete]"),wr=e.target.closest("[data-wish-received]"),td=e.target.closest("[data-tradition-delete]");try{if(sd){const {error}=await client.from("family_special_dates").delete().eq("id",sd.dataset.sdDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Date removed.");}if(wd){const {error}=await client.from("family_wishlists").delete().eq("id",wd.dataset.wishDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Wish removed.");}if(wr){const {error}=await client.from("family_wishlists").update({status:"received"}).eq("id",wr.dataset.wishReceived).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Marked received.");}if(td){const {error}=await client.from("family_traditions").delete().eq("id",td.dataset.traditionDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase6();message("Tradition removed.");}}catch(err){fail(err);}});
+\n  async function loadPhase5(){
     if(!activeFamily||!user)return;
     const fid=activeFamily.id,today=localToday(),now=new Date().toISOString();
     const [chores,completions,homeTasks,goals,events,meals,reminders,notifications,activity,members]=await Promise.all([
@@ -453,7 +488,7 @@
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); await loadPhase4(); await loadPhase5(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); await loadPhase4(); await loadPhase5(); await loadPhase6(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
