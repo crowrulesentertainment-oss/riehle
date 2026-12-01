@@ -14,6 +14,7 @@ function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
 async function boot(){
 themeInit();
 if($("#auth-form"))initAuth();
+if($("#create-family-form"))$("#create-family-form").addEventListener("submit",createFamily);
 const {data:{user}}=await client.auth.getUser();state.user=user;
 if(!user){if(document.body.dataset.protected==="true")location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html");return}
 const {data,error}=await client.from("family_members").select("id,family_id,user_id,display_name,role,status,families(id,name,timezone)").eq("user_id",user.id).eq("status","active");
@@ -30,7 +31,6 @@ if($("#family-switcher"))renderFamilySwitcher();
 if($("#dashboard-root"))loadDashboard();
 if(document.body.dataset.module)loadModulePage(document.body.dataset.module);
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
-if($("#create-family-form"))$("#create-family-form").addEventListener("submit",createFamily);
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
 if($("#save-family-name"))$("#save-family-name").addEventListener("click",saveFamilyName);
 }
