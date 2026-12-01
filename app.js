@@ -1403,6 +1403,58 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
 
 
 
+
+  // Phase 3K — preservation tools
+  const phase3kItems=[["second-copy","Keep a second backup on a separate device"],["offsite-copy","Keep an encrypted off-site backup"],["annual-export","Download a fresh archive every year"],["restore-test","Test restoring a backup safely"],["media-review","Check that important photos and documents open"],["metadata","Preserve names, dates, places and source citations"],["formats","Keep original files in widely supported formats"],["permissions","Review access and sharing consent"]];
+  async function loadPhase3K(){
+    if(!activeFamily||!user||!$("heritage-preservation"))return;
+    const fid=activeFamily.id,[ed,ver,cor,chk]=await Promise.all([
+      client.from("family_history_editions").select("id,edition_year,title,notes,created_at").eq("family_id",fid).order("edition_year",{ascending:false}),
+      client.from("family_history_versions").select("id,table_name,record_id,action,changed_by,changed_at").eq("family_id",fid).order("changed_at",{ascending:false}).limit(40),
+      client.from("family_history_corrections").select("id,target_table,target_record_id,correction_note,status,review_note,created_at").eq("family_id",fid).order("created_at",{ascending:false}).limit(40),
+      client.from("family_history_checklist").select("item_key,completed").eq("family_id",fid)
+    ]);for(const x of [ed,ver,cor,chk])if(x.error)throw x.error;
+    $("phase3k-edition-year").value=new Date().getFullYear();
+    $("phase3k-editions").innerHTML=(ed.data||[]).map(x=>'<div class="phase3k-item"><strong>'+escapeHtml(x.title)+' · '+x.edition_year+'</strong><small>'+escapeHtml(x.notes||"Annual snapshot")+' · '+niceDate(x.created_at)+'</small></div>').join("")||'<p class="muted">No annual editions yet.</p>';
+    $("phase3k-versions").innerHTML=(ver.data||[]).map(x=>'<div class="phase3k-item"><strong>'+escapeHtml(x.action)+' · '+escapeHtml(x.table_name)+'</strong><small>'+escapeHtml(x.record_id)+' · '+niceDate(x.changed_at)+(x.changed_by?' · Contributor '+escapeHtml(x.changed_by.slice(0,8)):'')+'</small></div>').join("")||'<p class="muted">No recorded changes yet.</p>';
+    const targets=[["family_history_people",phase3dPeople,"full_name"],["family_history_events",phase3dEvents,"title"],["family_history_records",phase3dRecords,"title"]];
+    $("phase3k-correction-target").innerHTML='<option value="">Choose a history record</option>'+targets.flatMap(([t,rows,k])=>rows.map(x=>'<option value="'+t+'|'+escapeHtml(x.id)+'">'+escapeHtml(t.replace("family_history_","")+' · '+(x[k]||x.id))+'</option>')).join("");
+    $("phase3k-corrections").innerHTML=(cor.data||[]).map(x=>'<div class="phase3k-item"><strong>'+escapeHtml(x.status.toUpperCase())+' · '+escapeHtml(x.target_table)+'</strong><small>'+escapeHtml(x.correction_note)+' · '+niceDate(x.created_at)+'</small>'+(x.review_note?'<small>'+escapeHtml(x.review_note)+'</small>':"")+(phase3dCanManage()&&x.status==="proposed"?'<div data-id="'+escapeHtml(x.id)+'"><button type="button" data-phase3k-review="accepted">Accept</button> <button type="button" data-phase3k-review="rejected">Reject</button></div>':"")+'</div>').join("")||'<p class="muted">No correction suggestions yet.</p>';
+    const done=new Set((chk.data||[]).filter(x=>x.completed).map(x=>x.item_key));
+    $("phase3k-checklist").innerHTML=phase3kItems.map(([k,v])=>'<label><input type="checkbox" data-phase3k-check="'+k+'" '+(done.has(k)?"checked":"")+'> <span>'+v+'</span></label>').join("");
+  }
+  function phase3kData(){return {format:"riehle-family-history-backup",version:1,exported_at:new Date().toISOString(),family:{id:activeFamily.id,name:activeFamily.name},tables:{family_history_people:phase3dPeople,family_history_relationships:phase3dRelationships,family_history_events:phase3dEvents,family_history_records:phase3dRecords,family_memories:phase3gStories}};}
+  async function phase3kBackup(){
+    if(!user||!activeFamily)throw new Error("Sign in to your family account first.");if(!window.JSZip)throw new Error("ZIP library did not load; refresh and retry.");
+    const b=$("phase3k-backup"),s=$("phase3k-backup-status");b.disabled=true;b.textContent="Building archive…";
+    try{const zip=new JSZip(),data=phase3kData(),media=[];zip.file("manifest.json",JSON.stringify({format:data.format,version:1,family:data.family,exported_at:data.exported_at}));zip.file("data/family-history.json",JSON.stringify(data,null,2));
+      const jobs=[...phase3dPeople.filter(x=>x.photo_path).map(x=>({bucket:"family-profiles",path:x.photo_path,kind:"portrait",id:x.id})),...phase3dRecords.filter(x=>x.storage_url).map(x=>({bucket:"family-history-archive",path:x.storage_url,kind:"record",id:x.id}))];let count=0;
+      for(const x of jobs){const {data:blob,error}=await client.storage.from(x.bucket).download(x.path);if(error){media.push({...x,error:error.message});continue;}const ext=(x.path.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"").slice(0,8)||"bin",name="media/"+x.kind+"-"+x.id+"."+ext;zip.file(name,blob);media.push({...x,archive_path:name});s.textContent="Packaging media "+(++count)+" of "+jobs.length;}
+      zip.file("media-index.json",JSON.stringify(media,null,2));zip.file("README.txt","Private Riehle Family Hub archive. Keep this file secure. Restoration merges records and does not delete entries absent from the backup.");
+      const blob=await zip.generateAsync({type:"blob",compression:"DEFLATE"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="riehle-family-archive-"+new Date().toISOString().slice(0,10)+".zip";link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);s.textContent="Downloaded. "+count+" of "+jobs.length+" media files included.";message("Family archive downloaded.");
+    }finally{b.disabled=false;b.textContent="Download complete family ZIP";}
+  }
+  async function phase3kRestore(file){
+    if(!file)return;if(!phase3dCanManage())throw new Error("Only family adults, admins or owners can restore backups.");if(!window.JSZip)throw new Error("ZIP library did not load.");
+    if(!confirm("Restore this ZIP into "+activeFamily.name+"? Existing entries not in the backup will not be deleted."))return;
+    const zip=await JSZip.loadAsync(file),mf=zip.file("manifest.json"),df=zip.file("data/family-history.json");if(!mf||!df)throw new Error("Archive manifest or data is missing.");
+    const m=JSON.parse(await mf.async("string")),d=JSON.parse(await df.async("string"));if(m.format!=="riehle-family-history-backup"||d.format!==m.format||d.family?.id!==activeFamily.id)throw new Error("This archive does not belong to the active family.");
+    const media=JSON.parse(await (zip.file("media-index.json")?.async("string")||Promise.resolve("[]"))),paths={};
+    for(const x of media.filter(v=>v.archive_path&&zip.file(v.archive_path))){if(!["family-profiles","family-history-archive"].includes(x.bucket))continue;const blob=await zip.file(x.archive_path).async("blob"),ext=(x.path.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"").slice(0,8)||"bin",path="restored/"+activeFamily.id+"/"+crypto.randomUUID()+"."+ext;const {error}=await client.storage.from(x.bucket).upload(path,blob,{upsert:false,contentType:blob.type||"application/octet-stream"});if(error)throw error;paths[x.kind+":"+x.id]=path;}
+    const t=d.tables||{},merge=async(name,rows)=>{if(rows?.length){const {error}=await client.from(name).upsert(rows.map(x=>({...x,family_id:activeFamily.id})),{onConflict:"id"});if(error)throw error;}};
+    await merge("family_history_people",(t.family_history_people||[]).map(x=>({...x,photo_path:paths["portrait:"+x.id]||x.photo_path})));
+    await merge("family_history_relationships",t.family_history_relationships||[]);await merge("family_history_events",t.family_history_events||[]);
+    await merge("family_history_records",(t.family_history_records||[]).map(x=>({...x,storage_url:paths["record:"+x.id]||x.storage_url})));
+    // Story rows are deliberately not bulk-restored: this avoids overwriting required attribution fields not included in the history view.
+    await loadPhase3D();await loadPhase3K();message("Archive restored. Existing records absent from the ZIP were left untouched.");
+  }
+  $("phase3k-backup")?.addEventListener("click",()=>phase3kBackup().catch(fail));
+  $("phase3k-restore-file")?.addEventListener("change",e=>phase3kRestore(e.target.files?.[0]).catch(fail).finally(()=>e.target.value=""));
+  $("phase3k-create-edition")?.addEventListener("click",async()=>{try{if(!phase3dCanManage())throw new Error("Only family adults, admins or owners can publish an edition.");const y=Number($("phase3k-edition-year").value),title=$("phase3k-edition-title").value.trim();if(!Number.isInteger(y)||y<1900||y>2200||!title)throw new Error("Enter a valid year and title.");const {error}=await client.from("family_history_editions").insert({family_id:activeFamily.id,edition_year:y,title,notes:$("phase3k-edition-notes").value.trim(),snapshot:phase3kData(),created_by:user.id});if(error)throw error;await loadPhase3K();message("Annual edition saved.");}catch(e){fail(e);}});
+  $("phase3k-correction-form")?.addEventListener("submit",async e=>{e.preventDefault();try{const [target_table,target_record_id]=($("phase3k-correction-target").value||"").split("|"),correction_note=$("phase3k-correction-note").value.trim();if(!target_table||!target_record_id||!correction_note)throw new Error("Choose a record and describe the correction.");const {error}=await client.from("family_history_corrections").insert({family_id:activeFamily.id,target_table,target_record_id,correction_note,proposed_values:{},created_by:user.id});if(error)throw error;$("phase3k-correction-note").value="";await loadPhase3K();message("Correction submitted for review.");}catch(e){fail(e);}});
+  $("phase3k-corrections")?.addEventListener("click",async e=>{const b=e.target.closest("[data-phase3k-review]");if(!b)return;try{const id=b.closest("[data-id]")?.dataset.id;if(!id||!phase3dCanManage())throw new Error("Not authorized to review this suggestion.");const note=prompt("Optional review note:")||null;const {error}=await client.from("family_history_corrections").update({status:b.dataset.phase3kReview,review_note:note,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase3K();message("Correction review saved.");}catch(e){fail(e);}});
+  $("phase3k-checklist")?.addEventListener("change",async e=>{const b=e.target.closest("[data-phase3k-check]");if(!b)return;try{const {error}=await client.from("family_history_checklist").upsert({family_id:activeFamily.id,item_key:b.dataset.phase3kCheck,completed:b.checked,completed_by:user.id,updated_at:new Date().toISOString()},{onConflict:"family_id,item_key"});if(error)throw error;}catch(e){b.checked=!b.checked;fail(e);}});
+
   function phase3jEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
   async function phase3jBuildBook(){
     if(!activeFamily||!user)throw new Error("Sign in to your family account before building the book.");
@@ -1637,7 +1689,7 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase3D(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase16(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22(); await loadPhase23(); await loadPhase28(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase3D(); await loadPhase3K(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase16(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22(); await loadPhase23(); await loadPhase28(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
