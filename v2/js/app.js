@@ -285,6 +285,6 @@ form.reset();status.textContent="Saved successfully.";status.className="table-no
 });
 await refresh();return card
 }
-document.addEventListener("DOMContentLoaded",()=>boot().catch(e=>{toast(e.message||"Unable to start the family hub.",true);const main=document.querySelector("main");if(main){let box=document.getElementById("startup-error");if(!box){box=document.createElement("section");box.id="startup-error";box.className="notice error";main.prepend(box)}box.innerHTML="<strong>Family site could not finish loading.</strong><p>"+esc(e.message||"Unexpected startup error.")+"</p><button class=\\"button small\\" type=\\"button\\" onclick=\\"location.reload()\\">Reload page</button>"}}));
+document.addEventListener("DOMContentLoaded",()=>boot().catch(e=>{toast(e.message||"Unable to start the family hub.",true);const main=document.querySelector("main");if(main){let box=document.getElementById("startup-error");if(!box){box=document.createElement("section");box.id="startup-error";box.className="notice error";main.prepend(box)}box.innerHTML="<strong>Family site could not finish loading.</strong><p>"+esc(e.message||"Unexpected startup error.")+"</p><button class=\"button small\" type=\"button\" onclick=\"location.reload()\">Reload page</button>"}}));
 window.RiehleV2={client,state,setTheme,toast};
 })();
