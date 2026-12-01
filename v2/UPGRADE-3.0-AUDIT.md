@@ -39,3 +39,30 @@ The connected project is the existing Riehle Family project. The database was in
 - Dashboard loader condition and manual refresh export were confirmed in source.
 - All 29 home-dashboard page links matched files in `v2/pages/`.
 - GitHub Pages deployment was not confirmed by the available check-run status at audit time; verify the live site after Pages publishes the latest `main` commit.
+
+
+## Phase 3.0B — module page audit and upgrade
+
+**Completed:** 2026-12-01
+
+Seven priority workspaces were reviewed and upgraded: planner, meals, groceries, journal, heritage, memories and administration.
+
+- Replaced generic/repeated hero headings with module-specific page titles, descriptions and purpose statements.
+- Added consistent 3.0 module page framing, related-workspace shortcuts and a shared theme selector.
+- Added responsive layout and accessible active-page navigation styling.
+- Planner now has clearer framing for personal reminders and the shared family schedule.
+- Meal planning now clearly introduces the weekly meal and assigned-cook workflow.
+- Grocery center highlights shared list workflow; the existing purchased/unpurchased action and RLS-protected update path were preserved.
+- Journal privacy choices are emphasized; existing private/family visibility values were preserved without changing journal policies.
+- Heritage tree now surfaces counts for recorded people, generations, spouse links and connected people. Spouses remain paired; child names are shown under the parent/couple. Relationship cycles are flagged for review rather than silently treated as reliable genealogy.
+- Memories archive now has a clearer preservation-oriented workspace; existing photo/video/audio upload and signed playback behavior was retained.
+- Administration page now has a client-side role gate for recognized owner/admin roles. This is a user-interface guard only; database RLS remains the actual security boundary.
+- No table definitions, records, storage buckets, policies, or user accounts were changed.
+
+### Phase 3.0B verification
+
+- `v2/js/app.js` and `v2/js/modules.js` both passed JavaScript parser checks.
+- All seven pages contain their dynamic page title and description targets, module sidebar and one theme selector.
+- No duplicate HTML IDs were detected on those seven pages.
+- Confirmed the admin UI gate and family-tree summary/cycle-review logic are present in source.
+- Live browser testing and final GitHub Pages deployment confirmation are pending the latest Actions run.
