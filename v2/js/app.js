@@ -17,17 +17,13 @@ return result;
 async function getFamilyMediaUrl(path){
 if(!path)return "";
 if(/^https?:\/\//i.test(path))return path;
-try{const result=await mediaRequest("download",{path});return result.signedUrl}catch(error){
-for(const bucket of ["family-family-archive","family-memories","family-profiles","family-communication"]){try{const old=await client.storage.from(bucket).createSignedUrl(path,3600);if(!old.error)return old.data.signedUrl}catch{}}
-throw error;
-}
+const result=await mediaRequest("download",{path});
+if(!result?.signedUrl)throw new Error("CrowRules Storage did not return a playable media link.");
+return result.signedUrl;
 }
 async function deleteFamilyMedia(path){
 if(!path)return;
-try{await mediaRequest("delete",{path})}catch(error){
-let removed=false;for(const bucket of ["family-family-archive","family-memories","family-profiles","family-communication"]){const r=await client.storage.from(bucket).remove([path]);if(!r.error){removed=true;break}}
-if(!removed)throw error;
-}
+await mediaRequest("delete",{path});
 }
 async function ensureTus(){
 if(window.tus?.Upload)return window.tus;
