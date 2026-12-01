@@ -125,7 +125,7 @@ const def=window.RIEHLE_MODULES?.[moduleId],area=$("#module-area");if(!area)retu
 if(!def){showLoadError(area,new Error("This page is not registered in the family modules."),"Page");return}
 if(def.adminOnly&&!["owner","admin"].includes(state.role)){area.innerHTML='<section class="card"><div class="eyebrow">RESTRICTED FAMILY AREA</div><h2>Administrator access required</h2><p>This section is available only to the family owner and administrators.</p></section>';return}
 if(def.adultOnly&&!["owner","admin","adult"].includes(state.role)){area.innerHTML='<section class="card"><div class="eyebrow">ADULT FAMILY AREA</div><h2>Adult member access required</h2><p>This section is available only to adult family members and administrators.</p></section>';return}
-state.module=def;$("#page-title").textContent=def.title;$("#page-desc").textContent=def.description;
+state.module=def;const pageTitle=$("#page-title"),pageDesc=$("#page-desc");if(pageTitle)pageTitle.textContent=def.title;if(pageDesc)pageDesc.textContent=def.description;
 area.innerHTML='<section class="card"><div class="empty">Loading '+esc(def.title)+'…</div></section>';
 const cards=await Promise.all((def.features||[]).map(async feature=>{
 try{return await withLoadTimeout(renderFeature(feature),"Loading "+(feature.title||feature.table),18000)}
