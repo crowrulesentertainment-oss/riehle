@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1412"><meta name="description" content="A family exhibit shared from the Riehle Family Archive."><title>Shared Family Exhibit | Riehle Family</title><link rel="stylesheet" href="../styles.css"><script src="../../config.js"></script></head>
+<body><header class="topbar"><div class="shell topbar-inner"><a class="brand" href="../hub.html"><img src="../../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER</small></span></a><span class="status">Shared family exhibit</span></div></header>
+<main class="shell" style="padding-top:2rem;padding-bottom:4rem"><section class="archive-hero"><div class="hero-copy"><div class="eyebrow">A RIEHLE FAMILY STORY</div><h1 id="share-title">Opening shared exhibit…</h1><p id="share-description">This is a limited-access collection shared by a family curator.</p></div></section><div id="share-status" class="notice">Validating secure invitation…</div><section id="share-gallery" class="archive-masonry" aria-live="polite"></section><p class="table-note" id="share-expiry"></p><a class="button small" href="../hub.html">Family Hub</a></main>
+<script>
+(()=>{"use strict";
+const cfg=window.RIEHLE_HUB_CONFIG||{},$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const token=new URLSearchParams(location.hash.slice(1)).get("token");
+async function init(){
+ if(!token){$("#share-status").textContent="This invitation link is missing or invalid.";return}
+ try{
+  const r=await fetch(cfg.mediaUrl+"/functions/v1/riehle-family-media",{method:"POST",headers:{apikey:cfg.mediaPublishableKey,"Content-Type":"application/json"},body:JSON.stringify({action:"guest-exhibit",share_token:token})});
+  const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"This invitation is invalid or has expired.");
+  $("#share-title").textContent=d.exhibit.title;$("#share-description").textContent=d.exhibit.description||"A curated collection from the Riehle Family Archive.";
+  $("#share-status").textContent="You are viewing only the items approved for this exhibit.";
+  $("#share-expiry").textContent="Media links expire in about one hour. "+(d.allow_download?"Downloads are enabled for this collection.":"Downloads have not been enabled for this collection.");
+  const box=$("#share-gallery");
+  if(!d.media.length){box.innerHTML='<div class="empty">This exhibit currently has no available media.</div>';return}
+  box.innerHTML=d.media.map(x=>{
+   const mime=x.mime_type||"",title=esc(x.caption||x.file_name||"Family archive item"),url=esc(x.url);
+   let media=mime.startsWith("video/")?'<video controls preload="metadata" src="'+url+'"></video>':mime.startsWith("audio/")?'<audio controls preload="none" src="'+url+'"></audio>':mime.startsWith("image/")?'<img loading="lazy" src="'+url+'" alt="'+title+'">':'<a class="archive-document" href="'+url+'" target="_blank" rel="noopener">Open approved document ↗</a>';
+   const download=d.allow_download?'<a class="button small" href="'+url+'" download="'+esc(x.file_name||"family-archive-item")+'">Download approved item</a>':"";
+   return '<article class="archive-item"><div class="archive-media">'+media+'</div><div class="archive-item-copy"><h3>'+title+'</h3><p>'+esc(x.taken_on||"Date not recorded")+'</p>'+download+'</div></article>';
+  }).join("");
+ }catch(e){$("#share-status").textContent=e.message;$("#share-status").classList.add("error")}
+}
+init();
+})();
+</script></body></html>
