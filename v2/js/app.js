@@ -238,7 +238,7 @@ const inverse={parent:"child",child:"parent",spouse:"spouse",sibling:"sibling"};
 const name=p=>p.display_name||p.full_name||"Unnamed relative";
 const relLabel=(r,forward)=>forward?r.relationship_type:(inverse[r.relationship_type]||r.relationship_type);
 const getGeneration=()=>{
- const parents=new Map();rels.filter(r=>r.relationship_type==="parent").forEach(r=>{if(!parents.has(r.related_person_id))parents.set(r.related_person_id,[]);parents.get(r.related_person_id).push(r.person_id)});
+ const parents=new Map();rels.forEach(r=>{let parent=null,child=null;if(r.relationship_type==="parent"){parent=r.person_id;child=r.related_person_id}else if(r.relationship_type==="child"){child=r.person_id;parent=r.related_person_id}else return;if(!parents.has(child))parents.set(child,[]);parents.get(child).push(parent)});
  const levels=new Map(),visiting=new Set();
  const level=id=>{if(levels.has(id))return levels.get(id);if(visiting.has(id))return 0;visiting.add(id);const ps=parents.get(id)||[];const n=ps.length?Math.max(...ps.map(level))+1:0;visiting.delete(id);levels.set(id,n);return n};
  all.forEach(p=>level(p.id));const min=Math.min(0,...levels.values());return new Map([...levels].map(([id,n])=>[id,n-min]));
