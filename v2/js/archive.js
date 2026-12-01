@@ -1,29 +1,30 @@
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let api=null, media=[], people=[], albums=[], exhibits=[], timeline=[], selected=new Set();
+let api=null, media=[], people=[], albums=[], exhibits=[], timeline=[], preservation=[], selected=new Set();
 const $=s=>document.querySelector(s);
 const kindLabel=k=>({photo:"Photograph",video:"Video",audio:"Audio",document:"Document"}[k]||"Family media");
 const dateLabel=v=>v?new Date(v+"T12:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"Date not recorded";
 function signed(path){return api.getFamilyMediaUrl(path)}
 function mediaKind(row){const m=row.mime_type||"";if(m.startsWith("video/"))return "video";if(m.startsWith("audio/"))return "audio";if(row.media_type==="document"||m==="application/pdf")return "document";return "photo"}
 async function load(){
-const [m,p,a,e,t]=await Promise.all([
+const [m,p,a,e,t,pr]=await Promise.all([
 api.client.from("family_archive_media").select("*").eq("family_id",api.state.family.id).order("taken_on",{ascending:false,nullsFirst:false}).limit(500),
 api.client.from("family_history_people").select("id,full_name,display_name,birth_date,death_date,biography,photo_path").eq("family_id",api.state.family.id).order("full_name"),
 api.client.from("family_memory_albums").select("id,title,description").eq("family_id",api.state.family.id).order("title"),
 api.client.from("family_legacy_exhibits").select("*").eq("family_id",api.state.family.id).order("created_at",{ascending:false}),
-api.client.from("family_timeline_events").select("*").eq("family_id",api.state.family.id).order("event_date",{ascending:true}).limit(500)
+api.client.from("family_timeline_events").select("*").eq("family_id",api.state.family.id).order("event_date",{ascending:true}).limit(500),
+api.client.from("family_archive_preservation").select("*").eq("family_id",api.state.family.id).order("created_at",{ascending:false})
 ]);
-for(const [name,r] of [["archive media",m],["family members",p],["albums",a],["museum exhibits",e],["timeline",t]])if(r.error)throw new Error("Unable to load "+name+": "+r.error.message);
-media=m.data||[];people=p.data||[];albums=a.data||[];exhibits=e.data||[];timeline=t.data||[];
+for(const [name,r] of [["archive media",m],["family members",p],["albums",a],["museum exhibits",e],["timeline",t],["preservation register",pr]])if(r.error)throw new Error("Unable to load "+name+": "+r.error.message);
+media=m.data||[];people=p.data||[];albums=a.data||[];exhibits=e.data||[];timeline=t.data||[];preservation=pr.data||[];
 const personMap=new Map(people.map(x=>[x.id,x.display_name||x.full_name]));
 $("#archive-person").innerHTML='<option value="">Everyone in the family</option>'+people.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.display_name||x.full_name)+'</option>').join("");
 $("#exhibit-person").innerHTML='<option value="">Family-wide exhibit</option>'+people.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.display_name||x.full_name)+'</option>').join("");
 $("#archive-album").innerHTML='<option value="">All albums</option>'+albums.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("");
 const count={photo:0,video:0,audio:0,person:people.length};media.forEach(x=>count[mediaKind(x)]++);
 $("#archive-stats").innerHTML=[[""+count.photo,"Photographs"],[""+count.video,"Videos"],[""+count.audio,"Audio recordings"],[""+count.person,"Family history profiles"]].map(x=>'<div class="stat"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join("");
-render();renderTimeline();renderExhibits();
+render();renderTimeline();renderExhibits();renderPreservation();
 }
 function filtered(){const q=$("#archive-search").value.trim().toLowerCase(),person=$("#archive-person").value,album=$("#archive-album").value,type=$("#archive-kind").value;return media.filter(x=>(!q||[x.file_name,x.caption,x.mime_type].some(v=>String(v||"").toLowerCase().includes(q)))&&(!person||x.history_person_id===person)&&(!album||x.album_id===album)&&(!type||mediaKind(x)===type))}
 async function render(){
@@ -35,6 +36,31 @@ gallery.querySelectorAll("[data-person]").forEach(b=>b.addEventListener("click",
 renderPicks(rows);
 }
 function renderPicks(rows){const box=$("#exhibit-picks");box.innerHTML=rows.slice(0,100).map(x=>'<label class="archive-pick"><input type="checkbox" value="'+esc(x.id)+'" '+(selected.has(x.id)?"checked":"")+'> <span>'+esc(x.caption||x.file_name||"Untitled item")+'</span></label>').join("")||'<p class="table-note">No matching items to select.</p>';box.querySelectorAll("input").forEach(c=>c.addEventListener("change",()=>{c.checked?selected.add(c.value):selected.delete(c.value)}))}
+
+function renderPreservation(){
+ const box=$("#archive-preservation-list");if(!box)return;
+ if(!preservation.length){box.innerHTML='<div class="empty">No preservation records yet. Select archive items and register them below.</div>';return}
+ box.innerHTML=preservation.map(r=>{
+  const item=media.find(m=>m.id===r.media_id),name=item?.caption||r.original_file_name||"Archive item";
+  return '<article class="card archive-preserve-row"><div><strong>'+esc(name)+'</strong><div class="record-meta">'+esc(r.preservation_status)+' · '+Number(r.recorded_size_bytes||0).toLocaleString()+' bytes'+(r.retention_until?' · Retain until '+esc(r.retention_until):'')+'</div></div><div class="field"><label>Preservation status</label><select data-preserve-status="'+esc(r.id)+'" class="theme-select"><option value="catalogued">Catalogued</option><option value="verified">Manually verified</option><option value="review_required">Review required</option><option value="missing">Missing</option></select></div><div class="field"><label>Retention date</label><input type="date" data-preserve-date="'+esc(r.id)+'" value="'+esc(r.retention_until||"")+'"></div><button class="button small" data-save-preserve="'+esc(r.id)+'" type="button">Save</button></article>';
+ }).join("");
+ preservation.forEach(r=>{const s=box.querySelector('[data-preserve-status="'+CSS.escape(r.id)+'"]');if(s)s.value=r.preservation_status;});
+ box.querySelectorAll("[data-save-preserve]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const id=btn.dataset.savePreserve,status=box.querySelector('[data-preserve-status="'+CSS.escape(id)+'"]').value,retention=box.querySelector('[data-preserve-date="'+CSS.escape(id)+'"]').value;
+  try{const patch={preservation_status:status,retention_until:retention||null,updated_at:new Date().toISOString()};if(status==="verified")patch.last_verified_at=new Date().toISOString();
+   const {data,error}=await api.client.from("family_archive_preservation").update(patch).eq("id",id).select("*").single();if(error)throw error;
+   preservation=preservation.map(x=>x.id===id?data:x);renderPreservation();api.toast("Preservation record updated.");
+  }catch(e){api.toast(e.message,true)}
+ }));
+}
+async function registerPreservation(){
+ if(!["owner","admin","adult"].includes(String(api.state.role||"").toLowerCase()))return api.toast("Only adult family curators can manage preservation records.",true);
+ const rows=media.filter(x=>selected.has(x.id));if(!rows.length)return api.toast("Select archive items from the gallery first.",true);
+ const existing=new Set(preservation.map(x=>x.media_id)),payload=rows.filter(x=>!existing.has(x.id)).map(x=>({family_id:api.state.family.id,media_id:x.id,original_file_name:x.file_name||"",recorded_size_bytes:x.file_size||0,mime_type:x.mime_type||"application/octet-stream",created_by:api.state.user.id,preservation_status:"catalogued"}));
+ if(!payload.length)return api.toast("All selected items are already registered.");
+ try{const {data,error}=await api.client.from("family_archive_preservation").insert(payload).select("*");if(error)throw error;preservation=[...data,...preservation];renderPreservation();api.toast(data.length+" archive item(s) added to preservation register.");}
+ catch(e){api.toast(e.message,true)}
+}
 function renderTimeline(){const box=$("#archive-timeline");if(!timeline.length){box.innerHTML='<div class="empty">Family milestones will appear here as they are added to the timeline.</div>';return}box.innerHTML='<div class="timeline-line">'+timeline.map(x=>'<article class="timeline-entry"><div class="timeline-date">'+dateLabel(x.event_date)+'</div><div class="timeline-card"><span class="record-meta">'+esc(x.event_type||"FAMILY MILESTONE")+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.description||"")+'</p></div></article>').join("")+'</div>'}
 function renderExhibits(){
 const box=$("#archive-exhibits");
@@ -65,6 +91,6 @@ api.toast("Guest link created and copied. It expires "+dateLabel(result.share.ex
 }catch(err){api.toast(err.message||"Unable to create guest link.",true)}
 }
 async function createExhibit(ev){ev.preventDefault();const title=$("#exhibit-title").value.trim(),description=$("#exhibit-description").value.trim(),person=$("#exhibit-person").value,access=$("#exhibit-access").value,ids=[...selected];if(!ids.length){api.toast("Select at least one item from the archive.",true);return}const slug=title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100)+"-"+Math.random().toString(36).slice(2,7);const payload={family_id:api.state.family.id,title,slug,description,history_person_id:person||null,access_level:access,status:"published",items:{media_ids:ids},created_by:api.state.user.id,updated_by:api.state.user.id};const btn=$("#archive-exhibit-form button[type=submit]");btn.disabled=true;$("#exhibit-status").textContent="Saving exhibit…";try{const {data,error}=await api.client.from("family_legacy_exhibits").insert(payload).select("*").single();if(error)throw error;exhibits.unshift(data);selected.clear();$("#archive-exhibit-form").reset();renderPicks(filtered());renderExhibits();$("#exhibit-status").textContent="Exhibit saved. Its archive items remain private.";api.toast("Family museum exhibit created.")}catch(err){$("#exhibit-status").textContent=err.message;api.toast(err.message,true)}finally{btn.disabled=false}}
-function init(context){api=context;if(!["owner","admin","adult"].includes(String(api.state.role||"").toLowerCase())){$(".archive-curator")?.classList.add("hidden");}load().catch(err=>{const box=$("#archive-gallery");if(box)box.innerHTML='<div class="notice error">'+esc(err.message)+'</div>';api.toast(err.message,true)});["#archive-search","#archive-person","#archive-album","#archive-kind"].forEach(sel=>$(sel).addEventListener(sel==="#archive-search"?"input":"change",render));$("#archive-reset").addEventListener("click",()=>{$("#archive-search").value="";$("#archive-person").value="";$("#archive-album").value="";$("#archive-kind").value="";render()});$("#archive-exhibit-form").addEventListener("submit",createExhibit)}
+function init(context){api=context;if(!["owner","admin","adult"].includes(String(api.state.role||"").toLowerCase())){$(".archive-curator")?.classList.add("hidden");}load().catch(err=>{const box=$("#archive-gallery");if(box)box.innerHTML='<div class="notice error">'+esc(err.message)+'</div>';api.toast(err.message,true)});["#archive-search","#archive-person","#archive-album","#archive-kind"].forEach(sel=>$(sel).addEventListener(sel==="#archive-search"?"input":"change",render));$("#archive-reset").addEventListener("click",()=>{$("#archive-search").value="";$("#archive-person").value="";$("#archive-album").value="";$("#archive-kind").value="";render()});$("#archive-exhibit-form").addEventListener("submit",createExhibit);$("#archive-preserve-register")?.addEventListener("click",registerPreservation)}
 window.RiehleArchive={init};
 })();
