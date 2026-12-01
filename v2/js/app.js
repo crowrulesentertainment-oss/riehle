@@ -52,10 +52,19 @@ async function createInvite(e){e.preventDefault();if(state.role!=="owner"){toast
 async function saveFamilyName(){if(!["owner","admin"].includes(state.role)){toast("Administrator access required.",true);return}const name=$("#family-name-edit").value.trim();if(!name)return;const {error}=await client.from("families").update({name}).eq("id",state.family.id);if(error)toast(error.message,true);else{toast("Family name updated.");$("#family-name").textContent=name}}
 function renderFamilySwitcher(){const s=$("#family-switcher");s.innerHTML=state.families.map(x=>'<option value="'+esc(x.family.id)+'">'+esc(x.family.name)+'</option>').join("");s.value=state.family.id;s.addEventListener("change",()=>{localStorage.setItem("riehle-family-v2",s.value);location.reload()})}
 async function loadDashboard(){
-const queries=["family_members","family_events","family_goals","family_announcements","family_memories","family_chores"];
-const results=await Promise.all(queries.map(t=>client.from(t).select("*",{count:"exact",head:true}).eq("family_id",state.family.id)));
-const ids=["stat-members","stat-events","stat-goals","stat-news","stat-memories","stat-chores"];
-results.forEach((r,i)=>{const el=$("#"+ids[i]);if(el)el.textContent=r.count??"—"});
+const now=new Date().toISOString();
+const specs=[
+ {id:"stat-members",query:()=>client.from("family_members").select("id",{count:"exact",head:true}).eq("family_id",state.family.id).eq("status","active")},
+ {id:"stat-events",query:()=>client.from("family_events").select("id",{count:"exact",head:true}).eq("family_id",state.family.id).gte("starts_at",now)},
+ {id:"stat-goals",query:()=>client.from("family_goals").select("id",{count:"exact",head:true}).eq("family_id",state.family.id).eq("status","in_progress")},
+ {id:"stat-memories",query:()=>client.from("family_memories").select("id",{count:"exact",head:true}).eq("family_id",state.family.id)}
+];
+const results=await Promise.all(specs.map(async spec=>({spec,result:await spec.query()})));
+results.forEach(({spec,result})=>{
+ const el=$("#"+spec.id);if(!el)return;
+ if(result.error){el.textContent="!";el.title="Count unavailable: "+result.error.message;el.setAttribute("aria-label","Count unavailable")}
+ else{el.textContent=String(result.count??0);el.title="Live count from family records";el.setAttribute("aria-label",String(result.count??0))}
+});
 const {data:activity}=await client.from("family_activity_log").select("activity_type,summary,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(8);const activityBox=$("#recent-activity");if(activityBox)activityBox.innerHTML=(activity||[]).map(x=>'<article class="record"><div><strong>'+esc(x.summary)+'</strong><p>'+esc(x.activity_type)+' · '+new Date(x.created_at).toLocaleString()+'</p></div></article>').join("")||'<div class="empty">Family activity will appear here.</div>';
 const {data:news}=await client.from("family_announcements").select("id,title,body,priority,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(5);
 const box=$("#recent-news");if(box)box.innerHTML=(news||[]).map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.body)+'</p><span class="record-meta">'+esc(x.priority)+' · '+new Date(x.created_at).toLocaleDateString()+'</span></div></article>').join("")||'<div class="empty">No family announcements yet.</div>';
