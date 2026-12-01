@@ -29,7 +29,7 @@ The `crmedia-` marker lets the website identify CrowRules-hosted media without a
 
 ## Bucket limits
 - Private bucket.
-- Maximum object size: 500 MiB.
+- Maximum object size: 50 GB (50,000,000,000 bytes). Large files use TUS resumable uploads in 6 MiB chunks with retry support.
 - Allowed MIME types: common image, video, audio and document formats.
 - The website's individual upload forms may apply smaller limits.
 
@@ -42,3 +42,9 @@ The `crmedia-` marker lets the website identify CrowRules-hosted media without a
 
 ## Legacy storage
 Existing Riehle Family buckets remain untouched. Old media paths remain supported by the app's legacy playback and deletion fallback. Any bulk migration should be a separate, verified preservation task; this rollout does not move existing objects.
+
+
+## Large upload implementation
+The v2 browser app uses the pinned `tus-js-client@4.3.1` library and the direct CrowRules Storage hostname for TUS resumable uploads. The Edge Function issues a signed upload token after validating the existing family session and active membership. The signed token is passed in the `x-signature` header; no CrowRules service-role key is exposed to the browser.
+
+Supabase also enforces a project-wide Global file size limit. The project Storage Settings value must be at least 50 GB for this bucket-level limit to take effect. Supabase plan limits apply; current documentation states Free projects are capped at 50 MB, while paid Pro and higher plans can set a global maximum up to 500 GB. Standard uploads are limited to 5 GB; TUS resumable uploads support the 50 GB target.
