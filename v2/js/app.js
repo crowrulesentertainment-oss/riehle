@@ -67,11 +67,54 @@ state.module=def;
 if($("#page-title"))$("#page-title").textContent=def.title;if($("#page-desc"))$("#page-desc").textContent=def.description;
 const area=$("#module-area");area.innerHTML="";
 for(const feature of def.features){area.appendChild(await renderFeature(feature))}
+if(moduleId==="household")await renderDailyChores();
+if(moduleId==="meals")await renderWeeklyDinners();
 }
 async function loadUniversalSearch(){
 const area=$("#module-area");if(!area)return;
 area.innerHTML='<section class="card"><div class="eyebrow">SEARCH YOUR FAMILY ARCHIVE</div><h2>Find a person, place or memory</h2><form id="family-search-form" class="toolbar"><input class="search" id="family-search-query" placeholder="Search names, stories, events, records…" required><button class="button primary">Search family records</button></form><p class="table-note">Search respects the same family access permissions as the rest of the hub.</p><div id="family-search-results" class="record-list"><div class="empty">Enter a search term to begin.</div></div></section>';
 $("#family-search-form").addEventListener("submit",async e=>{e.preventDefault();const q=$("#family-search-query").value.trim();if(q.length<2){toast("Enter at least two characters.",true);return}const results=$("#family-search-results");results.innerHTML='<div class="empty">Searching family records…</div>';const targets=[["family_members","display_name","Family directory","./family.html"],["family_events","title","Calendar","./calendar.html"],["family_special_dates","title","Calendar","./calendar.html"],["family_announcements","title","Communication","./communication.html"],["family_memories","title","Memories","./memories.html"],["family_ancestors","full_name","Heritage","./heritage.html"],["family_history_people","full_name","Heritage","./heritage.html"],["family_stories","title","Oral history","./oral-history.html"],["family_oral_histories","title","Oral history","./oral-history.html"],["family_legacy_exhibits","title","Museum","./museum.html"],["family_pets","name","Pets","./pets.html"],["family_trips","title","Travel","./travel.html"],["family_knowledge_resources","title","Knowledge","./education.html"],["family_goals","title","Goals","./goals.html"],["family_chores","title","Household","./household.html"],["family_documents","title","Documents","./communication.html"]];const found=await Promise.all(targets.map(async t=>{const {data,error}=await client.from(t[0]).select("*").eq("family_id",state.family.id).ilike(t[1],"%"+q+"%").limit(5);return error?[]:(data||[]).map(row=>({title:row[t[1]]||"Family record",detail:row.description||row.body||row.story||row.notes||row.location||"",category:t[2],href:t[3]}))}));const rows=found.flat();results.innerHTML=rows.map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.detail)+'</p><span class="record-meta">'+esc(x.category)+'</span></div><a class="button small" href="'+x.href+'">Open section</a></article>').join("")||'<div class="empty">No matching family records were found.</div>'});
+}
+async function renderDailyChores(){
+const area=$("#module-area");if(!area)return;
+const card=document.createElement("section");card.className="card";card.innerHTML='<div class="eyebrow">TODAY · HOUSEHOLD ROUTINE</div><h2>Daily chore checklist</h2><p>Check off each task when it is finished. Daily completion history is kept by date.</p><div id="daily-chore-progress" class="table-note"></div><div id="daily-chore-list" class="record-list"><div class="empty">Loading today’s chores…</div></div>';
+area.prepend(card);
+const list=card.querySelector("#daily-chore-list"),progress=card.querySelector("#daily-chore-progress");
+const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+const [chores,done,members]=await Promise.all([
+client.from("family_chores").select("*").eq("family_id",state.family.id).eq("is_active",true).or("due_date.is.null,due_date.lte."+today).order("category").order("title"),
+client.from("family_chore_completions").select("chore_id,completed_by,created_at").eq("family_id",state.family.id).eq("completion_date",today),
+client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active")
+]);
+if(chores.error||done.error||members.error){list.innerHTML='<div class="notice error">'+esc((chores.error||done.error||members.error).message)+'</div>';return}
+const completed=new Map((done.data||[]).map(x=>[x.chore_id,x])),names=new Map((members.data||[]).map(x=>[x.user_id,x.display_name]));
+const rows=chores.data||[],render=()=>{
+const count=rows.filter(x=>completed.has(x.id)).length;progress.textContent=count+" of "+rows.length+" chores completed today";
+list.innerHTML=rows.map(x=>{const isDone=completed.has(x.id),assignee=names.get(x.assigned_to)||"Anyone";return '<label class="daily-chore-row '+(isDone?"is-done":"")+'"><input type="checkbox" data-chore-id="'+esc(x.id)+'" '+(isDone?"checked":"")+'><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.category||"General")+' · '+esc(assignee)+(x.recurrence==="daily"?" · Every day":"")+'</small></span><span class="chore-state">'+(isDone?"Completed":"To do")+'</span></label>'}).join("")||'<div class="empty">No chores scheduled for today yet. Add a chore in the Chores & cleaning section above.</div>';
+list.querySelectorAll("[data-chore-id]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.choreId;input.disabled=true;try{if(input.checked){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:today,completed_by:state.user.id});if(error)throw error;completed.set(id,{completed_by:state.user.id})}else{const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",today);if(error)throw error;completed.delete(id)}render()}catch(e){input.checked=!input.checked;toast(e.message,true);input.disabled=false}}))
+};render();
+}
+async function renderWeeklyDinners(){
+const area=$("#module-area");if(!area)return;
+const card=document.createElement("section");card.className="card";card.innerHTML='<div class="eyebrow">MONDAY – SUNDAY</div><div class="toolbar"><h2>Who’s cooking this week?</h2><div><button class="button small" id="dinner-prev" type="button">← Previous</button> <button class="button small" id="dinner-next" type="button">Next →</button></div></div><div id="dinner-week-label" class="table-note"></div><div id="dinner-week-grid" class="dinner-week-grid"><div class="empty">Loading dinners…</div></div>';
+area.prepend(card);
+let offset=0;
+const render=async()=>{
+const today=new Date();today.setHours(12,0,0,0);const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7)+offset*7);
+const dates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
+const fmt=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+const start=fmt(dates[0]),end=fmt(dates[6]);card.querySelector("#dinner-week-label").textContent=dates[0].toLocaleDateString(undefined,{month:"long",day:"numeric"})+" – "+dates[6].toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+const [meals,members]=await Promise.all([
+client.from("family_meal_plans").select("*").eq("family_id",state.family.id).eq("meal_type","dinner").gte("plan_date",start).lte("plan_date",end).order("plan_date"),
+client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active")
+]);
+const grid=card.querySelector("#dinner-week-grid");
+if(meals.error||members.error){grid.innerHTML='<div class="notice error">'+esc((meals.error||members.error).message)+'</div>';return}
+const names=new Map((members.data||[]).map(x=>[x.user_id,x.display_name]));
+grid.innerHTML=dates.map(d=>{const key=fmt(d),entry=(meals.data||[]).find(x=>x.plan_date===key);return '<article class="dinner-day"><div class="dinner-day-name">'+d.toLocaleDateString(undefined,{weekday:"long"})+'</div><div class="dinner-date">'+d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</div>'+(entry?'<strong>'+esc(entry.title)+'</strong><span class="dinner-cook">Cooking: '+esc(names.get(entry.cook_user_id)||"Not assigned")+'</span>'+(entry.notes?'<p>'+esc(entry.notes)+'</p>':''):'<div class="dinner-empty">No dinner planned</div>')+'</article>'}).join("");
+};
+card.querySelector("#dinner-prev").addEventListener("click",()=>{offset--;render()});card.querySelector("#dinner-next").addEventListener("click",()=>{offset++;render()});
+await render();
 }
 async function loadFamilyCalendar(){
 const grid=$("#family-calendar-grid"),label=$("#calendar-month-label");if(!grid||!label)return;
@@ -103,11 +146,43 @@ await render();
 }
 async function loadFamilyTree(){
 const box=$("#family-tree-list");if(!box)return;
-const [people,links]=await Promise.all([client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)]);
+const [people,links]=await Promise.all([
+client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),
+client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)
+]);
 if(people.error||links.error){box.innerHTML='<div class="notice error">'+esc((people.error||links.error).message)+'</div>';return}
-const all=people.data||[],rels=links.data||[];if(!all.length){box.innerHTML='<div class="empty">Add ancestor profiles below to begin building the family tree.</div>';return}
-const groups={};all.forEach(p=>(groups[p.generation_label||"Generation not specified"]??=[]).push(p));
-box.innerHTML=Object.entries(groups).map(([generation,items])=>'<details class="tree-generation" open><summary>'+esc(generation)+' · '+items.length+' people</summary>'+items.map(p=>{const related=rels.filter(r=>r.person_id===p.id||r.related_person_id===p.id).map(r=>{const other=all.find(x=>x.id===(r.person_id===p.id?r.related_person_id:r.person_id));return other?(r.relationship_type+": "+other.full_name):""}).filter(Boolean).join(" · ");return '<details class="tree-person"><summary>'+esc(p.full_name)+'</summary><p>'+esc([p.birth_date?"Born "+p.birth_date:"",p.death_date?"Died "+p.death_date:"",p.birth_place].filter(Boolean).join(" · "))+'</p><p>'+esc(related)+'</p><p>'+esc(p.biography||"")+'</p></details>'}).join("")+'</details>').join("");
+const all=people.data||[],rels=links.data||[];
+if(!all.length){box.innerHTML='<div class="empty">Add ancestor profiles below to begin building the family tree.</div>';return}
+const byId=new Map(all.map(p=>[p.id,p])),parents=new Map(),spouses=new Map(),children=new Map();
+const pairKey=(a,b)=>[a,b].sort().join("|");
+rels.forEach(r=>{
+ let parent=null,child=null;
+ if(r.relationship_type==="parent"){parent=r.person_id;child=r.related_person_id}
+ else if(r.relationship_type==="child"){parent=r.related_person_id;child=r.person_id}
+ if(parent&&child&&byId.has(parent)&&byId.has(child)){parents.set(child,[...(parents.get(child)||[]),parent]);children.set(parent,[...(children.get(parent)||[]),child])}
+ if(r.relationship_type==="spouse"&&byId.has(r.person_id)&&byId.has(r.related_person_id)){
+  spouses.set(r.person_id,[...(spouses.get(r.person_id)||[]),r.related_person_id]);
+  spouses.set(r.related_person_id,[...(spouses.get(r.related_person_id)||[]),r.person_id]);
+ }
+});
+const levels=new Map(all.map(p=>[p.id,0]));
+for(let pass=0;pass<all.length;pass++){let changed=false;all.forEach(p=>{const ps=parents.get(p.id)||[];if(ps.length){const n=Math.max(...ps.map(id=>levels.get(id)??0))+1;if(n>levels.get(p.id)){levels.set(p.id,n);changed=true}}});if(!changed)break}
+const coupleDone=new Set(),couple=(p)=>{
+ const mate=(spouses.get(p.id)||[]).find(id=>byId.has(id)&&!coupleDone.has(pairKey(p.id,id)));
+ const ids=mate?[p.id,mate]:[p.id];ids.forEach(id=>coupleDone.add(mate?pairKey(p.id,mate):id));
+ return '<div class="tree-couple">'+ids.map(id=>{const person=byId.get(id);const years=[person.birth_date?("b. "+person.birth_date.slice(0,4)):"",person.death_date?("d. "+person.death_date.slice(0,4)):""].filter(Boolean).join(" · ");return '<details class="tree-node"><summary>'+(person.photo_url?'<img src="'+esc(person.photo_url)+'" alt="">':'<span class="tree-avatar">♧</span>')+'<strong>'+esc(person.full_name)+'</strong><small>'+esc(years||person.generation_label||"Family member")+'</small></summary><p>'+esc(person.birth_place||"")+'</p><p>'+esc(person.biography||"")+'</p></details>'}).join('<span class="tree-spouse-link" aria-label="married to">♥</span>')+'</div>'
+};
+const maxLevel=Math.max(0,...levels.values()),groups=[];
+for(let level=0;level<=maxLevel;level++){
+ const nodes=all.filter(p=>levels.get(p.id)===level).sort((a,b)=>(a.birth_date||"").localeCompare(b.birth_date||""));
+ const seen=new Set(),cards=[];
+ nodes.forEach(p=>{if(seen.has(p.id))return;const mate=(spouses.get(p.id)||[]).find(id=>nodes.some(x=>x.id===id)&&!seen.has(id));seen.add(p.id);if(mate)seen.add(mate);cards.push(couple(p))});
+ groups.push('<section class="tree-level"><div class="tree-level-label">'+(nodes[0]?.generation_label?esc(nodes[0].generation_label):("Generation "+(level+1)))+'</div><div class="tree-level-people">'+cards.join("")+'</div></section>');
+}
+const connected=new Set([...parents.keys(),...parents.values()].flat());
+const unlinked=all.filter(p=>!connected.has(p.id)&&!(spouses.get(p.id)||[]).length);
+if(unlinked.length)groups.push('<section class="tree-level"><div class="tree-level-label">Not yet connected</div><div class="tree-level-people">'+unlinked.map(couple).join("")+'</div></section>');
+box.innerHTML='<div class="tree-help">Each card represents a person. Spouses are shown side by side; parent and child links determine the generations below. Add relationship records to connect branches.</div>'+groups.join('<div class="tree-generation-connector">↓</div>');
 }
 async function loadFamilyMap(){
 const mapEl=$("#family-map");if(!mapEl)return;if(!window.L){mapEl.innerHTML='<div class="empty">Map library unavailable. Historical place records can still be saved below.</div>';return}
@@ -175,7 +250,23 @@ function initAmbient(){
  const tick=()=>{const t=time();$$("#live-clock,#clock-large").forEach(x=>x.textContent=t);if($("#today-date"))$("#today-date").textContent=date()};tick();setInterval(tick,1000);
  const box=$("#weather-summary");if(!box)return;
  const codes={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Rain showers",82:"Heavy showers",95:"Thunderstorms",96:"Thunderstorms",99:"Severe thunderstorms"};
- fetch("https://api.open-meteo.com/v1/forecast?latitude=47.2529&longitude=-122.4443&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FLos_Angeles&forecast_days=5").then(r=>{if(!r.ok)throw new Error("Weather unavailable");return r.json()}).then(data=>{const c=data.current||{};box.textContent=Math.round(c.temperature_2m)+"° · "+(codes[c.weather_code]||"Current conditions");if($("#weather-details"))$("#weather-details").textContent="Feels like "+Math.round(c.apparent_temperature)+"° · Humidity "+Math.round(c.relative_humidity_2m)+"% · Wind "+Math.round(c.wind_speed_10m)+" mph · Tacoma, Washington";if($("#weather-forecast")&&data.daily)$("#weather-forecast").innerHTML=data.daily.time.map((d,i)=>'<div class="forecast-day"><strong>'+new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",timeZone:tz})+'</strong><span>'+Math.round(data.daily.temperature_2m_max[i])+"° / "+Math.round(data.daily.temperature_2m_min[i])+"°</span><span>Rain "+(data.daily.precipitation_probability_max[i]??0)+"%</span></div>").join("")}).catch(()=>{box.textContent="Weather unavailable right now";if($("#weather-details"))$("#weather-details").textContent="The local clock is still available. Refresh to retry the forecast."});
+ const details=$("#weather-details"),forecast=$("#weather-forecast");
+ const retry=document.createElement("button");retry.type="button";retry.className="button small";retry.textContent="Refresh forecast";retry.style.marginTop="10px";if(details)details.after(retry);
+ const load=async()=>{
+  box.textContent="Loading Tacoma weather…";if(details)details.textContent="Connecting to the live forecast service…";
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+   const url="https://api.open-meteo.com/v1/forecast?latitude=47.2529&longitude=-122.4443&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=5";
+   const response=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("Weather service returned "+response.status);
+   const data=await response.json();if(!data.current||!Number.isFinite(data.current.temperature_2m))throw new Error("The forecast response was incomplete");
+   const c=data.current;box.textContent=Math.round(c.temperature_2m)+"°F · "+(codes[c.weather_code]||"Current conditions");
+   if(details)details.textContent="Feels like "+Math.round(c.apparent_temperature)+"°F · Humidity "+Math.round(c.relative_humidity_2m)+"% · Wind "+Math.round(c.wind_speed_10m)+" mph · Tacoma, Washington";
+   if(forecast&&data.daily?.time)forecast.innerHTML=data.daily.time.map((d,i)=>'<div class="forecast-day"><strong>'+new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",timeZone:tz})+'</strong><span>'+Math.round(data.daily.temperature_2m_max[i])+"° / "+Math.round(data.daily.temperature_2m_min[i])+'°</span><span>Rain '+(data.daily.precipitation_probability_max[i]??0)+'%</span></div>').join("");
+   retry.textContent="Refresh forecast";retry.disabled=false;
+  }catch(error){box.textContent="Weather temporarily unavailable";if(details)details.textContent=(error.name==="AbortError"?"The forecast request timed out. ":"The live forecast could not be loaded. ")+"Your Pacific Time clock is still working. Try again.";retry.textContent="Try weather again";retry.disabled=false}
+  finally{clearTimeout(timeout)}
+ };
+ retry.addEventListener("click",load);load();
 }
 document.addEventListener("DOMContentLoaded",()=>boot().catch(e=>toast(e.message||"Unable to start the family hub.",true)));
 window.RiehleV2={client,state,setTheme,toast};
