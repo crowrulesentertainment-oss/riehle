@@ -20,3 +20,35 @@ body[data-theme="spring"]{--bg:#101711;--panel:rgba(18,31,22,.88);--panel2:#243a
 body[data-theme="summer"]{--bg:#08131a;--panel:rgba(12,27,34,.88);--panel2:#1c3a45;--ink:#f3fbff;--muted:#b9d0d7;--line:rgba(113,190,206,.25);--gold:#e8d08a;--accent:#4b9e9d;--hero:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2200&q=88')}
 body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d3042;--ink:#f4f8ff;--muted:#bac9d8;--line:rgba(157,194,224,.25);--gold:#c7dff2;--accent:#7ba4c4;--hero:url('https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=2200&q=88')}
 .weather-panel{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin:20px 0}.weather-main{font:600 30px 'Playfair Display',serif;color:var(--gold)}.weather-meta{color:var(--muted);font-size:12px}.weather-forecast{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.forecast-day{border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:90px;background:#09110f55}.forecast-day strong{display:block;color:var(--gold);font-size:12px}.forecast-day span{display:block;color:var(--muted);font-size:11px}@media(max-width:650px){.weather-panel{grid-template-columns:1fr}}
+
+/* Family routines, dinner week and genealogy tree */
+.daily-chore-row{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#09110f70;cursor:pointer}
+.daily-chore-row input{width:21px;height:21px;accent-color:var(--gold);flex:0 0 auto}
+.daily-chore-row span:nth-child(2){display:grid;gap:3px;flex:1}
+.daily-chore-row small,.chore-state{font-size:11px;color:var(--muted)}
+.daily-chore-row.is-done strong{text-decoration:line-through;opacity:.65}
+.daily-chore-row.is-done .chore-state{color:#a8d8a8}
+.dinner-week-grid{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;overflow-x:auto;padding:8px 0}
+.dinner-day{min-height:165px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#09110f8c;display:flex;flex-direction:column;gap:7px}
+.dinner-day-name{font-weight:800;color:var(--gold);font-size:12px}
+.dinner-date{font-size:11px;color:var(--muted)}
+.dinner-day strong{font:600 16px 'Playfair Display',serif}
+.dinner-cook{font-size:11px;color:var(--muted)}
+.dinner-day p{font-size:11px;margin:0;color:var(--muted)}
+.dinner-empty{font-size:12px;color:var(--muted);margin-top:12px}
+.tree-help{font-size:12px;color:var(--muted);margin:12px 0 20px}
+.tree-level{padding:18px 8px;border-bottom:1px solid var(--line)}
+.tree-level-label{text-align:center;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:14px}
+.tree-level-people{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:18px}
+.tree-couple{display:flex;align-items:center;gap:8px;position:relative}
+.tree-spouse-link{font-size:15px;color:#d99a9c}
+.tree-node{width:190px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);padding:10px;text-align:center}
+.tree-node summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tree-node summary::-webkit-details-marker{display:none}
+.tree-node img,.tree-avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.tree-avatar{display:grid;place-items:center;background:#24352a;color:var(--gold);font-size:25px}
+.tree-node strong{font:600 14px 'Playfair Display',serif}
+.tree-node small{font-size:10px;color:var(--muted)}
+.tree-node p{font-size:11px;color:var(--muted);margin:8px 0 0}
+.tree-generation-connector{text-align:center;color:var(--gold);font-size:22px;padding:4px}
+@media(max-width:700px){.dinner-week-grid{grid-template-columns:repeat(7,170px)}.tree-node{width:150px}.tree-level-people{gap:10px}}
