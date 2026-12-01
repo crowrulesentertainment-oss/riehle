@@ -146,8 +146,8 @@ return '<div class="field'+full+'"><label>'+esc(f.label)+(f.required?' *':'')+'<
 async function renderFeature(feature){
 const card=document.createElement("section");card.className="card";
 card.innerHTML='<div class="eyebrow">'+esc(feature.kicker||"FAMILY COLLECTION")+'</div><h2>'+esc(feature.title)+'</h2><p>'+esc(feature.description||"Add and manage family records.")+'</p>';
-if(feature.readOnly){
-card.innerHTML+='<div class="notice">This collection is displayed using your existing family permissions.</div>';
+if(feature.readOnly||(feature.writeRoles&&!feature.writeRoles.includes(state.role))){
+card.innerHTML+='<div class="notice">This collection is read-only for your family role. Your existing family permissions remain in effect.</div>';
 const readList=document.createElement("div");readList.className="record-list";readList.innerHTML='<div class="empty">Loading records…</div>';card.append(readList);
 const {data,error}=await client.from(feature.table).select("*").eq("family_id",state.family.id).limit(60);
 if(error){readList.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return card}
