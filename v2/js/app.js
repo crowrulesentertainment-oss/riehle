@@ -171,12 +171,43 @@ panel.innerHTML='<div class="grid stats-grid">'+counts.map((r,i)=>'<article clas
 }else if(name==="members"){
 const {data,error}=await client.from("family_members").select("id,user_id,display_name,role,status,birthday,joined_at").eq("family_id",state.family.id).order("joined_at");
 if(error)throw error;
-const memberCards=data.map(m=>{
-const controls=canOwn&&m.user_id!==state.user.id?'<input class="theme-select" data-member-name="'+esc(m.id)+'" value="'+esc(m.display_name)+'" aria-label="Member display name"><select class="theme-select" data-member-role="'+esc(m.id)+'"><option value="admin" '+(m.role==="admin"?"selected":"")+'>Administrator</option><option value="adult" '+(m.role==="adult"?"selected":"")+'>Adult</option><option value="member" '+(m.role==="member"?"selected":"")+'>Member</option><option value="relative" '+(m.role==="relative"?"selected":"")+'>Relative</option></select><select class="theme-select" data-member-status="'+esc(m.id)+'"><option value="active" '+(m.status==="active"?"selected":"")+'>Active</option><option value="inactive" '+(m.status==="inactive"?"selected":"")+'>Inactive</option></select><button class="button small" data-member-save="'+esc(m.id)+'">Save</button>':"";
-return '<article class="record"><div><strong>'+esc(m.display_name)+'</strong><p>'+esc(m.role)+' · '+esc(m.status)+' · Joined '+(m.joined_at?new Date(m.joined_at).toLocaleDateString():"—")+'</p><span class="record-meta">'+esc(m.user_id===state.user.id?"Your account":"Family account")+'</span></div><div class="record-actions">'+controls+'</div></article>';
+const {data:profiles,error:profileError}=await client.from("family_member_profiles").select("user_id,biography,photo_path").eq("family_id",state.family.id);
+if(profileError)throw profileError;
+const profileByUser=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
+const canManage=["owner","admin"].includes(state.role);
+const memberCards=(data||[]).map(m=>{
+const profile=profileByUser[m.user_id],self=m.user_id===state.user.id,isOwner=m.role==="owner";
+const canChangeAccess=canManage&&!self&&!isOwner&&(canOwn||m.role!=="admin");
+const nameField=canManage?'<label class="member-edit-field">Display name<input class="theme-select" data-member-name="'+esc(m.id)+'" maxlength="100" required value="'+esc(m.display_name||"")+'"></label>':'';
+const birthdayField=canManage?'<label class="member-edit-field">Birthday<input class="theme-select" type="date" data-member-birthday="'+esc(m.id)+'" value="'+esc(m.birthday||"")+'"></label>':'';
+const roleField=canChangeAccess?'<label class="member-edit-field">Family role<select class="theme-select" data-member-role="'+esc(m.id)+'">'+(canOwn?'<option value="admin" '+(m.role==="admin"?"selected":"")+'>Administrator</option>':"")+'<option value="adult" '+(m.role==="adult"?"selected":"")+'>Adult</option><option value="member" '+(m.role==="member"?"selected":"")+'>Member</option><option value="relative" '+(m.role==="relative"?"selected":"")+'>Relative</option></select></label>':'';
+const statusField=canChangeAccess?'<label class="member-edit-field">Membership status<select class="theme-select" data-member-status="'+esc(m.id)+'"><option value="active" '+(m.status==="active"?"selected":"")+'>Active</option><option value="suspended" '+(m.status==="suspended"?"selected":"")+'>Suspended</option></select></label>':'';
+const biographyField=canManage&&profile?'<label class="member-edit-field member-edit-wide">Profile biography<textarea data-member-bio="'+esc(m.id)+'" rows="3" maxlength="2000">'+esc(profile.biography||"")+'</textarea></label>':(canManage?'<p class="record-meta member-edit-wide">No member profile exists yet. The member can create one from their Family profile page.</p>':'');
+const save=canManage?'<button class="button small primary" type="button" data-member-save="'+esc(m.id)+'">Save member</button>':"";
+const photo=profile?.photo_path?'<span class="record-meta">Profile photo on file</span>':'';
+return '<article class="record member-admin-card"><div class="member-admin-heading"><strong>'+esc(m.display_name||"Unnamed member")+'</strong><p>'+esc(m.role)+' · '+esc(m.status)+' · Joined '+(m.joined_at?new Date(m.joined_at).toLocaleDateString():"—")+'</p><span class="record-meta">'+esc(self?"Your account":isOwner?"Family owner":"Family account")+' · '+photo+'</span></div>'+(canManage?'<div class="member-admin-editor">'+nameField+birthdayField+roleField+statusField+biographyField+'<div class="member-admin-actions">'+save+'</div></div>':'')+'</article>';
 }).join("");
-panel.innerHTML='<div class="toolbar"><strong>'+data.length+' family member records</strong><span class="table-note">'+(canOwn?"Owner controls enabled":"Role and membership changes are owner-only")+'</span></div><div class="record-list">'+(memberCards||'<div class="empty">No members found.</div>')+'</div>';
-panel.querySelectorAll("[data-member-save]").forEach(btn=>btn.addEventListener("click",async()=>{const id=btn.dataset.memberSave,role=panel.querySelector('[data-member-role="'+id+'"]')?.value,status=panel.querySelector('[data-member-status="'+id+'"]')?.value,display_name=panel.querySelector('[data-member-name="'+id+'"]')?.value.trim();try{if(!display_name)throw new Error("Member name cannot be blank.");const {error}=await client.from("family_members").update({display_name,role,status}).eq("id",id).eq("family_id",state.family.id);if(error)throw error;toast("Member access updated.");loadTab("members")}catch(e){toast(e.message,true)}}));
+panel.innerHTML='<div class="toolbar"><strong>'+(data||[]).length+' family member records</strong><span class="table-note">'+(canManage?"Member editing enabled · Existing family security policies remain active":"Read-only member directory")+'</span></div><div class="record-list">'+(memberCards||'<div class="empty">No members found.</div>')+'</div>';
+panel.querySelectorAll("[data-member-save]").forEach(btn=>btn.addEventListener("click",async()=>{
+const id=btn.dataset.memberSave,m=(data||[]).find(x=>String(x.id)===String(id));if(!m)return;
+const profile=profileByUser[m.user_id],self=m.user_id===state.user.id,isOwner=m.role==="owner",canChangeAccess=canManage&&!self&&!isOwner&&(canOwn||m.role!=="admin");
+const display_name=panel.querySelector('[data-member-name="'+id+'"]')?.value.trim()||m.display_name;
+const birthday=panel.querySelector('[data-member-birthday="'+id+'"]')?.value||null;
+if(!display_name){toast("Member name cannot be blank.",true);return}
+btn.disabled=true;btn.textContent="Saving…";
+try{
+const updates={display_name,birthday};
+if(canChangeAccess){updates.role=panel.querySelector('[data-member-role="'+id+'"]')?.value||m.role;updates.status=panel.querySelector('[data-member-status="'+id+'"]')?.value||m.status}
+const {error:memberError}=await client.from("family_members").update(updates).eq("id",id).eq("family_id",state.family.id);
+if(memberError)throw memberError;
+if(profile&&panel.querySelector('[data-member-bio="'+id+'"]')){
+const biography=panel.querySelector('[data-member-bio="'+id+'"]').value;
+const {error:bioError}=await client.from("family_member_profiles").update({biography,updated_by:state.user.id,updated_at:new Date().toISOString()}).eq("family_id",state.family.id).eq("user_id",m.user_id);
+if(bioError)throw bioError;
+}
+toast("Family member record saved.");await loadTab("members");
+}catch(e){toast(e.message||"Unable to save this member.",true);btn.disabled=false;btn.textContent="Save member"}
+}));
 }else if(name==="invites"){
 const {data,error}=await client.from("family_invitations").select("id,display_name,login_name,role,expires_at,accepted_at,revoked_at,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(100);
 if(error)throw error;
