@@ -120,7 +120,7 @@ client.from("family_journals").select("id,title,body,entry_date,created_at,updat
 client.from("family_meal_plans").select("*").eq("family_id",state.family.id).gte("plan_date",week).lt("plan_date",endDate).order("plan_date").order("meal_type")
 ]);
 for(const r of [taskResult,journalResult,mealResult])if(r.error)throw r.error;
-const tasks=taskResult.data||[],journals=journalResult.data||[],meals=mealResult.data||[];
+const tasks=(taskResult.data||[]).filter(t=>t.remind_at),journals=journalResult.data||[],meals=mealResult.data||[];
 const taskHtml=(items)=>items.length?items.map(t=>'<article class="planning-item '+(t.completed_at?"is-done":"")+'"><label class="planning-check"><input type="checkbox" data-task-done="'+esc(t.id)+'" '+(t.completed_at?"checked":"")+'><span><strong>'+esc(t.title)+'</strong><small>'+new Date(t.remind_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</small>'+(t.details?'<small>'+esc(t.details)+'</small>':"")+'</span></label><button class="button small danger" type="button" data-task-delete="'+esc(t.id)+'" aria-label="Delete task">×</button></article>').join(""):'<div class="empty">Nothing planned here yet. Add a task above.</div>';
 const dailyDate=root.querySelector('[data-plan-form="daily"] [name="date"]')?.value||today;
 const [dayStart,dayEnd]=dateBounds(dailyDate);
