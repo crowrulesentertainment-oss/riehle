@@ -52,3 +52,7 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
 .tree-node p{font-size:11px;color:var(--muted);margin:8px 0 0}
 .tree-generation-connector{text-align:center;color:var(--gold);font-size:22px;padding:4px}
 @media(max-width:700px){.dinner-week-grid{grid-template-columns:repeat(7,170px)}.tree-node{width:150px}.tree-level-people{gap:10px}}
+
+.tree-children{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:260px;display:grid;gap:3px;text-align:center;padding:7px 10px 0;border-top:1px solid var(--gold);color:var(--muted);font-size:10px}
+.tree-children small{color:var(--gold);font-size:9px;text-transform:uppercase;letter-spacing:.1em}
+.tree-level{padding-bottom:38px}
