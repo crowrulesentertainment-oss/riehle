@@ -32,3 +32,14 @@ body[data-theme="tacoma"]:after{background:radial-gradient(ellipse at 12% 16%,#e
 /* Personal planning center */
 .planning-center{margin:0 0 28px}.planning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.planning-card{min-width:0}.planning-card h3{font:600 24px 'Playfair Display',serif;margin:5px 0}.planning-card>p{color:var(--muted);font-size:13px;margin:0 0 15px}.planning-card form{display:grid;gap:10px;margin:12px 0 16px}.planning-card form label{display:grid;gap:5px;color:var(--muted);font-size:12px}.planning-card input:not([type=checkbox]),.planning-card select,.planning-card textarea{width:100%;min-width:0;background:#0b1210;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.planning-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.planning-list{display:grid;gap:8px}.planning-list-head{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:800;padding:8px 0 2px;border-top:1px solid var(--line)}.planning-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}.planning-item>div{min-width:0}.planning-item strong{display:block;font-size:13px}.planning-item small{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow-wrap:anywhere}.planning-item p{font-size:12px;white-space:normal;overflow-wrap:anywhere;margin:8px 0 0}.planning-item.is-done strong{text-decoration:line-through;opacity:.65}.planning-check{display:flex;align-items:flex-start;gap:9px;min-width:0;flex:1}.planning-check input{margin-top:3px}.planning-check span{min-width:0}.planning-item .button{flex:0 0 auto}.journal-card{border-color:#a98a5a88}.journal-item{display:block}.journal-item .record-actions{margin-top:8px}.planning-card .empty{padding:13px}
 @media(max-width:760px){.planning-grid{grid-template-columns:1fr}.planning-form-row{grid-template-columns:1fr}}
+
+
+/* Family administration: responsive member editor */
+.member-admin-card{display:grid;gap:14px;width:100%}
+.member-admin-heading p{margin:.35rem 0}
+.member-admin-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.member-edit-field{display:grid;gap:6px;min-width:0;font-size:.88rem;font-weight:600}
+.member-edit-field input,.member-edit-field select,.member-edit-field textarea{width:100%;min-width:0;box-sizing:border-box}
+.member-edit-wide,.member-admin-actions{grid-column:1/-1}
+.member-admin-actions{display:flex;justify-content:flex-end}
+@media(max-width:640px){.member-admin-editor{grid-template-columns:1fr}.member-edit-wide,.member-admin-actions{grid-column:auto}.member-admin-actions .button{width:100%}}
