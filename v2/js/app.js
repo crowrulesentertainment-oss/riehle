@@ -197,7 +197,7 @@ if(feature.table==="family_members"){
 const {data:profiles}=await client.from("family_member_profiles").select("user_id,biography,photo_path").eq("family_id",state.family.id);
 (profileMap&&profiles||[]).forEach(p=>profileMap[p.user_id]=p);
 }
-const profileUrlMap=Object.fromEntries(await Promise.all((data||[]).map(async row=>{const path=profileMap[row.user_id]?.photo_path||"";if(!path||/^https?:\/\//i.test(path))return [row.user_id,path];let signed=await client.storage.from("family-family-archive").createSignedUrl(path,3600);if(signed.error)signed=await client.storage.from("family-profiles").createSignedUrl(path,3600);return [row.user_id,signed.error?"":signed.data.signedUrl]})));
+const profileUrlMap=Object.fromEntries(await Promise.all((data||[]).map(async row=>{const path=profileMap[row.user_id]?.photo_path||"";if(!path||/^https?:\/\//i.test(path))return [row.user_id,path];const url=await getFamilyMediaUrl(path);return [row.user_id,url]})));
 readList.innerHTML=(data||[]).map(row=>{
 const heading=row.display_name||row.title||row.full_name||row.name||row.summary||row.activity_type||"Family record";
 const profile=profileMap[row.user_id]||{};
