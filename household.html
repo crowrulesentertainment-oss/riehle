@@ -358,12 +358,15 @@
         </section>
         <section class="panel household-panel" id="memories-section">
           <div class="card-top"><div><div class="eyebrow">KEEP THE MOMENTS</div><h2>Photos & memories</h2></div><span class="soft-icon">♡</span></div>
-          <p class="muted">Save family stories and photographs in a private family album. Photos are limited to 8 MB each.</p>
+          <p class="muted">Preserve childhood stories, traditions, interviews, milestones, photographs, video and audio in your private family collection.</p>
           <form id="memory-form" class="household-form">
-            <label>Memory title<input id="memory-title" maxlength="140" required placeholder="A special day together"></label>
-            <label>Story<textarea id="memory-story" rows="3" maxlength="4000" placeholder="What made this moment special?"></textarea></label>
-            <div class="form-row"><label>Memory date<input id="memory-date" type="date"></label><label>Photo<input id="memory-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div>
-            <button class="button button-primary" type="submit">Save family memory</button>
+            <label>Story title<input id="memory-title" maxlength="140" required placeholder="Grandma’s Sunday dinners"></label>
+            <div class="form-row"><label>Story type<select id="memory-type"><option value="memory">Family memory</option><option value="childhood">Childhood story</option><option value="tradition">Family tradition</option><option value="interview">Recorded interview</option><option value="milestone">Life milestone</option><option value="remembrance">In remembrance</option></select></label><label>Connect to relative<select id="memory-person"><option value="">Family-wide story</option></select></label></div>
+            <label>Tell the story<textarea id="memory-story" rows="4" maxlength="12000" placeholder="Share the people, places, details and memories worth preserving…"></textarea></label>
+            <div class="form-row"><label>Memory date<input id="memory-date" type="date"></label><label>Photo or video<input id="memory-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label></div>
+            <label>Audio interview or recording<input id="memory-recording" type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm,audio/x-m4a"></label>
+            <p class="meta">Private family collection. Photo, video and audio files up to 100 MB each. Recordings can be played from the family album.</p>
+            <button class="button button-primary" type="submit">Preserve family story</button>
           </form>
           <div class="household-subhead"><strong>Family album</strong><span id="memory-count" class="meta">—</span></div><div id="memory-list" class="memory-grid"><p class="muted">Loading family memories…</p></div>
           <div class="legacy-divider"><span>THE FAMILY LEGACY CENTER</span></div>
