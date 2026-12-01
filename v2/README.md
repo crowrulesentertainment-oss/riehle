@@ -1,6 +1,6 @@
-# Riehle Family Hub 2.0
+# Riehle Family Hub 3.0
 
-A new modular multi-page HTML/CSS/JavaScript experience for the existing Riehle Family Supabase project.
+The Riehle Family 3.0 private family platform, built as a modular multi-page HTML/CSS/JavaScript experience for the existing Riehle Family Supabase project.
 
 ## Safety and migration
 - This version is developed on the `rebuild-v2` branch under `/v2/`.
