@@ -101,11 +101,32 @@ await render();
 }
 async function loadFamilyTree(){
 const box=$("#family-tree-list");if(!box)return;
-const [people,links]=await Promise.all([client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)]);
-if(people.error||links.error){box.innerHTML='<div class="notice error">'+esc((people.error||links.error).message)+'</div>';return}
-const all=people.data||[],rels=links.data||[];if(!all.length){box.innerHTML='<div class="empty">Add ancestor profiles below to begin building the family tree.</div>';return}
-const groups={};all.forEach(p=>(groups[p.generation_label||"Generation not specified"]??=[]).push(p));
-box.innerHTML=Object.entries(groups).map(([generation,items])=>'<details class="tree-generation" open><summary>'+esc(generation)+' · '+items.length+' people</summary>'+items.map(p=>{const related=rels.filter(r=>r.person_id===p.id||r.related_person_id===p.id).map(r=>{const other=all.find(x=>x.id===(r.person_id===p.id?r.related_person_id:r.person_id));return other?(r.relationship_type+": "+other.full_name):""}).filter(Boolean).join(" · ");return '<details class="tree-person"><summary>'+esc(p.full_name)+'</summary><p>'+esc([p.birth_date?"Born "+p.birth_date:"",p.death_date?"Died "+p.death_date:"",p.birth_place].filter(Boolean).join(" · "))+'</p><p>'+esc(related)+'</p><p>'+esc(p.biography||"")+'</p></details>'}).join("")+'</details>').join("");
+const [people,links,profiles,members]=await Promise.all([
+client.from("family_history_people").select("*").eq("family_id",state.family.id).order("birth_date",{ascending:true}),
+client.from("family_history_relationships").select("*").eq("family_id",state.family.id),
+client.from("family_member_profiles").select("user_id,biography,photo_path").eq("family_id",state.family.id),
+client.from("family_members").select("user_id,display_name,role,status").eq("family_id",state.family.id)
+]);
+const failure=[people,links,profiles,members].find(x=>x.error);
+if(failure){box.innerHTML='<div class="notice error">'+esc(failure.error.message)+'</div>';return}
+const all=people.data||[],rels=links.data||[],profileByUser=Object.fromEntries((profiles.data||[]).map(x=>[x.user_id,x])),memberByUser=Object.fromEntries((members.data||[]).map(x=>[x.user_id,x]));
+if(!all.length){box.innerHTML='<div class="empty">Family members will appear here automatically. Add relatives and ancestors in the people collection below.</div>';return}
+const inverse={parent:"child",child:"parent",spouse:"spouse",sibling:"sibling"};
+const groups={"Current family members":[],"Family history & relatives":[]};
+all.forEach(p=>(p.linked_member_user_id?groups["Current family members"]:groups["Family history & relatives"]).push(p));
+box.innerHTML=Object.entries(groups).filter(([,items])=>items.length).map(([group,items])=>'<details class="tree-generation" open><summary>'+esc(group)+' · '+items.length+' people</summary>'+items.map(p=>{
+const member=p.linked_member_user_id?memberByUser[p.linked_member_user_id]:null;
+const profile=p.linked_member_user_id?profileByUser[p.linked_member_user_id]:null;
+const bio=p.biography||profile?.biography||"";
+const photo=p.photo_path||profile?.photo_path||"";
+const photoHtml=/^https:\/\//i.test(photo)?'<img loading="lazy" src="'+esc(photo)+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:50%">':'<span class="avatar">'+esc((p.display_name||p.full_name||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())+'</span>';
+const related=rels.filter(r=>r.person_id===p.id||r.related_person_id===p.id).map(r=>{
+const forward=r.person_id===p.id,other=all.find(x=>x.id===(forward?r.related_person_id:r.person_id));
+return other?((forward?r.relationship_type:(inverse[r.relationship_type]||r.relationship_type))+": "+(other.display_name||other.full_name)):"";
+}).filter(Boolean).join(" · ");
+const dates=[p.birth_date?"Born "+p.birth_date:"",p.death_date?"Died "+p.death_date:""].filter(Boolean).join(" · ");
+return '<details class="tree-person"><summary><span class="tree-person-heading">'+photoHtml+'<span><strong>'+esc(p.display_name||p.full_name)+'</strong><small>'+esc([member?"Current member · "+member.role:"Family history",dates].filter(Boolean).join(" · "))+'</small></span></span></summary><p>'+esc(related||"No relationships recorded yet.")+'</p>'+(bio?'<p>'+esc(bio)+'</p>':"")+(p.notes?'<p class="record-meta">'+esc(p.notes)+'</p>':"")+'</details>';
+}).join("")+'</details>').join("");
 }
 async function loadFamilyMap(){
 const mapEl=$("#family-map");if(!mapEl)return;if(!window.L){mapEl.innerHTML='<div class="empty">Map library unavailable. Historical place records can still be saved below.</div>';return}
@@ -125,14 +146,39 @@ return '<div class="field'+full+'"><label>'+esc(f.label)+(f.required?' *':'')+'<
 async function renderFeature(feature){
 const card=document.createElement("section");card.className="card";
 card.innerHTML='<div class="eyebrow">'+esc(feature.kicker||"FAMILY COLLECTION")+'</div><h2>'+esc(feature.title)+'</h2><p>'+esc(feature.description||"Add and manage family records.")+'</p>';
-if(feature.readOnly){card.innerHTML+='<div class="notice">This collection is displayed using your existing family permissions.</div>';const readList=document.createElement("div");readList.className="record-list";readList.innerHTML='<div class="empty">Loading records…</div>';card.append(readList);const {data,error}=await client.from(feature.table).select("*").eq("family_id",state.family.id).limit(60);if(error){readList.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return card}readList.innerHTML=(data||[]).map(row=>{const heading=row.display_name||row.title||row.full_name||row.name||row.summary||row.activity_type||"Family record";const detail=[row.role,row.status,row.summary,row.description,row.body,row.activity_type].filter(Boolean).join(" · ");const roleControl=feature.table==="family_members"&&state.role==="owner"&&row.user_id!==state.user.id?'<div class="record-actions"><select class="theme-select" data-role-select="'+esc(row.id)+'"><option value="admin" '+(row.role==="admin"?"selected":"")+'>Administrator</option><option value="adult" '+(row.role==="adult"?"selected":"")+'>Adult member</option><option value="member" '+(row.role==="member"?"selected":"")+'>Member</option><option value="relative" '+(row.role==="relative"?"selected":"")+'>Relative</option></select><button class="button small" type="button" data-save-role="'+esc(row.id)+'">Save role</button></div>':"";return '<article class="record"><div><strong>'+esc(heading)+'</strong><p>'+esc(detail)+'</p></div>'+roleControl+'</article>'}).join("")||'<div class="empty">No records to display.</div>';readList.querySelectorAll("[data-save-role]").forEach(btn=>btn.addEventListener("click",async()=>{const sel=readList.querySelector('[data-role-select="'+btn.dataset.saveRole+'"]');const {error}=await client.from("family_members").update({role:sel.value}).eq("id",btn.dataset.saveRole).eq("family_id",state.family.id);if(error)toast(error.message,true);else{toast("Family member role updated.");location.reload()}}));return card}
+if(feature.readOnly){
+card.innerHTML+='<div class="notice">This collection is displayed using your existing family permissions.</div>';
+const readList=document.createElement("div");readList.className="record-list";readList.innerHTML='<div class="empty">Loading records…</div>';card.append(readList);
+const {data,error}=await client.from(feature.table).select("*").eq("family_id",state.family.id).limit(60);
+if(error){readList.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return card}
+let profileMap={};
+if(feature.table==="family_members"){
+const {data:profiles}=await client.from("family_member_profiles").select("user_id,biography,photo_path").eq("family_id",state.family.id);
+(profileMap&&profiles||[]).forEach(p=>profileMap[p.user_id]=p);
+}
+readList.innerHTML=(data||[]).map(row=>{
+const heading=row.display_name||row.title||row.full_name||row.name||row.summary||row.activity_type||"Family record";
+const profile=profileMap[row.user_id]||{};
+const detail=[row.role,row.status,profile.biography].filter(Boolean).join(" · ");
+const photo=/^https:\/\//i.test(profile.photo_path||"")?'<img src="'+esc(profile.photo_path)+'" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':"";
+const roleControl=feature.table==="family_members"&&state.role==="owner"&&row.user_id!==state.user.id?'<div class="record-actions"><select class="theme-select" data-role-select="'+esc(row.id)+'"><option value="admin" '+(row.role==="admin"?"selected":"")+'>Administrator</option><option value="adult" '+(row.role==="adult"?"selected":"")+'>Adult member</option><option value="member" '+(row.role==="member"?"selected":"")+'>Member</option><option value="relative" '+(row.role==="relative"?"selected":"")+'>Relative</option></select><button class="button small" type="button" data-save-role="'+esc(row.id)+'">Save role</button></div>':"";
+return '<article class="record"><div>'+photo+'<strong>'+esc(heading)+'</strong><p>'+esc(detail)+'</p></div>'+roleControl+'</article>';
+}).join("")||'<div class="empty">No records to display.</div>';
+readList.querySelectorAll("[data-save-role]").forEach(btn=>btn.addEventListener("click",async()=>{
+const sel=readList.querySelector('[data-role-select="'+btn.dataset.saveRole+'"]');
+const {error}=await client.from("family_members").update({role:sel.value}).eq("id",btn.dataset.saveRole).eq("family_id",state.family.id);
+if(error)toast(error.message,true);else{toast("Family member role updated.");location.reload()}
+}));
+return card
+}
 const form=document.createElement("form");form.className="form-grid";
 form.innerHTML=(feature.fields||[]).map(fieldHtml).join("")+'<div class="field full"><button class="button primary" type="submit">Save '+esc(feature.singular||"record")+'</button></div>';
 const relationFields=(feature.fields||[]).filter(f=>f.relation||f.relationTable);if(relationFields.length){const {data:members}=await client.from("family_members").select("id,user_id,display_name").eq("family_id",state.family.id).eq("status","active").order("display_name");for(const f of relationFields){const sel=form.querySelector('[name="'+f.name+'"]');if(!sel)continue;let opts=[];if(f.relation==="member")opts=(members||[]).map(x=>({value:x.id,label:x.display_name}));else if(f.relation==="user")opts=(members||[]).map(x=>({value:x.user_id,label:x.display_name}));else if(f.relationTable){const {data}=await client.from(f.relationTable).select("*").eq("family_id",state.family.id).limit(100);opts=(data||[]).map(x=>({value:x.id,label:x[f.labelField||"title"]||x.name||x.full_name||x.title||"Family record"}))}sel.innerHTML='<option value="">Choose…</option>'+opts.map(x=>'<option value="'+esc(x.value)+'">'+esc(x.label)+'</option>').join("")}}
 (feature.fields||[]).filter(f=>f.type==="file"&&f.name==="audio_upload").forEach(f=>{const input=form.querySelector('[name="'+f.name+'"]'),wrap=input?.closest(".field");if(!input||!wrap)return;const btn=document.createElement("button");btn.type="button";btn.className="button small";btn.textContent="Record audio";wrap.append(btn);let recorder=null,stream=null,chunks=[];btn.addEventListener("click",async()=>{try{if(recorder&&recorder.state==="recording"){recorder.stop();btn.textContent="Preparing recording…";return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Audio recording is not supported in this browser.");stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});const file=new File([blob],"family-oral-history.webm",{type:blob.type});const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;btn.textContent="Recording ready — record again";status.textContent="Recording ready to upload with this family record."};recorder.start();btn.textContent="Stop recording"}catch(e){status.textContent=e.message;status.className="table-note error"}})});const status=document.createElement("p");status.className="table-note";
 const list=document.createElement("div");list.className="record-list";list.innerHTML='<div class="empty">Loading records…</div>';
-card.append(form,status,list);
+card.append(form,status);if(!feature.hideList)card.append(list);
 const refresh=async()=>{
+if(feature.hideList)return;
 const {data,error}=await client.from(feature.table).select("*").eq("family_id",state.family.id).order(feature.orderBy||"created_at",{ascending:false}).limit(50);
 if(error){list.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return}
 const rows=data||[];const cards=await Promise.all(rows.map(async row=>{const title=row[feature.titleField||"title"]||row.name||row.item_name||row.full_name||row.file_name||row.task_title||row.gift_idea||row.activity_type||"Family record";const detail=(feature.summaryFields||["description","body","notes","story","details","destination","category","status","caption"]).map(k=>row[k]).filter(Boolean).slice(0,2).join(" · ");let media="";const addMedia=async(bucket,path,kind)=>{if(!path)return "";let url=path;if(!/^https?:\/\//i.test(path)){const signed=await client.storage.from(bucket).createSignedUrl(path,3600);if(signed.error)return "";url=signed.data.signedUrl}if(kind==="audio")return '<audio controls preload="none" src="'+esc(url)+'"></audio>';if(kind==="video")return '<video controls preload="metadata" src="'+esc(url)+'" style="max-width:100%;max-height:240px;border-radius:10px"></video>';return '<img loading="lazy" src="'+esc(url)+'" alt="'+esc(title)+'" style="max-width:220px;max-height:180px;object-fit:cover;border-radius:10px">'};if(feature.table==="family_archive_media")media=await addMedia("family-memories",row.file_path,(row.mime_type||"").startsWith("video/")?"video":"image");if(feature.table==="family_memories"){media=await addMedia("family-memories",row.photo_path,(row.media_mime_type||"").startsWith("video/")?"video":"image");media+=await addMedia("family-memories",row.recording_path,"audio")}if(feature.table==="family_oral_histories")media=await addMedia("family-memories",row.audio_url,"audio");if(feature.table==="family_messages"||feature.table==="family_direct_messages")media=await addMedia("family-communication",row.attachment_path,row.message_type==="voice"?"audio":"image");if(feature.table==="family_documents"&&row.storage_path){const signed=await client.storage.from("family-documents").createSignedUrl(row.storage_path,3600);if(!signed.error)media='<a class="button small" target="_blank" rel="noopener" href="'+esc(signed.data.signedUrl)+'">Open secure document · '+esc(row.file_name||"file")+'</a>'}return '<article class="record"><div><strong>'+esc(title)+'</strong><p>'+esc(detail)+'</p>'+media+'<span class="record-meta">'+(row.created_at?new Date(row.created_at).toLocaleDateString():"Family record")+'</span></div><div class="record-actions">'+(feature.allowDelete!==false?'<button class="button small danger" type="button" data-delete="'+esc(row.id)+'" data-path1="'+esc(row.file_path||row.storage_path||row.photo_path||row.audio_url||row.attachment_path||row.recording_path||"")+'" data-path2="'+esc(row.recording_path||"")+'" data-bucket="'+(feature.table==="family_documents"?"family-documents":(feature.table==="family_messages"||feature.table==="family_direct_messages"?"family-communication":"family-memories"))+'">Delete</button>':"")+'</div></article>'}));list.innerHTML=cards.join("")||'<div class="empty">Nothing here yet. Add the first family record above.</div>';
@@ -150,7 +196,20 @@ const auto=feature.auto||{};Object.entries(auto).forEach(([k,v])=>{payload[k]=v=
 if(feature.userField&&!payload[feature.userField])payload[feature.userField]=state.user.id;
 if(feature.createdBy!==false&&!payload.created_by&&feature.table!=="family_members")payload.created_by=state.user.id;
 if(feature.table==="family_member_profiles"){payload.user_id=state.user.id;delete payload.created_by}
-let result;if(feature.table==="family_member_profiles")result=await client.from(feature.table).upsert(payload,{onConflict:"family_id,user_id"});else result=await client.from(feature.table).insert(payload);
+if(feature.table==="family_history_people"){
+if(!payload.display_name)payload.display_name=payload.full_name;
+if(payload.death_date)payload.is_living=false;
+if(payload.is_living===undefined)payload.is_living=true;
+const {data:existingPeople,error:duplicateError}=await client.from("family_history_people").select("id,full_name,birth_date,linked_member_user_id").eq("family_id",state.family.id).limit(500);
+if(duplicateError)throw duplicateError;
+const normalized=s=>String(s||"").trim().toLocaleLowerCase().replace(/\\s+/g," ");
+const duplicate=(existingPeople||[]).find(p=>normalized(p.full_name)===normalized(payload.full_name)&&String(p.birth_date||"")===String(payload.birth_date||"")&&(!payload.linked_member_user_id||p.linked_member_user_id!==payload.linked_member_user_id));
+if(duplicate&&!confirm("A person with this same name and birth date is already in the family tree. Are you sure this is a different person and you want to add another record?"))throw new Error("Save cancelled to avoid creating a possible duplicate person.");
+}
+let result;
+if(feature.table==="family_member_profiles")result=await client.from(feature.table).upsert(payload,{onConflict:"family_id,user_id"});
+else if(feature.upsertConflict)result=await client.from(feature.table).upsert(payload,{onConflict:feature.upsertConflict});
+else result=await client.from(feature.table).insert(payload);
 if(result.error)throw result.error;
 form.reset();status.textContent="Saved successfully.";status.className="table-note success";toast("Family record saved.");refresh();
 }catch(error){for(const file of uploaded)await client.storage.from(file.bucket).remove([file.path]);status.textContent=error.message||"Unable to save this record.";status.className="table-note error"}
