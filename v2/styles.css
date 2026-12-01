@@ -174,3 +174,19 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
 @media(max-width:950px){.module-hero-aside{display:none}.module-page .module-sidebar{position:static}.module-page .feature-layout{grid-template-columns:1fr 260px}}
 @media(max-width:700px){.module-hero{min-height:240px;padding:27px 22px;margin-top:15px}.module-hero h1{font-size:38px}.module-hero .hero-motto{font-size:8px;line-height:1.7}.module-page .feature-layout{grid-template-columns:1fr}.module-page .module-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.module-page .module-sidebar .module-side-card:first-child{grid-column:1/-1}.tree-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.tree-level-people{justify-content:flex-start}.tree-couple{width:100%;justify-content:center}.tree-node{width:min(160px,calc(50vw - 42px))}.heritage-visual{padding:15px}}
 @media(max-width:420px){.module-page .module-sidebar{grid-template-columns:1fr}.module-page .module-sidebar .module-side-card:first-child{grid-column:auto}.module-hero h1{font-size:32px}.module-version{display:block;width:max-content;margin:7px 0 0}}
+
+/* Riehle Family 3.0B — personal chore board and heritage onboarding */
+.module-hero-chores{background:linear-gradient(115deg,rgba(8,18,17,.96),rgba(24,43,37,.82)),url("../../assets/riehle-family-crest.jpg") center/cover}
+.chore-dashboard .record{align-items:center}
+.my-chore-record.is-done{opacity:.72}
+.my-chore-record.is-done>div>strong{text-decoration:line-through}
+.chore-complete-control{display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:700;cursor:pointer}
+.chore-complete-control input{width:20px;height:20px;accent-color:var(--accent,#c5a15a)}
+.chore-toolbar{justify-content:flex-start;align-items:center;margin:18px 0}
+.chore-toolbar input{max-width:190px}
+.heritage-start{padding:22px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:16px;background:rgba(255,255,255,.035);margin:14px 0}
+.heritage-start h3{margin-top:0}
+.heritage-start ol{padding-left:22px;line-height:1.8}
+.heritage-start li{margin:7px 0}
+.heritage-start.compact{font-size:.95rem}
+@media(max-width:700px){.my-chore-record{align-items:flex-start;flex-direction:column}.chore-complete-control{padding-top:8px}.chore-toolbar{flex-wrap:wrap}}
