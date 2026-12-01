@@ -107,6 +107,29 @@ async function createFamily(e){e.preventDefault();const name=$("#new-family-name
 async function createInvite(e){e.preventDefault();if(state.role!=="owner"){toast("Only the family owner can invite members.",true);return}try{const {data,error}=await client.rpc("create_family_name_invitation",{p_family_id:state.family.id,p_display_name:$("#invite-display-name").value.trim(),p_role:$("#invite-role").value});if(error)throw error;const url=location.origin+location.pathname.replace(/hub\.html$/,"login.html")+"#invite="+data;$("#invite-result").innerHTML='<p class="success">Invitation created. Send this private link to the relative:</p><input readonly value="'+esc(url)+'"><button class="button small" id="copy-invite">Copy invitation link</button>';$("#copy-invite").addEventListener("click",()=>navigator.clipboard.writeText(url));toast("Invitation created.")}catch(err){toast(err.message,true)}}
 async function saveFamilyName(){if(!["owner","admin"].includes(state.role)){toast("Administrator access required.",true);return}const name=$("#family-name-edit").value.trim();if(!name)return;const {error}=await client.from("families").update({name}).eq("id",state.family.id);if(error)toast(error.message,true);else{toast("Family name updated.");$("#family-name").textContent=name}}
 function renderFamilySwitcher(){const s=$("#family-switcher");s.innerHTML=state.families.map(x=>'<option value="'+esc(x.family.id)+'">'+esc(x.family.name)+'</option>').join("");s.value=state.family.id;s.addEventListener("change",()=>{localStorage.setItem("riehle-family-v2",s.value);location.reload()})}
+function localDate(d=new Date()){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+function weekStart(value){const d=new Date(value+"T12:00:00");const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return localDate(d)}
+function dateBounds(date){const start=new Date(date+"T00:00:00");const end=new Date(start);end.setDate(end.getDate()+1);return [start.toISOString(),end.toISOString()]}
+async function loadPlanningCenter(){
+const root=$("#planning-center");if(!root||!state.family||!state.user)return;
+root.querySelectorAll("[data-default-today]").forEach(el=>{if(!el.value)el.value=localDate()});
+const today=localDate(),week=weekStart(today),weekEnd=new Date(week+"T12:00:00");weekEnd.setDate(weekEnd.getDate()+7);const endDate=localDate(weekEnd);
+const [taskResult,journalResult,mealResult]=await Promise.all([
+client.from("family_reminders").select("*").eq("family_id",state.family.id).eq("user_id",state.user.id).gte("remind_at",new Date(week+"T00:00:00").toISOString()).lt("remind_at",new Date(endDate+"T00:00:00").toISOString()).order("remind_at"),
+client.from("family_journals").select("id,title,body,entry_date,created_at,updated_at").eq("family_id",state.family.id).eq("author_id",state.user.id).eq("visibility","private").order("entry_date",{ascending:false}).limit(12),
+client.from("family_meal_plans").select("*").eq("family_id",state.family.id).gte("plan_date",week).lt("plan_date",endDate).order("plan_date").order("meal_type")
+]);
+for(const r of [taskResult,journalResult,mealResult])if(r.error)throw r.error;
+const tasks=taskResult.data||[],journals=journalResult.data||[],meals=mealResult.data||[];
+const taskHtml=(items)=>items.length?items.map(t=>'<article class="planning-item '+(t.completed_at?"is-done":"")+'"><label class="planning-check"><input type="checkbox" data-task-done="'+esc(t.id)+'" '+(t.completed_at?"checked":"")+'><span><strong>'+esc(t.title)+'</strong><small>'+new Date(t.remind_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</small>'+(t.details?'<small>'+esc(t.details)+'</small>':"")+'</span></label><button class="button small danger" type="button" data-task-delete="'+esc(t.id)+'" aria-label="Delete task">×</button></article>').join(""):'<div class="empty">Nothing planned here yet. Add a task above.</div>';
+const dailyDate=root.querySelector('[data-plan-form="daily"] [name="date"]')?.value||today;
+const [dayStart,dayEnd]=dateBounds(dailyDate);
+root.querySelector('[data-plan-list="daily"]').innerHTML='<div class="planning-list-head">'+new Date(dailyDate+"T12:00:00").toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})+'</div>'+taskHtml(tasks.filter(t=>t.remind_at>=dayStart&&t.remind_at<dayEnd));
+root.querySelector('[data-plan-list="weekly"]').innerHTML='<div class="planning-list-head">'+new Date(week+"T12:00:00").toLocaleDateString([], {month:"short",day:"numeric"})+' – '+new Date(endDate+"T12:00:00").toLocaleDateString([], {month:"short",day:"numeric"})+'</div>'+taskHtml(tasks);
+root.querySelector('[data-journal-list]').innerHTML=journals.length?journals.map(j=>'<article class="planning-item journal-item"><div><strong>'+esc(j.title||"Journal entry")+'</strong><small>'+new Date(j.entry_date+"T12:00:00").toLocaleDateString()+'</small><p>'+esc(j.body).replace(/\n/g,"<br>")+'</p></div><div class="record-actions"><button class="button small" type="button" data-journal-edit="'+esc(j.id)+'">Edit</button><button class="button small danger" type="button" data-journal-delete="'+esc(j.id)+'">Delete</button></div></article>').join(""):'<div class="empty">Your private journal is ready for your first entry.</div>';
+const mealGroups=["Breakfast","Lunch","Dinner","Snack"];
+root.querySelector('[data-meal-list]').innerHTML=meals.length?mealGroups.map(type=>{const rows=meals.filter(m=>m.meal_type.toLowerCase()===type.toLowerCase());return rows.length?'<div class="planning-list-head">'+type+'</div>'+rows.map(m=>'<article class="planning-item"><div><strong>'+esc(m.title)+'</strong><small>'+new Date(m.plan_date+"T12:00:00").toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})+'</small>'+(m.notes?'<small>'+esc(m.notes)+'</small>':"")+(m.recipe_url?'<small><a href="'+esc(m.recipe_url)+'" target="_blank" rel="noopener">Recipe</a></small>':"")+'</div><button class="button small danger" type="button" data-meal-delete="'+esc(m.id)+'">×</button></article>').join(""):""}).join(""):'<div class="empty">No meals planned for this week yet.</div>';
+}
 async function loadDashboard(){
 const queries=["family_members","family_events","family_goals","family_announcements","family_memories","family_chores"];
 const results=await Promise.all(queries.map(t=>client.from(t).select("*",{count:"exact",head:true}).eq("family_id",state.family.id)));
@@ -115,6 +138,7 @@ results.forEach((r,i)=>{const el=$("#"+ids[i]);if(el)el.textContent=r.count??"�
 const {data:activity}=await client.from("family_activity_log").select("activity_type,summary,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(8);const activityBox=$("#recent-activity");if(activityBox)activityBox.innerHTML=(activity||[]).map(x=>'<article class="record"><div><strong>'+esc(x.summary)+'</strong><p>'+esc(x.activity_type)+' · '+new Date(x.created_at).toLocaleString()+'</p></div></article>').join("")||'<div class="empty">Family activity will appear here.</div>';
 const {data:news}=await client.from("family_announcements").select("id,title,body,priority,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(5);
 const box=$("#recent-news");if(box)box.innerHTML=(news||[]).map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.body)+'</p><span class="record-meta">'+esc(x.priority)+' · '+new Date(x.created_at).toLocaleDateString()+'</span></div></article>').join("")||'<div class="empty">No family announcements yet.</div>';
+await loadPlanningCenter();
 }
 async function loadModulePage(moduleId){
 if(moduleId==="search"){loadUniversalSearch();return}
@@ -368,6 +392,33 @@ form.reset();delete form.dataset.editingId;const saveButton=form.querySelector('
 });
 await refresh();return card
 }
+
+document.addEventListener("submit",async e=>{
+const root=$("#planning-center");if(!root||!root.contains(e.target))return;
+const form=e.target;
+try{
+if(form.matches("[data-plan-form]")){e.preventDefault();const fd=new FormData(form),date=fd.get("date"),time=fd.get("time")||"09:00";const remindAt=new Date(date+"T"+time+":00");if(Number.isNaN(remindAt.getTime()))throw new Error("Choose a valid task date and time.");const {error}=await client.from("family_reminders").insert({family_id:state.family.id,user_id:state.user.id,title:String(fd.get("title")).trim(),details:fd.get("details")||"",remind_at:remindAt.toISOString()});if(error)throw error;form.elements.title.value="";form.elements.details.value="";toast("Planner task saved.");await loadPlanningCenter()}
+else if(form.matches("[data-journal-form]")){e.preventDefault();const fd=new FormData(form),payload={family_id:state.family.id,author_id:state.user.id,title:String(fd.get("title")||"").trim(),body:String(fd.get("body")||"").trim(),entry_date:fd.get("entry_date"),visibility:"private"};if(!payload.body)throw new Error("Write something before saving your journal entry.");const editingId=form.dataset.editingId;if(editingId){const {error}=await client.from("family_journals").update({...payload,updated_at:new Date().toISOString()}).eq("id",editingId).eq("author_id",state.user.id);if(error)throw error;delete form.dataset.editingId}else{const {error}=await client.from("family_journals").insert(payload);if(error)throw error;}form.reset();form.querySelector("[data-default-today]").value=localDate();toast("Private journal entry saved.");await loadPlanningCenter()}
+else if(form.matches("[data-meal-form]")){e.preventDefault();const fd=new FormData(form),payload={family_id:state.family.id,created_by:state.user.id,title:String(fd.get("title")).trim(),plan_date:fd.get("plan_date"),meal_type:fd.get("meal_type"),recipe_url:fd.get("recipe_url")||null,notes:fd.get("notes")||""};const {error}=await client.from("family_meal_plans").insert(payload);if(error)throw error;form.reset();form.querySelector('[name="plan_date"]').value=localDate();toast("Meal added to the family plan.");await loadPlanningCenter()}
+}catch(error){toast(error.message||"Unable to save this item.",true)}
+});
+document.addEventListener("change",async e=>{
+const root=$("#planning-center");if(!root||!root.contains(e.target))return;
+try{
+if(e.target.matches('[data-plan-form="daily"] [name="date"]'))await loadPlanningCenter();
+if(e.target.matches("[data-task-done]")){const id=e.target.dataset.taskDone,completed_at=e.target.checked?new Date().toISOString():null;const {error}=await client.from("family_reminders").update({completed_at,updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",state.user.id);if(error)throw error;await loadPlanningCenter()}
+}catch(error){toast(error.message,true);await loadPlanningCenter()}
+});
+document.addEventListener("click",async e=>{
+const root=$("#planning-center");if(!root||!root.contains(e.target))return;
+const task=e.target.closest("[data-task-delete]"),journalDel=e.target.closest("[data-journal-delete]"),meal=e.target.closest("[data-meal-delete]"),journalEdit=e.target.closest("[data-journal-edit]");
+try{
+if(task){const {error}=await client.from("family_reminders").delete().eq("id",task.dataset.taskDelete).eq("user_id",state.user.id);if(error)throw error;toast("Planner task deleted.");await loadPlanningCenter()}
+if(journalDel){if(!confirm("Delete this private journal entry?"))return;const {error}=await client.from("family_journals").delete().eq("id",journalDel.dataset.journalDelete).eq("author_id",state.user.id);if(error)throw error;toast("Journal entry deleted.");await loadPlanningCenter()}
+if(meal){if(!confirm("Remove this meal from the family plan?"))return;const {error}=await client.from("family_meal_plans").delete().eq("id",meal.dataset.mealDelete).eq("created_by",state.user.id);if(error)throw error;toast("Meal removed.");await loadPlanningCenter()}
+if(journalEdit){const {data,error}=await client.from("family_journals").select("id,title,body,entry_date").eq("id",journalEdit.dataset.journalEdit).eq("author_id",state.user.id).eq("visibility","private").single();if(error)throw error;const form=root.querySelector("[data-journal-form]");form.elements.title.value=data.title||"";form.elements.entry_date.value=data.entry_date;form.elements.body.value=data.body;form.dataset.editingId=data.id;let btn=form.querySelector('[type="submit"]');btn.textContent="Update private entry";form.scrollIntoView({behavior:"smooth",block:"center"});}
+}catch(error){toast(error.message||"Unable to complete this action.",true)}
+});
 document.addEventListener("DOMContentLoaded",()=>boot().catch(e=>{toast(e.message||"Unable to start the family hub.",true);const main=document.querySelector("main");if(main){let box=document.getElementById("startup-error");if(!box){box=document.createElement("section");box.id="startup-error";box.className="notice error";main.prepend(box)}box.innerHTML="<strong>Family site could not finish loading.</strong><p>"+esc(e.message||"Unexpected startup error.")+"</p><button class=\"button small\" type=\"button\" onclick=\"location.reload()\">Reload page</button>"}}));
 window.RiehleV2={client,state,setTheme,toast};
 })();
