@@ -113,9 +113,9 @@ function dateBounds(date){const start=new Date(date+"T00:00:00");const end=new D
 async function loadPlanningCenter(){
 const root=$("#planning-center");if(!root||!state.family||!state.user)return;
 root.querySelectorAll("[data-default-today]").forEach(el=>{if(!el.value)el.value=localDate()});
-const today=localDate(),week=weekStart(today),weekEnd=new Date(week+"T12:00:00");weekEnd.setDate(weekEnd.getDate()+7);const endDate=localDate(weekEnd);
+const today=localDate(),weeklyDate=root.querySelector('[data-plan-form="weekly"] [name="date"]')?.value||today,week=weekStart(weeklyDate),weekEnd=new Date(week+"T12:00:00");weekEnd.setDate(weekEnd.getDate()+7);const endDate=localDate(weekEnd);
 const [taskResult,journalResult,mealResult]=await Promise.all([
-client.from("family_reminders").select("*").eq("family_id",state.family.id).eq("user_id",state.user.id).gte("remind_at",new Date(week+"T00:00:00").toISOString()).lt("remind_at",new Date(endDate+"T00:00:00").toISOString()).order("remind_at"),
+client.from("family_reminders").select("*").eq("family_id",state.family.id).eq("user_id",state.user.id).order("remind_at").limit(500),
 client.from("family_journals").select("id,title,body,entry_date,created_at,updated_at").eq("family_id",state.family.id).eq("author_id",state.user.id).eq("visibility","private").order("entry_date",{ascending:false}).limit(12),
 client.from("family_meal_plans").select("*").eq("family_id",state.family.id).gte("plan_date",week).lt("plan_date",endDate).order("plan_date").order("meal_type")
 ]);
@@ -405,7 +405,7 @@ else if(form.matches("[data-meal-form]")){e.preventDefault();const fd=new FormDa
 document.addEventListener("change",async e=>{
 const root=$("#planning-center");if(!root||!root.contains(e.target))return;
 try{
-if(e.target.matches('[data-plan-form="daily"] [name="date"]'))await loadPlanningCenter();
+if(e.target.matches('[data-plan-form="daily"] [name="date"]')||e.target.matches('[data-plan-form="weekly"] [name="date"]'))await loadPlanningCenter();
 if(e.target.matches("[data-task-done]")){const id=e.target.dataset.taskDone,completed_at=e.target.checked?new Date().toISOString():null;const {error}=await client.from("family_reminders").update({completed_at,updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",state.user.id);if(error)throw error;await loadPlanningCenter()}
 }catch(error){toast(error.message,true);await loadPlanningCenter()}
 });
