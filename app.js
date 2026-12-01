@@ -80,7 +80,7 @@
     await loadPhase3();
     $("care-date").value=localToday(); $("wellness-date").value=localToday();
     await loadPhase4();
-    await loadPhase3D();
+    await loadPhase3D(); await loadPhase3K();
     await loadPhase5();
     await loadPhase6();
     await loadPhase7();
@@ -111,7 +111,7 @@
       await loadPhase3();
       $("care-date").value=localToday(); $("wellness-date").value=localToday();
       await loadPhase4();
-      await loadPhase3D();
+      await loadPhase3D(); await loadPhase3K();
       await loadPhase5();
       await loadPhase6();
       await loadPhase7();
