@@ -482,10 +482,12 @@
   async function loadPhase4(){
     if(!activeFamily)return;
     const fid=activeFamily.id;
-    const [members,rewards,memories,homeTasks,trips,pets,maintenance,assets,utilities,petHealth,petSchedules,petSupplies,petExpenses]=await Promise.all([
+    const [members,rewards,memories,historyPeople,homeTasks,trips,pets,maintenance,assets,utilities,petHealth,petSchedules,petSupplies,petExpenses]=await Promise.all([
       client.from("family_members").select("user_id,display_name,role").eq("family_id",fid).eq("status","active").order("display_name"),
       client.from("family_achievements").select("id,member_id,title,description,points,achievement_type,awarded_at,awarded_by").eq("family_id",fid).order("awarded_at",{ascending:false}).limit(50),
-      client.from("family_memories").select("id,title,story,memory_date,photo_path,created_by,created_at").eq("family_id",fid).order("memory_date",{ascending:false}).limit(40),
+      client.from("family_memories").select("id,title,story,memory_date,photo_path,media_mime_type,story_type,person_id,recording_path,recording_mime_type,created_by,created_at").eq("family_id",fid).order("memory_date",{ascending:false}).limit(60),
+      client.from("family_history_people").select("id,full_name,display_name").eq("family_id",fid).order("full_name"),
+
       client.from("family_home_tasks").select("id,title,details,category,assigned_to,due_date,status,created_by").eq("family_id",fid).neq("status","completed").order("due_date",{ascending:true}).limit(50),
       client.from("family_trips").select("id,title,destination,starts_on,ends_on,estimated_budget,status,notes,created_by").eq("family_id",fid).order("starts_on",{ascending:true}).limit(30),
       client.from("family_pets").select("id,name,species,breed,birthday,veterinarian,vet_phone,care_notes,photo_url,sex,weight,microchip_id,emergency_instructions,created_by").eq("family_id",fid).order("name"),
@@ -497,7 +499,8 @@
       client.from("family_pet_supplies").select("*").eq("family_id",fid).order("created_at",{ascending:false}),
       client.from("family_pet_expenses").select("*").eq("family_id",fid).order("expense_date",{ascending:false})
     ]);
-    for(const r of [members,rewards,memories,homeTasks,trips,pets,maintenance,assets,utilities,petHealth,petSchedules,petSupplies,petExpenses])if(r.error)throw r.error;
+    for(const r of [members,rewards,memories,historyPeople,homeTasks,trips,pets,maintenance,assets,utilities,petHealth,petSchedules,petSupplies,petExpenses])if(r.error)throw r.error;
+    if($("memory-person"))$("memory-person").innerHTML='<option value="">Family-wide story</option>'+historyPeople.data.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name||p.full_name)+'</option>').join("");
     const memberName=id=>members.data.find(m=>m.user_id===id)?.display_name||"Family member";
     const canManage=["owner","admin","adult"].includes(activeFamily.role);
     $("reward-member").innerHTML=members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
@@ -511,9 +514,12 @@
       rewards.data.map(x=>'<div class="household-item"><div class="household-item-main"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(memberName(x.member_id))+' · '+escapeHtml(x.achievement_type)+' · '+x.points+' points · '+escapeHtml(niceDate(x.awarded_at))+'</small>'+(x.description?'<p>'+escapeHtml(x.description)+'</p>':'')+'</div>'+(canManage?'<button type="button" class="text-button small-button" data-delete-reward="'+escapeHtml(x.id)+'">Remove</button>':'')+'</div>').join("")||'<p class="muted">Achievements will appear here as your family celebrates wins.</p>';
     $("memory-count").textContent=memories.data.length+" memories";
     const memoryCards=await Promise.all(memories.data.map(async x=>{
-      let imageUrl="";
-      if(x.photo_path){const {data,error}=await client.storage.from("family-memories").createSignedUrl(x.photo_path,3600);if(!error)imageUrl=data.signedUrl;}
-      return '<article class="memory-card">'+(imageUrl?'<img src="'+escapeHtml(imageUrl)+'" alt="'+escapeHtml(x.title)+'" loading="lazy">':'')+'<div class="memory-card-copy"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.memory_date||niceDate(x.created_at))+'</small>'+(x.story?'<p>'+escapeHtml(x.story)+'</p>':'')+(x.created_by===user.id||canManage?'<button type="button" class="text-button small-button" data-delete-memory="'+escapeHtml(x.id)+'" data-photo-path="'+escapeHtml(x.photo_path||"")+'">Delete memory</button>':'')+'</div></article>';
+      let mediaUrl="",recordingUrl="";
+      if(x.photo_path){const {data,error}=await client.storage.from("family-memories").createSignedUrl(x.photo_path,3600);if(!error)mediaUrl=data.signedUrl;}
+      if(x.recording_path){const {data,error}=await client.storage.from("family-memories").createSignedUrl(x.recording_path,3600);if(!error)recordingUrl=data.signedUrl;}
+      const person=historyPeople.data.find(p=>p.id===x.person_id),kind=({memory:"Family memory",childhood:"Childhood story",tradition:"Family tradition",interview:"Recorded interview",milestone:"Life milestone",remembrance:"In remembrance"})[x.story_type]||"Family memory";
+      const media=mediaUrl?(x.media_mime_type?.startsWith("video/")?'<video controls preload="metadata" src="'+escapeHtml(mediaUrl)+'"></video>':'<img src="'+escapeHtml(mediaUrl)+'" alt="'+escapeHtml(x.title)+'" loading="lazy">'):"";
+      return '<article class="memory-card phase3g-memory-card">'+media+'<div class="memory-card-copy"><span class="phase3g-kind">'+escapeHtml(kind)+'</span><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.memory_date||niceDate(x.created_at))+(person?' · '+escapeHtml(person.display_name||person.full_name):' · Family-wide')+'</small>'+(x.story?'<p>'+escapeHtml(x.story)+'</p>':'')+(recordingUrl?'<audio controls preload="none" src="'+escapeHtml(recordingUrl)+'"></audio><small>Audio recording</small>':'')+(x.created_by===user.id||canManage?'<button type="button" class="text-button small-button" data-delete-memory="'+escapeHtml(x.id)+'" data-photo-path="'+escapeHtml(x.photo_path||"")+'" data-recording-path="'+escapeHtml(x.recording_path||"")+'">Delete memory</button>':'')+'</div></article>';
     }));
     $("memory-list").innerHTML=memoryCards.join("")||'<p class="muted">Your family album is ready for its first memory.</p>';
     $("home-task-count").textContent=homeTasks.data.length+" open";
@@ -560,20 +566,16 @@
     }catch(err){fail(err);}
   });
   $("memory-form").addEventListener("submit",async e=>{
-    e.preventDefault();let photoPath=null;
+    e.preventDefault();let photoPath=null,recordingPath=null;
     try{
-      const file=$("memory-photo").files[0];
-      if(file){
-        if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))throw new Error("Choose a JPG, PNG, WebP or GIF image.");
-        if(file.size>8*1024*1024)throw new Error("Photo must be 8 MB or smaller.");
-        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-        photoPath=activeFamily.id+"/"+user.id+"/"+crypto.randomUUID()+"-"+safeName;
-        const {error:uploadError}=await client.storage.from("family-memories").upload(photoPath,file,{contentType:file.type,upsert:false});
-        if(uploadError)throw uploadError;
-      }
-      const {error}=await client.from("family_memories").insert({family_id:activeFamily.id,title:$("memory-title").value.trim(),story:$("memory-story").value.trim(),memory_date:$("memory-date").value||null,photo_path:photoPath,created_by:user.id});
-      if(error){if(photoPath)await client.storage.from("family-memories").remove([photoPath]);throw error;}
-      e.target.reset();await loadPhase4();message("Memory saved to your private family album.");
+      const media=$("memory-photo").files[0],audio=$("memory-recording").files[0],allowedMedia=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"],allowedAudio=["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/webm","audio/x-m4a"];
+      const upload=async file=>{const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=activeFamily.id+"/"+user.id+"/"+crypto.randomUUID()+"-"+safeName;const {error}=await client.storage.from("family-memories").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return path;};
+      if(media){if(!allowedMedia.includes(media.type))throw new Error("Choose a supported photo or video file.");if(media.size>100*1024*1024)throw new Error("Photo or video must be 100 MB or smaller.");photoPath=await upload(media);}
+      if(audio){if(!allowedAudio.includes(audio.type))throw new Error("Choose a supported MP3, M4A, WAV, OGG or WebM audio file.");if(audio.size>100*1024*1024)throw new Error("Audio recording must be 100 MB or smaller.");recordingPath=await upload(audio);}
+      const payload={family_id:activeFamily.id,title:$("memory-title").value.trim(),story:$("memory-story").value.trim(),memory_date:$("memory-date").value||null,photo_path:photoPath,media_mime_type:media?.type||null,story_type:$("memory-type").value,person_id:$("memory-person").value||null,recording_path:recordingPath,recording_mime_type:audio?.type||null,created_by:user.id};
+      const {error}=await client.from("family_memories").insert(payload);
+      if(error){const paths=[photoPath,recordingPath].filter(Boolean);if(paths.length)await client.storage.from("family-memories").remove(paths);throw error;}
+      e.target.reset();await loadPhase4();message("Family story saved to the private collection.");
     }catch(err){fail(err);}
   });
   $("home-task-form").addEventListener("submit",async e=>{
@@ -648,7 +650,7 @@ $("phase25-activity-form").addEventListener("submit",async e=>{e.preventDefault(
     const reward=e.target.closest("[data-delete-reward]"),memory=e.target.closest("[data-delete-memory]"),home=e.target.closest("[data-home-complete]"),trip=e.target.closest("[data-delete-trip]"),pet=e.target.closest("[data-delete-pet]"),care=e.target.closest("[data-care-complete]"),maintDone=e.target.closest("[data-phase17-maint-done]"),maintDelete=e.target.closest("[data-phase17-maint-delete]"),assetDelete=e.target.closest("[data-phase17-asset-delete]"),utilityDelete=e.target.closest("[data-phase17-utility-delete]");
     try{
       if(reward){const {error}=await client.from("family_achievements").delete().eq("id",reward.dataset.deleteReward).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Achievement removed.");}
-      if(memory){const path=memory.dataset.photoPath;if(path){const {error}=await client.storage.from("family-memories").remove([path]);if(error)throw error;}const {error}=await client.from("family_memories").delete().eq("id",memory.dataset.deleteMemory).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Memory deleted.");}
+      if(memory){const paths=[memory.dataset.photoPath,memory.dataset.recordingPath].filter(Boolean);if(paths.length){const {error}=await client.storage.from("family-memories").remove(paths);if(error)throw error;}const {error}=await client.from("family_memories").delete().eq("id",memory.dataset.deleteMemory).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Family story deleted.");}
       if(home){const {error}=await client.from("family_home_tasks").update({status:"completed"}).eq("id",home.dataset.homeComplete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();message("Home task completed.");}
       if(maintDone){const {data,error}=await client.from("family_home_maintenance").select("id,next_due,interval_months").eq("id",maintDone.dataset.phase17MaintDone).eq("family_id",activeFamily.id).single();if(error)throw error;const base=new Date((data.next_due||localToday())+"T12:00:00");const day=base.getDate(),targetMonth=base.getMonth()+Number(data.interval_months);base.setDate(1);base.setMonth(targetMonth);const lastDay=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();base.setDate(Math.min(day,lastDay));const next=base.getFullYear()+"-"+String(base.getMonth()+1).padStart(2,"0")+"-"+String(base.getDate()).padStart(2,"0");const {error:updateError}=await client.from("family_home_maintenance").update({last_completed:localToday(),next_due:next}).eq("id",data.id).eq("family_id",activeFamily.id);if(updateError)throw updateError;await loadPhase4();message("Maintenance completed; next date scheduled.");}
       if(maintDelete){const {error}=await client.from("family_home_maintenance").delete().eq("id",maintDelete.dataset.phase17MaintDelete).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase4();}
