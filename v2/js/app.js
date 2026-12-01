@@ -92,7 +92,7 @@ const rows=chores.data||[],render=()=>{
 const count=rows.filter(x=>completed.has(x.id)).length;progress.textContent=count+" of "+rows.length+" chores completed today";
 list.innerHTML=rows.map(x=>{const isDone=completed.has(x.id),assignee=names.get(x.assigned_to)||"Anyone";return '<label class="daily-chore-row '+(isDone?"is-done":"")+'"><input type="checkbox" data-chore-id="'+esc(x.id)+'" '+(isDone?"checked":"")+'><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.category||"General")+' · '+esc(assignee)+(x.recurrence==="daily"?" · Every day":"")+'</small></span><span class="chore-state">'+(isDone?"Completed":"To do")+'</span></label>'}).join("")||'<div class="empty">No chores scheduled for today yet. Add a chore in the Chores & cleaning section above.</div>';
 list.querySelectorAll("[data-chore-id]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.choreId;input.disabled=true;try{if(input.checked){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:today,completed_by:state.user.id});if(error)throw error;completed.set(id,{completed_by:state.user.id})}else{const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",today);if(error)throw error;completed.delete(id)}render()}catch(e){input.checked=!input.checked;toast(e.message,true);input.disabled=false}}))
-};render();
+};window.__refreshDailyChores=render;render();
 }
 async function renderWeeklyDinners(){
 const area=$("#module-area");if(!area)return;
@@ -114,7 +114,7 @@ const names=new Map((members.data||[]).map(x=>[x.user_id,x.display_name]));
 grid.innerHTML=dates.map(d=>{const key=fmt(d),entry=(meals.data||[]).find(x=>x.plan_date===key);return '<article class="dinner-day"><div class="dinner-day-name">'+d.toLocaleDateString(undefined,{weekday:"long"})+'</div><div class="dinner-date">'+d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</div>'+(entry?'<strong>'+esc(entry.title)+'</strong><span class="dinner-cook">Cooking: '+esc(names.get(entry.cook_user_id)||"Not assigned")+'</span>'+(entry.notes?'<p>'+esc(entry.notes)+'</p>':''):'<div class="dinner-empty">No dinner planned</div>')+'</article>'}).join("");
 };
 card.querySelector("#dinner-prev").addEventListener("click",()=>{offset--;render()});card.querySelector("#dinner-next").addEventListener("click",()=>{offset++;render()});
-await render();
+window.__refreshDinnerWeek=render;await render();
 }
 async function loadFamilyCalendar(){
 const grid=$("#family-calendar-grid"),label=$("#calendar-month-label");if(!grid||!label)return;
@@ -231,7 +231,7 @@ if(feature.createdBy!==false&&!payload.created_by&&feature.table!=="family_membe
 if(feature.table==="family_member_profiles"){payload.user_id=state.user.id;delete payload.created_by}
 let result;if(feature.table==="family_member_profiles")result=await client.from(feature.table).upsert(payload,{onConflict:"family_id,user_id"});else result=await client.from(feature.table).insert(payload);
 if(result.error)throw result.error;
-form.reset();status.textContent="Saved successfully.";status.className="table-note success";toast("Family record saved.");refresh();
+form.reset();status.textContent="Saved successfully.";status.className="table-note success";toast("Family record saved.");refresh();if(feature.table==="family_chores")window.__refreshDailyChores?.();if(feature.table==="family_meal_plans")window.__refreshDinnerWeek?.();
 }catch(error){for(const file of uploaded)await client.storage.from(file.bucket).remove([file.path]);status.textContent=error.message||"Unable to save this record.";status.className="table-note error"}
 });
 await refresh();return card
