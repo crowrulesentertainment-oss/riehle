@@ -62,6 +62,15 @@ if(desktop)desktop.innerHTML=items.map(([id,icon,label,file])=>'<a href="'+(file
 const mobile=$(".mobile-nav");
 if(mobile)mobile.innerHTML=items.map(([id,icon,label,file])=>'<a href="'+(file?pageUrl(file):homeUrl)+'" data-nav-module="'+id+'"'+(id===active?' aria-current="page" class="active"':'')+'><span>'+icon+'</span>'+label+'</a>').join("");
 }
+
+function withLoadTimeout(promise,label,ms=15000){
+let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" is taking too long. Check your connection and family access, then reload.")),ms)})]).finally(()=>clearTimeout(timer));
+}
+function showLoadError(target,error,label="This section"){
+if(!target)return;
+target.innerHTML='<div class="notice error"><strong>'+esc(label+' could not finish loading.')+'</strong><p>'+esc(error?.message||"Unexpected loading error.")+'</p><button class="button small" type="button" data-retry-load>Try again</button></div>';
+target.querySelector("[data-retry-load]")?.addEventListener("click",()=>location.reload());
+}
 function setTheme(value){const v=value==="tacoma"?"tacoma":"pnw";document.body.dataset.theme=v;localStorage.setItem("riehle-theme-v2",v);const s=$("#theme-select");if(s)s.value=v}
 function memberEmail(name){const x=slug(name);if(x.length<2||x.length>40)throw new Error("Enter the family login name shown in your invitation.");return x+"@members.riehle.invalid"}
 function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
@@ -70,9 +79,9 @@ themeInit();
 renderGlobalNavigation();
 if($("#auth-form"))initAuth();
 if($("#create-family-form"))$("#create-family-form").addEventListener("submit",createFamily);
-const {data:{user}}=await client.auth.getUser();state.user=user;
+const authResult=await withLoadTimeout(client.auth.getUser(),"Family sign-in check",15000);const user=authResult.data.user;state.user=user;
 if(!user){if(document.body.dataset.protected==="true")location.href=(location.pathname.includes("/pages/")?"../login.html":"./login.html");return}
-const {data,error}=await client.from("family_members").select("id,family_id,user_id,display_name,role,status,families(id,name,timezone)").eq("user_id",user.id).eq("status","active");
+const {data,error}=await withLoadTimeout(client.from("family_members").select("id,family_id,user_id,display_name,role,status,families(id,name,timezone)").eq("user_id",user.id).eq("status","active"),"Loading your family membership",15000);
 if(error){toast(error.message,true);return}
 state.families=(data||[]).map(r=>({member:r,family:r.families})).filter(x=>x.family);
 if(!state.families.length){if($("#no-family"))$("#no-family").classList.remove("hidden");return}
@@ -83,8 +92,8 @@ localStorage.setItem("riehle-family-v2",state.family.id);
 if($("#member-name"))$("#member-name").textContent=state.member.display_name;
 if($("#family-name"))$("#family-name").textContent=state.family.name;
 if($("#family-switcher"))renderFamilySwitcher();
-if($("#dashboard-root"))loadDashboard();
-if(document.body.dataset.module){if(document.body.dataset.module==="archive"&&window.RiehleArchive)window.RiehleArchive.init({client,state,getFamilyMediaUrl,mediaRequest,toast,esc});else loadModulePage(document.body.dataset.module);if(document.body.dataset.module==="heritage"){loadFamilyTree();loadFamilyMap()}if(document.body.dataset.module==="calendar")loadFamilyCalendar()}
+if($("#dashboard-root"))loadDashboard().catch(e=>{showLoadError($("#recent-news"),e,"Family dashboard");showLoadError($("#recent-activity"),e,"Family activity")});
+if(document.body.dataset.module){if(document.body.dataset.module==="archive"&&window.RiehleArchive)window.RiehleArchive.init({client,state,getFamilyMediaUrl,mediaRequest,toast,esc});else loadModulePage(document.body.dataset.module).catch(e=>showLoadError($("#module-area"),e,"Family page"));if(document.body.dataset.module==="heritage"){loadFamilyTree().catch(e=>showLoadError($("#family-tree-list"),e,"Family tree"));loadFamilyMap().catch(e=>showLoadError($("#family-map"),e,"Family map"))}if(document.body.dataset.module==="calendar")loadFamilyCalendar().catch(e=>showLoadError($("#family-calendar-grid"),e,"Family calendar"))}
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
 if($("#save-family-name"))$("#save-family-name").addEventListener("click",saveFamilyName);
@@ -112,14 +121,17 @@ const box=$("#recent-news");if(box)box.innerHTML=(news||[]).map(x=>'<article cla
 }
 async function loadModulePage(moduleId){
 if(moduleId==="search"){loadUniversalSearch();return}
-const def=window.RIEHLE_MODULES?.[moduleId];if(!def)return;
-const area=$("#module-area");
+const def=window.RIEHLE_MODULES?.[moduleId],area=$("#module-area");if(!area)return;
+if(!def){showLoadError(area,new Error("This page is not registered in the family modules."),"Page");return}
 if(def.adminOnly&&!["owner","admin"].includes(state.role)){area.innerHTML='<section class="card"><div class="eyebrow">RESTRICTED FAMILY AREA</div><h2>Administrator access required</h2><p>This section is available only to the family owner and administrators.</p></section>';return}
 if(def.adultOnly&&!["owner","admin","adult"].includes(state.role)){area.innerHTML='<section class="card"><div class="eyebrow">ADULT FAMILY AREA</div><h2>Adult member access required</h2><p>This section is available only to adult family members and administrators.</p></section>';return}
-state.module=def;
-$("#page-title").textContent=def.title;$("#page-desc").textContent=def.description;
-area.innerHTML="";
-for(const feature of def.features){area.appendChild(await renderFeature(feature))}
+state.module=def;$("#page-title").textContent=def.title;$("#page-desc").textContent=def.description;
+area.innerHTML='<section class="card"><div class="empty">Loading '+esc(def.title)+'…</div></section>';
+const cards=await Promise.all((def.features||[]).map(async feature=>{
+try{return await withLoadTimeout(renderFeature(feature),"Loading "+(feature.title||feature.table),18000)}
+catch(error){const card=document.createElement("section");card.className="card";card.innerHTML='<h2>'+esc(feature.title||feature.table)+'</h2>';showLoadError(card,error,feature.title||feature.table);return card}
+}));
+area.replaceChildren(...cards);
 }
 async function loadUniversalSearch(){
 const area=$("#module-area");if(!area)return;
@@ -273,6 +285,6 @@ form.reset();status.textContent="Saved successfully.";status.className="table-no
 });
 await refresh();return card
 }
-document.addEventListener("DOMContentLoaded",()=>boot().catch(e=>toast(e.message||"Unable to start the family hub.",true)));
+document.addEventListener("DOMContentLoaded",()=>boot().catch(e=>{toast(e.message||"Unable to start the family hub.",true);const main=document.querySelector("main");if(main){let box=document.getElementById("startup-error");if(!box){box=document.createElement("section");box.id="startup-error";box.className="notice error";main.prepend(box)}box.innerHTML="<strong>Family site could not finish loading.</strong><p>"+esc(e.message||"Unexpected startup error.")+"</p><button class=\\"button small\\" type=\\"button\\" onclick=\\"location.reload()\\">Reload page</button>"}}));
 window.RiehleV2={client,state,setTheme,toast};
 })();
