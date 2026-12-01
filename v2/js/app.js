@@ -29,7 +29,7 @@ if($("#member-name"))$("#member-name").textContent=state.member.display_name;
 if($("#family-name"))$("#family-name").textContent=state.family.name;
 if($("#family-switcher"))renderFamilySwitcher();
 if($("#dashboard-root"))loadDashboard();
-if(document.body.dataset.module){loadModulePage(document.body.dataset.module);if(document.body.dataset.module==="heritage"){loadFamilyTree();loadFamilyMap()}}
+if(document.body.dataset.module){loadModulePage(document.body.dataset.module);if(document.body.dataset.module==="heritage"){loadFamilyTree();loadFamilyMap()}if(document.body.dataset.module==="calendar")loadFamilyCalendar()}
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
 if($("#save-family-name"))$("#save-family-name").addEventListener("click",saveFamilyName);
@@ -68,6 +68,34 @@ const area=$("#module-area");if(!area)return;
 area.innerHTML='<section class="card"><div class="eyebrow">SEARCH YOUR FAMILY ARCHIVE</div><h2>Find a person, place or memory</h2><form id="family-search-form" class="toolbar"><input class="search" id="family-search-query" placeholder="Search names, stories, events, records…" required><button class="button primary">Search family records</button></form><p class="table-note">Search respects the same family access permissions as the rest of the hub.</p><div id="family-search-results" class="record-list"><div class="empty">Enter a search term to begin.</div></div></section>';
 $("#family-search-form").addEventListener("submit",async e=>{e.preventDefault();const q=$("#family-search-query").value.trim();if(q.length<2){toast("Enter at least two characters.",true);return}const results=$("#family-search-results");results.innerHTML='<div class="empty">Searching family records…</div>';const targets=[["family_members","display_name","Family directory","./family.html"],["family_events","title","Calendar","./calendar.html"],["family_special_dates","title","Calendar","./calendar.html"],["family_announcements","title","Communication","./communication.html"],["family_memories","title","Memories","./memories.html"],["family_ancestors","full_name","Heritage","./heritage.html"],["family_history_people","full_name","Heritage","./heritage.html"],["family_stories","title","Oral history","./oral-history.html"],["family_oral_histories","title","Oral history","./oral-history.html"],["family_legacy_exhibits","title","Museum","./museum.html"],["family_pets","name","Pets","./pets.html"],["family_trips","title","Travel","./travel.html"],["family_knowledge_resources","title","Knowledge","./education.html"],["family_goals","title","Goals","./goals.html"],["family_chores","title","Household","./household.html"],["family_documents","title","Documents","./communication.html"]];const found=await Promise.all(targets.map(async t=>{const {data,error}=await client.from(t[0]).select("*").eq("family_id",state.family.id).ilike(t[1],"%"+q+"%").limit(5);return error?[]:(data||[]).map(row=>({title:row[t[1]]||"Family record",detail:row.description||row.body||row.story||row.notes||row.location||"",category:t[2],href:t[3]}))}));const rows=found.flat();results.innerHTML=rows.map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.detail)+'</p><span class="record-meta">'+esc(x.category)+'</span></div><a class="button small" href="'+x.href+'">Open section</a></article>').join("")||'<div class="empty">No matching family records were found.</div>'});
 }
+async function loadFamilyCalendar(){
+const grid=$("#family-calendar-grid"),label=$("#calendar-month-label");if(!grid||!label)return;
+let current=new Date();current.setDate(1);
+const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parseDate=s=>{if(!s)return null;const p=String(s).slice(0,10).split("-").map(Number);return new Date(p[0],p[1]-1,p[2])};
+const render=async()=>{
+const start=new Date(current.getFullYear(),current.getMonth(),1),end=new Date(current.getFullYear(),current.getMonth()+1,1),startIso=fmt(start),endIso=fmt(end);
+label.textContent=current.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+const [events,special,celebrations,traditions]=await Promise.all([
+client.from("family_events").select("title,starts_at,event_type,location").eq("family_id",state.family.id).gte("starts_at",start.toISOString()).lt("starts_at",end.toISOString()),
+client.from("family_special_dates").select("title,occasion_date,occasion_type").eq("family_id",state.family.id).gte("occasion_date",startIso).lt("occasion_date",endIso),
+client.from("family_celebrations").select("title,occasion_date,occasion_type").eq("family_id",state.family.id).gte("occasion_date",startIso).lt("occasion_date",endIso),
+client.from("family_traditions").select("title,tradition_date,season").eq("family_id",state.family.id).gte("tradition_date",startIso).lt("tradition_date",endIso)
+]);
+const items={};const add=(date,item)=>{const d=fmt(date);(items[d]??=[]).push(item)};
+(events.data||[]).forEach(x=>add(new Date(x.starts_at),{title:x.title,type:"event",detail:x.location||x.event_type||""}));
+(special.data||[]).forEach(x=>add(parseDate(x.occasion_date),{title:x.title,type:"special",detail:x.occasion_type||""}));
+(celebrations.data||[]).forEach(x=>add(parseDate(x.occasion_date),{title:x.title,type:"special",detail:x.occasion_type||""}));
+(traditions.data||[]).forEach(x=>add(parseDate(x.tradition_date),{title:x.title,type:"tradition",detail:x.season||""}));
+const offset=start.getDay(),days=new Date(current.getFullYear(),current.getMonth()+1,0).getDate(),cells=Math.ceil((offset+days)/7)*7,now=fmt(new Date());
+grid.innerHTML=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>'<div class="calendar-weekday">'+x+'</div>').join("");
+for(let i=0;i<cells;i++){const date=new Date(current.getFullYear(),current.getMonth(),i-offset+1),key=fmt(date),outside=date.getMonth()!==current.getMonth(),entries=items[key]||[];grid.insertAdjacentHTML("beforeend",'<div class="calendar-cell '+(outside?"outside ":"")+(key===now?"today":"")+'"><div class="calendar-date">'+date.getDate()+'</div>'+entries.slice(0,4).map(x=>'<div class="calendar-item '+x.type+'" title="'+esc(x.detail)+'">'+esc(x.title)+'</div>').join("")+(entries.length>4?'<div class="calendar-item">+'+(entries.length-4)+' more</div>':"")+'</div>')}
+};
+$("#calendar-prev")?.addEventListener("click",()=>{current.setMonth(current.getMonth()-1);render()});
+$("#calendar-next")?.addEventListener("click",()=>{current.setMonth(current.getMonth()+1);render()});
+$("#calendar-today")?.addEventListener("click",()=>{current=new Date();current.setDate(1);render()});
+await render();
+}
 async function loadFamilyTree(){
 const box=$("#family-tree-list");if(!box)return;
 const [people,links]=await Promise.all([client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)]);
@@ -82,7 +110,7 @@ const {data,error}=await client.from("family_history_events").select("title,even
 if(error){mapEl.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return}
 const rows=data||[];if(!rows.length){mapEl.innerHTML='<div class="empty">Add latitude and longitude to a historical event to place it on the private family map.</div>';return}
 const points=rows.map(x=>[Number(x.latitude),Number(x.longitude)]).filter(x=>Number.isFinite(x[0])&&Number.isFinite(x[1]));if(!points.length)return;
-const map=window.L.map(mapEl).setView(points[0],5);window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+mapEl.innerHTML="";const map=window.L.map(mapEl).setView(points[0],5);window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
 rows.forEach(x=>{if(x.latitude==null||x.longitude==null)return;window.L.marker([Number(x.latitude),Number(x.longitude)]).addTo(map).bindPopup("<strong>"+esc(x.title)+"</strong><br>"+esc(x.location_name||"")+"<br>"+esc(x.event_date||"")+"<br>"+esc(x.description||""))});
 if(points.length>1)map.fitBounds(points,{padding:[25,25]});
 }
