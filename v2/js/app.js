@@ -71,6 +71,7 @@ const box=$("#recent-news");if(box)box.innerHTML=newsError?'<div class="notice e
 }
 async function loadModulePage(moduleId){
 if(moduleId==="search"){loadUniversalSearch();return}
+if(moduleId==="chores"){await renderMyChores();return}
 const def=window.RIEHLE_MODULES?.[moduleId];if(!def)return;
 state.module=def;
 if($("#page-title"))$("#page-title").textContent=def.title;if($("#page-desc"))$("#page-desc").textContent=def.description;
@@ -103,6 +104,33 @@ const count=rows.filter(x=>completed.has(x.id)).length;progress.textContent=coun
 list.innerHTML=rows.map(x=>{const isDone=completed.has(x.id),assignee=names.get(x.assigned_to)||"Anyone";return '<label class="daily-chore-row '+(isDone?"is-done":"")+'"><input type="checkbox" data-chore-id="'+esc(x.id)+'" '+(isDone?"checked":"")+'><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.category||"General")+' · '+esc(assignee)+(x.recurrence==="daily"?" · Every day":"")+'</small></span><span class="chore-state">'+(isDone?"Completed":"To do")+'</span></label>'}).join("")||'<div class="empty">No chores scheduled for today yet. Add a chore in the Chores & cleaning section above.</div>';
 list.querySelectorAll("[data-chore-id]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.choreId;input.disabled=true;try{if(input.checked){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:today,completed_by:state.user.id});if(error)throw error;completed.set(id,{completed_by:state.user.id})}else{const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",today);if(error)throw error;completed.delete(id)}render()}catch(e){input.checked=!input.checked;toast(e.message,true);input.disabled=false}}))
 };window.__refreshDailyChores=render;render();
+}
+
+async function renderMyChores(){
+const area=$("#module-area");if(!area)return;
+area.innerHTML='<section class="card chore-dashboard"><div class="eyebrow">YOUR HOUSEHOLD RESPONSIBILITIES</div><h2>My chores</h2><p>See the chores assigned to you, plus shared tasks anyone can complete. Check a task when you have finished it.</p><div id="my-chore-summary" class="tree-overview"><div><strong>—</strong><span>Assigned to me</span></div><div><strong>—</strong><span>Completed today</span></div><div><strong>—</strong><span>Still to do</span></div></div><div class="toolbar chore-toolbar"><label for="my-chore-date">Showing date</label><input id="my-chore-date" type="date"><button class="button small" id="my-chore-today" type="button">Today</button></div><div id="my-chore-list" class="record-list"><div class="empty">Loading your chores…</div></div><p class="table-note">Need a change to an assignment? Ask a family administrator to update it on the Administration page.</p></section>';
+const list=$("#my-chore-list"),dateInput=$("#my-chore-date"),summary=$("#my-chore-summary");
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+dateInput.value=localDate();
+const [chores,members]=await Promise.all([
+client.from("family_chores").select("*").eq("family_id",state.family.id).eq("is_active",true).order("due_date").order("title"),
+client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active")
+]);
+if(chores.error||members.error){list.innerHTML='<div class="notice error">'+esc((chores.error||members.error).message)+'</div>';return}
+const names=new Map((members.data||[]).map(m=>[m.user_id,m.display_name]));
+async function render(){
+const date=dateInput.value||localDate();
+const rows=(chores.data||[]).filter(c=>(!c.assigned_to||c.assigned_to===state.user.id)&&(!c.due_date||c.due_date<=date));
+const {data:done,error}=await client.from("family_chore_completions").select("chore_id,completed_by,created_at").eq("family_id",state.family.id).eq("completion_date",date).eq("completed_by",state.user.id);
+if(error){list.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return}
+const completed=new Set((done||[]).map(x=>x.chore_id));
+const mine=rows.filter(c=>c.assigned_to===state.user.id).length,doneCount=rows.filter(c=>completed.has(c.id)).length;
+summary.innerHTML='<div><strong>'+mine+'</strong><span>Assigned to me</span></div><div><strong>'+doneCount+'</strong><span>Completed by me</span></div><div><strong>'+(rows.length-doneCount)+'</strong><span>Still to do</span></div>';
+list.innerHTML=rows.map(c=>{const isDone=completed.has(c.id),assignee=c.assigned_to?names.get(c.assigned_to)||"Assigned member":"Open to everyone";return '<article class="record my-chore-record '+(isDone?"is-done":"")+'" data-chore="'+esc(c.id)+'"><div><strong>'+esc(c.title)+'</strong><p>'+esc(c.description||c.category||"Household task")+'</p><span class="record-meta">'+esc(assignee)+' · '+esc(c.recurrence||"One time")+(c.due_date?" · Due "+esc(c.due_date):"")+' · '+Number(c.points||1)+' point(s)</span></div><label class="chore-complete-control"><input type="checkbox" data-my-chore="'+esc(c.id)+'" '+(isDone?"checked":"")+'> <span>'+(isDone?"Done":"Mark done")+'</span></label></article>'}).join("")||'<div class="empty">No chores are assigned to you for this date. You can still help with shared chores when they appear here.</div>';
+list.querySelectorAll("[data-my-chore]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.myChore;input.disabled=true;try{if(input.checked){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:date,completed_by:state.user.id});if(error)throw error;toast("Chore marked complete.")}else{const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",date).eq("completed_by",state.user.id);if(error)throw error;toast("Completion unchecked.")}await render()}catch(e){toast(e.message,true);input.checked=!input.checked;input.disabled=false}}));
+}
+dateInput.addEventListener("change",render);$("#my-chore-today").addEventListener("click",()=>{dateInput.value=localDate();render()});
+await render();
 }
 async function renderWeeklyDinners(){
 const area=$("#module-area");if(!area)return;
@@ -154,45 +182,59 @@ $("#calendar-next")?.addEventListener("click",()=>{current.setMonth(current.getM
 $("#calendar-today")?.addEventListener("click",()=>{current=new Date();current.setDate(1);render()});
 await render();
 }
+
 async function loadFamilyTree(){
 const box=$("#family-tree-list");if(!box)return;
-const [people,links]=await Promise.all([
+box.innerHTML='<div class="empty">Loading family tree…</div>';
+let people=[],rels=[],source="family_ancestors";
+let result=await Promise.all([
 client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),
 client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)
 ]);
-if(people.error||links.error){box.innerHTML='<div class="notice error">'+esc((people.error||links.error).message)+'</div>';return}
-const all=people.data||[],rels=links.data||[];
-if(!all.length){box.innerHTML='<div class="empty">Add ancestor profiles below to begin building the family tree.</div>';return}
-const byId=new Map(all.map(p=>[p.id,p])),parents=new Map(),spouses=new Map(),children=new Map();
-const pairKey=(a,b)=>[a,b].sort().join("|");
+if(result[0].error||result[1].error){box.innerHTML='<div class="notice error">'+esc((result[0].error||result[1].error).message)+'</div>';return}
+people=result[0].data||[];rels=result[1].data||[];
+if(!people.length){
+ source="family_history_people";
+ result=await Promise.all([
+ client.from("family_history_people").select("*").eq("family_id",state.family.id).order("birth_date"),
+ client.from("family_history_relationships").select("*").eq("family_id",state.family.id)
+ ]);
+ if(result[0].error||result[1].error){box.innerHTML='<div class="notice error">'+esc((result[0].error||result[1].error).message)+'</div>';return}
+ people=(result[0].data||[]).map(p=>({...p,photo_url:p.photo_path||"",generation_label:p.display_name||""}));
+ rels=result[1].data||[];
+}
+if(!people.length){
+box.innerHTML='<div class="heritage-start"><h3>Your family tree starts with one person</h3><p>Use the <strong>Ancestor profiles</strong> form below to add yourself, a parent, grandparent or another known relative. Then add a relationship to connect each person.</p><ol><li><strong>Add people:</strong> enter a full name and any known birth details. You can leave unknown dates blank.</li><li><strong>Connect spouses:</strong> add a relationship with type <em>spouse</em> between the two people.</li><li><strong>Connect generations:</strong> add <em>parent</em> from parent to child (or <em>child</em> in the reverse direction).</li><li><strong>Build gradually:</strong> save what you know, then add photos, stories and sources over time.</li></ol><a class="button primary" href="#module-area">Go to ancestor profiles ↓</a><p class="table-note">The tree never invents relatives or assumes a relationship. Only the connections you record are displayed.</p></div>';
+return;
+}
+const byId=new Map(people.map(p=>[p.id,p])),parents=new Map(),spouses=new Map(),children=new Map();
 rels.forEach(r=>{
  let parent=null,child=null;
  if(r.relationship_type==="parent"){parent=r.person_id;child=r.related_person_id}
  else if(r.relationship_type==="child"){parent=r.related_person_id;child=r.person_id}
  if(parent&&child&&byId.has(parent)&&byId.has(child)){parents.set(child,[...(parents.get(child)||[]),parent]);children.set(parent,[...(children.get(parent)||[]),child])}
- if(r.relationship_type==="spouse"&&byId.has(r.person_id)&&byId.has(r.related_person_id)){
-  spouses.set(r.person_id,[...(spouses.get(r.person_id)||[]),r.related_person_id]);
-  spouses.set(r.related_person_id,[...(spouses.get(r.related_person_id)||[]),r.person_id]);
- }
+ if(r.relationship_type==="spouse"&&byId.has(r.person_id)&&byId.has(r.related_person_id)){spouses.set(r.person_id,[...(spouses.get(r.person_id)||[]),r.related_person_id]);spouses.set(r.related_person_id,[...(spouses.get(r.related_person_id)||[]),r.person_id])}
 });
-const levels=new Map(all.map(p=>[p.id,0]));
-for(let pass=0;pass<all.length;pass++){let changed=false;all.forEach(p=>{const ps=parents.get(p.id)||[];if(ps.length){const n=Math.max(...ps.map(id=>levels.get(id)??0))+1;if(n>levels.get(p.id)){levels.set(p.id,n);changed=true}}});if(!changed)break}
-const coupleDone=new Set(),couple=(p)=>{
- const mate=(spouses.get(p.id)||[]).find(id=>byId.has(id)&&!coupleDone.has(pairKey(p.id,id)));
- const ids=mate?[p.id,mate]:[p.id];ids.forEach(id=>coupleDone.add(mate?pairKey(p.id,mate):id));
- const childNames=[...new Set(ids.flatMap(id=>children.get(id)||[]))].map(id=>byId.get(id)?.full_name).filter(Boolean);return '<div class="tree-couple">'+ids.map(id=>{const person=byId.get(id);const years=[person.birth_date?("b. "+person.birth_date.slice(0,4)):"",person.death_date?("d. "+person.death_date.slice(0,4)):""].filter(Boolean).join(" · ");return '<details class="tree-node"><summary>'+(person.photo_url?'<img src="'+esc(person.photo_url)+'" alt="">':'<span class="tree-avatar">♧</span>')+'<strong>'+esc(person.full_name)+'</strong><small>'+esc(years||person.generation_label||"Family member")+'</small></summary><p>'+esc(person.birth_place||"")+'</p><p>'+esc(person.biography||"")+'</p></details>'}).join('<span class="tree-spouse-link" aria-label="married to">♥</span>')+(childNames.length?'<div class="tree-children"><small>Children</small><span>'+childNames.map(esc).join(" · ")+'</span></div>':"")+'</div>'
+const levels=new Map(people.map(p=>[p.id,0]));
+for(let pass=0;pass<people.length;pass++){let changed=false;people.forEach(p=>{const ps=parents.get(p.id)||[];if(ps.length){const next=Math.max(...ps.map(id=>levels.get(id)??0))+1;if(next>levels.get(p.id)){levels.set(p.id,next);changed=true}}});if(!changed)break}
+const usedCouples=new Set(),couple=p=>{
+ const mate=(spouses.get(p.id)||[]).find(id=>byId.has(id)&&!usedCouples.has([p.id,id].sort().join("|")));
+ const ids=mate?[p.id,mate]:[p.id];if(mate)usedCouples.add([p.id,mate].sort().join("|"));
+ const childIds=[...new Set(ids.flatMap(id=>children.get(id)||[]))];
+ return '<div class="tree-couple">'+ids.map(id=>{const person=byId.get(id),years=[person.birth_date?"b. "+person.birth_date.slice(0,4):"",person.death_date?"d. "+person.death_date.slice(0,4):""].filter(Boolean).join(" · ");return '<details class="tree-node"><summary>'+(person.photo_url?'<img src="'+esc(person.photo_url)+'" alt="">':'<span class="tree-avatar">♧</span>')+'<strong>'+esc(person.full_name)+'</strong><small>'+esc(years||person.generation_label||"Family member")+'</small></summary>'+(person.birth_place?'<p>Born: '+esc(person.birth_place)+'</p>':"")+(person.biography?'<p>'+esc(person.biography)+'</p>':"")+'</details>'}).join(mate?'<span class="tree-spouse-link" aria-label="spouses">♥</span>':"")+(childIds.length?'<div class="tree-children"><small>Children</small><span>'+childIds.map(id=>esc(byId.get(id)?.full_name||"")).join(" · ")+'</span></div>':"")+'</div>';
 };
 const maxLevel=Math.max(0,...levels.values()),groups=[];
 for(let level=0;level<=maxLevel;level++){
- const nodes=all.filter(p=>levels.get(p.id)===level).sort((a,b)=>(a.birth_date||"").localeCompare(b.birth_date||""));
- const seen=new Set(),cards=[];
+ const nodes=people.filter(p=>levels.get(p.id)===level).sort((a,b)=>(a.birth_date||"").localeCompare(b.birth_date||"")),seen=new Set(),cards=[];
  nodes.forEach(p=>{if(seen.has(p.id))return;const mate=(spouses.get(p.id)||[]).find(id=>nodes.some(x=>x.id===id)&&!seen.has(id));seen.add(p.id);if(mate)seen.add(mate);cards.push(couple(p))});
- groups.push('<section class="tree-level"><div class="tree-level-label">'+(nodes[0]?.generation_label?esc(nodes[0].generation_label):("Generation "+(level+1)))+'</div><div class="tree-level-people">'+cards.join("")+'</div></section>');
+ if(cards.length)groups.push('<section class="tree-level"><div class="tree-level-label">'+(nodes[0]?.generation_label?esc(nodes[0].generation_label):"Generation "+(level+1))+'</div><div class="tree-level-people">'+cards.join("")+'</div></section>');
 }
-const connected=new Set([...parents.keys(),...parents.values()].flat());
-const unlinked=all.filter(p=>!connected.has(p.id)&&!(spouses.get(p.id)||[]).length);
+const connected=new Set([...parents.keys(),...parents.values()].flat());const unlinked=people.filter(p=>!connected.has(p.id)&&!(spouses.get(p.id)||[]).length);
 if(unlinked.length)groups.push('<section class="tree-level"><div class="tree-level-label">Not yet connected</div><div class="tree-level-people">'+unlinked.map(couple).join("")+'</div></section>');
-const coupleCount=rels.filter(r=>r.relationship_type==="spouse").length/2;const connectedCount=new Set([...parents.keys(),...parents.values(),...spouses.keys()]).size;const cycleLinks=[];parents.forEach((ps,child)=>ps.forEach(parent=>{if((levels.get(parent)??0)>=(levels.get(child)??0))cycleLinks.push(parent+"|"+child)}));box.innerHTML='<div class="tree-overview"><div><strong>'+all.length+'</strong><span>People recorded</span></div><div><strong>'+(maxLevel+1)+'</strong><span>Generations shown</span></div><div><strong>'+Math.round(coupleCount)+'</strong><span>Spouse links</span></div><div><strong>'+connectedCount+'</strong><span>Connected people</span></div></div><div class="tree-help">Spouses are paired side by side. Parent and child relationships determine generation placement. Open a person card to view their recorded details. Relationships are never guessed or inferred.</div>'+(cycleLinks.length?'<div class="notice error">Some relationships appear to form a circular family-tree link. Review the relationship records before relying on the generation layout.</div>':"")+groups.join('<div class="tree-generation-connector">↓</div>');
+const spousePairs=new Set();rels.filter(r=>r.relationship_type==="spouse").forEach(r=>spousePairs.add([r.person_id,r.related_person_id].sort().join("|")));
+const connectedCount=new Set([...parents.keys(),...parents.values(),...spouses.keys()]).size;
+const cycles=[];parents.forEach((ps,child)=>ps.forEach(parent=>{if((levels.get(parent)??0)>=(levels.get(child)??0))cycles.push(parent+"|"+child)}));
+box.innerHTML='<div class="tree-overview"><div><strong>'+people.length+'</strong><span>People recorded</span></div><div><strong>'+(maxLevel+1)+'</strong><span>Generations shown</span></div><div><strong>'+spousePairs.size+'</strong><span>Spouse pairs</span></div><div><strong>'+connectedCount+'</strong><span>Connected people</span></div></div><div class="tree-help">Showing '+(source==="family_ancestors"?"Ancestor profiles":"Historical people")+'. Spouses appear beside each other. Parent and child links determine generations. Open a person to see details. No relationships are guessed.</div>'+(cycles.length?'<div class="notice error">Some relationships form a possible circular link. Review the relationship records.</div>':"")+groups.join('<div class="tree-generation-connector">↓</div>')+'<div class="heritage-start compact"><strong>Want to add another branch?</strong> Add a person in the Ancestor profiles form below, then connect them in Family relationships. Use <em>spouse</em>, <em>parent</em> or <em>child</em> as the relationship type.</div>';
 }
 async function loadFamilyMap(){
 const mapEl=$("#family-map");if(!mapEl)return;if(!window.L){mapEl.innerHTML='<div class="empty">Map library unavailable. Historical place records can still be saved below.</div>';return}
@@ -249,9 +291,9 @@ await refresh();return card
 
 function installGlobalNavigation(){
  const inPages=location.pathname.includes("/pages/"),base=inPages?"../":"./";
- const primary=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Household"],["pages/planner.html","◷","Planner"],["pages/meals.html","♨","Meals"],["pages/goals.html","✧","Goals"],["pages/memories.html","♡","Archive"],["pages/heritage.html","⌘","Heritage"],["pages/communication.html","✉","Connect"],["pages/admin.html","⚙","Admin"]];
+ const primary=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Household"],["pages/chores.html","✓","My chores"],["pages/planner.html","◷","Planner"],["pages/meals.html","♨","Meals"],["pages/goals.html","✧","Goals"],["pages/memories.html","♡","Archive"],["pages/heritage.html","⌘","Heritage"],["pages/communication.html","✉","Connect"],["pages/admin.html","⚙","Admin"]];
  const nav=$(".site-nav");if(nav){nav.innerHTML='<div class="shell site-nav-inner">'+primary.map(x=>'<a href="'+base+x[0]+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';const current=location.pathname.split("/").pop();nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href").split("/").pop()===current)a.setAttribute("aria-current","page")})}
- const mobile=$(".mobile-nav");if(mobile)mobile.innerHTML=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Chores"],["pages/planner.html","◷","Planner"],["pages/memories.html","♡","Archive"]].map(x=>'<a href="'+base+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("");
+ const mobile=$(".mobile-nav");if(mobile)mobile.innerHTML=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Household"],["pages/chores.html","✓","My chores"],["pages/planner.html","◷","Planner"],["pages/memories.html","♡","Archive"]].map(x=>'<a href="'+base+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("");
  const top=$(".top-actions");if(top&&!$("#live-clock")){const c=document.createElement("span");c.className="status";c.id="live-clock";c.textContent="--:--";top.insertBefore(c,top.firstChild)}
  if(!$('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href=inPages?"../manifest.webmanifest":"./manifest.webmanifest";document.head.append(l)}
  if("serviceWorker" in navigator)navigator.serviceWorker.register(inPages?"../sw.js":"./sw.js").catch(()=>{});
