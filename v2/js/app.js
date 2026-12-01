@@ -33,7 +33,7 @@ localStorage.setItem("riehle-family-v2",state.family.id);
 if($("#member-name"))$("#member-name").textContent=state.member.display_name;
 if($("#family-name"))$("#family-name").textContent=state.family.name;
 if($("#family-switcher"))renderFamilySwitcher();
-if($("#dashboard-root"))loadDashboard();
+if($("#dashboard-root")||$("#stat-members")||$("#stat-events")||$("#stat-goals")||$("#stat-memories"))loadDashboard();
 if(document.body.dataset.module){loadModulePage(document.body.dataset.module);if(document.body.dataset.module==="heritage"){loadFamilyTree();loadFamilyMap()}if(document.body.dataset.module==="calendar")loadFamilyCalendar()}
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
@@ -66,8 +66,8 @@ results.forEach(({spec,result})=>{
  else{el.textContent=String(result.count??0);el.title="Live count from family records";el.setAttribute("aria-label",String(result.count??0))}
 });
 const {data:activity}=await client.from("family_activity_log").select("activity_type,summary,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(8);const activityBox=$("#recent-activity");if(activityBox)activityBox.innerHTML=(activity||[]).map(x=>'<article class="record"><div><strong>'+esc(x.summary)+'</strong><p>'+esc(x.activity_type)+' · '+new Date(x.created_at).toLocaleString()+'</p></div></article>').join("")||'<div class="empty">Family activity will appear here.</div>';
-const {data:news}=await client.from("family_announcements").select("id,title,body,priority,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(5);
-const box=$("#recent-news");if(box)box.innerHTML=(news||[]).map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.body)+'</p><span class="record-meta">'+esc(x.priority)+' · '+new Date(x.created_at).toLocaleDateString()+'</span></div></article>').join("")||'<div class="empty">No family announcements yet.</div>';
+const {data:news,error:newsError}=await client.from("family_announcements").select("id,title,body,priority,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(5);
+const box=$("#recent-news");if(box)box.innerHTML=newsError?'<div class="notice error">Announcements unavailable: '+esc(newsError.message)+'</div>':(news||[]).map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.body)+'</p><span class="record-meta">'+esc(x.priority)+' · '+new Date(x.created_at).toLocaleDateString()+'</span></div></article>').join("")||'<div class="empty">No family announcements yet.</div>';
 }
 async function loadModulePage(moduleId){
 if(moduleId==="search"){loadUniversalSearch();return}
@@ -248,8 +248,9 @@ await refresh();return card
 
 function installGlobalNavigation(){
  const inPages=location.pathname.includes("/pages/"),base=inPages?"../":"./";
- const nav=$(".site-nav");if(nav)nav.innerHTML='<div class="shell site-nav-inner">'+[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Chores"],["pages/planner.html","◷","Planner"],["pages/meals.html","♨","Meals"],["pages/groceries.html","🛒","Groceries"],["pages/journal.html","✎","Journal"],["pages/resolutions.html","✧","Goals"],["pages/education.html","▤","School"],["pages/crowrules.html","◈","CrowRules"],["pages/time-weather.html","☼","Weather"],["pages/heritage.html","⌘","Heritage"],["pages/memories.html","♡","Memories"],["pages/communication.html","✉","Connect"],["pages/admin.html","⚙","Admin"]].map(x=>'<a href="'+base+x[0]+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';
- const mobile=$(".mobile-nav");if(mobile)mobile.innerHTML=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Chores"],["pages/planner.html","◷","Planner"],["pages/meals.html","♨","Meals"],["pages/groceries.html","🛒","Groceries"],["pages/journal.html","✎","Journal"],["pages/resolutions.html","✧","Goals"]].map(x=>'<a href="'+base+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("");
+ const primary=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Household"],["pages/planner.html","◷","Planner"],["pages/meals.html","♨","Meals"],["pages/goals.html","✧","Goals"],["pages/memories.html","♡","Archive"],["pages/heritage.html","⌘","Heritage"],["pages/communication.html","✉","Connect"],["pages/admin.html","⚙","Admin"]];
+ const nav=$(".site-nav");if(nav)nav.innerHTML='<div class="shell site-nav-inner">'+primary.map(x=>'<a href="'+base+x[0]+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';
+ const mobile=$(".mobile-nav");if(mobile)mobile.innerHTML=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Chores"],["pages/planner.html","◷","Planner"],["pages/memories.html","♡","Archive"]].map(x=>'<a href="'+base+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("");
  const top=$(".top-actions");if(top&&!$("#live-clock")){const c=document.createElement("span");c.className="status";c.id="live-clock";c.textContent="--:--";top.insertBefore(c,top.firstChild)}
  if(!$('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href=inPages?"../manifest.webmanifest":"./manifest.webmanifest";document.head.append(l)}
  if("serviceWorker" in navigator)navigator.serviceWorker.register(inPages?"../sw.js":"./sw.js").catch(()=>{});
@@ -278,5 +279,5 @@ function initAmbient(){
  retry.addEventListener("click",load);load();
 }
 document.addEventListener("DOMContentLoaded",()=>boot().catch(e=>toast(e.message||"Unable to start the family hub.",true)));
-window.RiehleV2={client,state,setTheme,toast};
+window.RiehleV2={client,state,setTheme,toast,refreshDashboard:loadDashboard};
 })();
