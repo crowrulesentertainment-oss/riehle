@@ -1455,6 +1455,51 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
   $("phase3k-corrections")?.addEventListener("click",async e=>{const b=e.target.closest("[data-phase3k-review]");if(!b)return;try{const id=b.closest("[data-id]")?.dataset.id;if(!id||!phase3dCanManage())throw new Error("Not authorized to review this suggestion.");const note=prompt("Optional review note:")||null;const {error}=await client.from("family_history_corrections").update({status:b.dataset.phase3kReview,review_note:note,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id).eq("family_id",activeFamily.id);if(error)throw error;await loadPhase3K();message("Correction review saved.");}catch(e){fail(e);}});
   $("phase3k-checklist")?.addEventListener("change",async e=>{const b=e.target.closest("[data-phase3k-check]");if(!b)return;try{const {error}=await client.from("family_history_checklist").upsert({family_id:activeFamily.id,item_key:b.dataset.phase3kCheck,completed:b.checked,completed_by:user.id,updated_at:new Date().toISOString()},{onConflict:"family_id,item_key"});if(error)throw error;}catch(e){b.checked=!b.checked;fail(e);}});
 
+
+  // Phase 3L — curated digital museum. Only intentionally selected snapshots are published.
+  let phase3lSelected=[];
+  const phase3lEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function phase3lSources(){
+    const out=[];
+    phase3dPeople.forEach(x=>out.push({key:"person:"+x.id,type:"Person",id:x.id,title:x.display_name||x.full_name,subtitle:[x.birth_date,x.death_date].filter(Boolean).join(" – "),body:x.biography||"",date:x.birth_date||null}));
+    phase3dEvents.forEach(x=>out.push({key:"event:"+x.id,type:"Milestone",id:x.id,title:x.title,subtitle:[x.event_date,x.location_name].filter(Boolean).join(" · "),body:x.description||"",date:x.event_date||null}));
+    phase3dRecords.forEach(x=>out.push({key:"record:"+x.id,type:"Historical source",id:x.id,title:x.title,subtitle:[x.record_type,x.record_date,x.source_name].filter(Boolean).join(" · "),body:[x.citation_text,x.notes].filter(Boolean).join("\n\n"),date:x.record_date||null,source_url:x.source_url||null}));
+    phase3gStories.forEach(x=>out.push({key:"story:"+x.id,type:"Family story",id:x.id,title:x.title,subtitle:[x.memory_date,x.story_type].filter(Boolean).join(" · "),body:x.story||"",date:x.memory_date||null}));
+    return out;
+  }
+  function phase3lRenderSelected(){
+    $("phase3l-selected").innerHTML=phase3lSelected.map((x,i)=>'<div class="phase3l-item"><strong>'+phase3lEsc(x.type)+' · '+phase3lEsc(x.title)+'</strong><small>'+phase3lEsc(x.subtitle||"")+'</small><button type="button" data-phase3l-remove="'+i+'">Remove</button></div>').join("")||'<p class="muted">No items selected yet.</p>';
+  }
+  async function loadPhase3L(){
+    if(!activeFamily||!user||!$("legacy-museum"))return;
+    const {data,error}=await client.from("family_legacy_exhibits").select("id,slug,title,description,access_level,status,items,created_at,updated_at,published_at").eq("family_id",activeFamily.id).order("updated_at",{ascending:false});
+    if(error)throw error;
+    $("phase3l-exhibits").innerHTML=(data||[]).map(x=>'<div class="phase3l-item"><strong>'+phase3lEsc(x.title)+'</strong><small>'+phase3lEsc(x.access_level)+' · '+phase3lEsc(x.status)+' · '+(x.items?.length||0)+' selected items</small><div class="phase3l-actions">'+(x.status==="published"?'<button type="button" data-phase3l-unpublish="'+x.id+'">Unpublish</button>':'<button type="button" data-phase3l-publish="'+x.id+'">Publish</button>')+' <button type="button" data-phase3l-delete="'+x.id+'">Delete</button> <a href="museum.html?slug='+encodeURIComponent(x.slug)+'" target="_blank" rel="noopener">Preview ↗</a></div></div>').join("")||'<p class="muted">No exhibits yet. Create your first collection.</p>';
+    const opts=phase3lSources();$("phase3l-source").innerHTML='<option value="">Select a source…</option>'+opts.map(x=>'<option value="'+phase3lEsc(x.key)+'">'+phase3lEsc(x.type+' · '+x.title)+'</option>').join("");
+  }
+  $("phase3l-add-source")?.addEventListener("click",()=>{const key=$("phase3l-source").value,x=phase3lSources().find(v=>v.key===key);if(!x)return;if(phase3lSelected.some(v=>v.key===key)){message("That item is already selected.");return;}phase3lSelected.push(x);phase3lRenderSelected();});
+  $("phase3l-selected")?.addEventListener("click",e=>{const b=e.target.closest("[data-phase3l-remove]");if(!b)return;phase3lSelected.splice(Number(b.dataset.phase3lRemove),1);phase3lRenderSelected();});
+  $("phase3l-form")?.addEventListener("submit",async e=>{
+    e.preventDefault();try{
+      if(!phase3dCanManage())throw new Error("Only family owners, admins or adults can create exhibits.");
+      const title=$("phase3l-title").value.trim(),description=$("phase3l-description").value.trim(),access_level=$("phase3l-access").value,file=$("phase3l-cover").files[0];
+      if(!title)throw new Error("Enter an exhibit title.");if(phase3lSelected.length===0)throw new Error("Select at least one family history item.");
+      if(access_level==="public"&&!confirm("Public exhibits can be viewed, copied and indexed by anyone. Confirm that every selected item and any cover image is approved for public sharing."))return;
+      const payload={family_id:activeFamily.id,title,description,access_level,status:"draft",items:phase3lSelected.map(({key,type,id,title,subtitle,body,date,source_url})=>({key,type,source_id:id,title,subtitle,body,date,source_url})),created_by:user.id,updated_by:user.id};
+      const {data,error}=await client.from("family_legacy_exhibits").insert(payload).select("id,slug").single();if(error)throw error;
+      if(file){if(file.size>15*1024*1024)throw new Error("Cover image must be 15 MB or smaller.");const path=activeFamily.id+"/"+data.id+"/cover-"+crypto.randomUUID()+"."+file.name.split(".").pop().toLowerCase();const up=await client.storage.from("family-exhibits").upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;const upd=await client.from("family_legacy_exhibits").update({cover_path:path,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",data.id);if(upd.error)throw upd.error;}
+      $("phase3l-form").reset();phase3lSelected=[];phase3lRenderSelected();await loadPhase3L();$("phase3l-status").textContent="Draft saved. Review its contents before publishing.";message("Museum exhibit saved as a private draft.");
+    }catch(err){fail(err);}
+  });
+  $("phase3l-exhibits")?.addEventListener("click",async e=>{
+    const b=e.target.closest("button");if(!b)return;try{if(!phase3dCanManage())throw new Error("Only family owners, admins or adults can manage exhibits.");const id=b.dataset.phase3lPublish||b.dataset.phase3lUnpublish||b.dataset.phase3lDelete;if(!id)return;
+      if(b.dataset.phase3lDelete){if(!confirm("Delete this exhibit? Its uploaded cover image will also be removed."))return;const {data,error}=await client.from("family_legacy_exhibits").select("cover_path").eq("id",id).single();if(error)throw error;if(data.cover_path)await client.storage.from("family-exhibits").remove([data.cover_path]);const del=await client.from("family_legacy_exhibits").delete().eq("id",id);if(del.error)throw del.error;}
+      else if(b.dataset.phase3lPublish){const {data,error}=await client.from("family_legacy_exhibits").select("access_level,items").eq("id",id).single();if(error)throw error;if(!data.items?.length)throw new Error("An exhibit needs at least one selected item.");if(data.access_level==="public"&&!confirm("Publish this exhibit publicly? Anyone may view, copy or index its contents."))return;const upd=await client.from("family_legacy_exhibits").update({status:"published",published_at:new Date().toISOString(),updated_at:new Date().toISOString(),updated_by:user.id}).eq("id",id);if(upd.error)throw upd.error;}
+      else {const upd=await client.from("family_legacy_exhibits").update({status:"draft",published_at:null,updated_at:new Date().toISOString(),updated_by:user.id}).eq("id",id);if(upd.error)throw upd.error;}
+      await loadPhase3L();message("Exhibit updated.");
+    }catch(err){fail(err);}
+  });
+
   function phase3jEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
   async function phase3jBuildBook(){
     if(!activeFamily||!user)throw new Error("Sign in to your family account before building the book.");
@@ -1689,7 +1734,7 @@ document.addEventListener("click",async e=>{const p=e.target.closest("[data-phas
     try {
       const {data,error}=await client.rpc("create_family",{p_name:$("family-name").value.trim(),p_display_name:$("family-display-name").value.trim(),p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles"});
       if(error) throw error;
-      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase3D(); await loadPhase3K(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase16(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22(); await loadPhase23(); await loadPhase28(); show("dashboard-view"); message("Your family space is ready.");
+      await loadFamilies(); activeFamily=families.find(f=>f.id===data)||families[0]; renderFamilySwitcher(); await loadDashboard(); $("meal-date").value=localToday(); await loadPhase2(); $("journal-date").value=localToday(); await loadPhase3(); $("care-date").value=localToday(); $("wellness-date").value=localToday(); await loadPhase4(); await loadPhase3D(); await loadPhase3K(); await loadPhase3L(); await loadPhase5(); await loadPhase6(); await loadPhase7(); await loadPhase16(); await loadPhase8(); await loadPhase9(); await loadPhase10(); await loadPhase11(); await loadPhase12(); await loadPhase13(); await loadPhase14(); await loadPhase15(); await loadPhase18(); await loadPhase19(); await loadPhase20(); await loadPhase21(); await loadPhase22(); await loadPhase23(); await loadPhase28(); show("dashboard-view"); message("Your family space is ready.");
     } catch(err){fail(err);}
   });
   $("announcement-form").addEventListener("submit",async e=>{
