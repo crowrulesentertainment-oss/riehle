@@ -162,3 +162,8 @@ Adds family member skills and talents with experience levels and teach/share ava
 ## Phase 28 — Family History, Genealogy & Ancestry Center
 
 Adds multigenerational ancestor profiles with dates, places, generation/branch labels, biographies and optional photo URLs; explicit relative-to-relative relationships; sourced historical records (certificates, census, newspaper, military, immigration, letters and photos); and written oral histories with storyteller attribution and optional audio links. Four new tables use family-membership RLS, authenticated-only grants and creator/adult-manager edit/delete permissions. Composite foreign keys ensure linked people and records belong to the same family. URLs are references only; this phase does not upload documents/audio or automatically retrieve genealogy records. Relationship entries are manually recorded and are not an automatically inferred family tree.
+
+
+## Household planner improvements
+
+The daily chore board uses date-specific completion rows in `family_chore_completions`; checking a task records who completed it and when, and unchecking removes that day's completion without deleting the chore. The weekly dinner planner stores the cook in `family_meal_plans.cook_user_id`, linked to an active family member. Tacoma weather uses Open-Meteo with Fahrenheit temperatures, mph wind, timeout handling and a manual retry. The heritage tree visualizes parent/child generations and spouse pairs from the existing `family_ancestors` and `family_ancestor_relationships` tables; relationships are explicitly entered and are not inferred from names.
