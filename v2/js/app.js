@@ -56,6 +56,7 @@ const {data:news}=await client.from("family_announcements").select("id,title,bod
 const box=$("#recent-news");if(box)box.innerHTML=(news||[]).map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.body)+'</p><span class="record-meta">'+esc(x.priority)+' · '+new Date(x.created_at).toLocaleDateString()+'</span></div></article>').join("")||'<div class="empty">No family announcements yet.</div>';
 }
 async function loadModulePage(moduleId){
+if(moduleId==="search"){loadUniversalSearch();return}
 const def=window.RIEHLE_MODULES?.[moduleId];if(!def)return;
 state.module=def;
 $("#page-title").textContent=def.title;$("#page-desc").textContent=def.description;
