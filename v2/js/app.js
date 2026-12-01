@@ -136,7 +136,7 @@ area.replaceChildren(...cards);
 async function loadAdminConsole(area){
 if(!["owner","admin"].includes(state.role)){area.innerHTML='<section class="card"><h2>Administrator access required</h2><p>This private area is limited to family owners and administrators.</p></section>';return}
 area.innerHTML='<section class="card admin-console"><div class="eyebrow">FAMILY CONTROL CENTER</div><h2>Family administration</h2><p>Manage people, access, invitations, settings, announcements and family records. Changes continue to respect your signed-in role and database permissions.</p><div class="toolbar admin-tabs"><button class="button small primary" data-admin-tab="overview">Overview</button><button class="button small" data-admin-tab="members">Members & roles</button><button class="button small" data-admin-tab="invites">Invitations</button><button class="button small" data-admin-tab="settings">Family settings</button><button class="button small" data-admin-tab="announcements">Announcements</button><button class="button small" data-admin-tab="activity">Activity log</button><button class="button small" data-admin-tab="content">All family sections</button></div><div id="admin-panel"><div class="empty">Loading administration…</div></div></section>';
-const panel=$("#admin-panel"),tabs=$(".admin-tabs [data-admin-tab]");
+const panel=$("#admin-panel"),tabs=$$(".admin-tabs [data-admin-tab]");
 const canOwn=state.role==="owner";
 async function loadTab(name){
 tabs.forEach(b=>b.classList.toggle("primary",b.dataset.adminTab===name));
