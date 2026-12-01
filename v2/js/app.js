@@ -67,6 +67,7 @@ function memberEmail(name){const x=slug(name);if(x.length<2||x.length>40)throw n
 function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
 async function boot(){
 themeInit();
+renderGlobalNavigation();
 if($("#auth-form"))initAuth();
 if($("#create-family-form"))$("#create-family-form").addEventListener("submit",createFamily);
 const {data:{user}}=await client.auth.getUser();state.user=user;
