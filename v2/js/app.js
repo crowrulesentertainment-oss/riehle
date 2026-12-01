@@ -86,7 +86,7 @@ return '<article class="record"><div><strong>'+esc(title)+'</strong><p>'+esc(det
 list.querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("Delete this record? This cannot be undone."))return;const {error}=await client.from(feature.table).delete().eq("id",btn.dataset.delete).eq("family_id",state.family.id);if(error)toast(error.message,true);else{toast("Record deleted.");refresh()}}))
 };
 form.addEventListener("submit",async e=>{
-e.preventDefault();const values=Object.fromEntries(new FormData(form).entries());const payload={family_id:state.family.id,...values};
+e.preventDefault();const fd=new FormData(form);const values=Object.fromEntries(fd.entries());(feature.fields||[]).forEach(field=>{if(field.type==="checkbox")values[field.name]=fd.has(field.name);if(field.type==="datetime-local"&&values[field.name])values[field.name]=new Date(values[field.name]).toISOString();if(field.type==="number"&&values[field.name]!=="")values[field.name]=Number(values[field.name]);});const payload={family_id:state.family.id,...values};
 const auto=feature.auto||{};Object.entries(auto).forEach(([k,v])=>{payload[k]=v==="USER_ID"?state.user.id:v==="MEMBER_ID"?state.member.id:v==="NOW"?new Date().toISOString():v});
 if(feature.userField&&!payload[feature.userField])payload[feature.userField]=state.user.id;
 if(feature.createdBy!==false&&!payload.created_by&&feature.table!=="family_members")payload.created_by=state.user.id;
