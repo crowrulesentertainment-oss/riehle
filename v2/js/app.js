@@ -48,6 +48,20 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const slug=v=>String(v||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\.|\.$/g,"");
 function toast(msg,bad=false){const el=$("#toast");if(!el)return;el.textContent=msg;el.classList.remove("hidden","error");if(bad)el.classList.add("error");setTimeout(()=>el.classList.add("hidden"),4500)}
 function themeInit(){const saved=localStorage.getItem("riehle-theme-v2")||"pnw";document.body.dataset.theme=saved==="tacoma"?"tacoma":"pnw";const sel=$("#theme-select");if(sel){sel.value=document.body.dataset.theme;sel.addEventListener("change",()=>setTheme(sel.value))}}
+
+function renderGlobalNavigation(){
+const items=[
+["home","⌂","Home",""],["directory","♧","Family","family.html"],["calendar","▦","Calendar","calendar.html"],["household","⌂","Household","household.html"],["goals","✧","Goals","goals.html"],["memories","♡","Memories","memories.html"],["archive","▣","Archive","archive.html"],["heritage","⌘","Heritage","heritage.html"],["oral","◉","Oral History","oral-history.html"],["museum","▣","Museum","museum.html"],["communication","✉","Connect","communication.html"],["finances","＄","Finances","finances.html"],["travel","⌖","Travel","travel.html"],["pets","♡","Pets","pets.html"],["education","✎","Education","education.html"],["emergency","✚","Emergency","emergency.html"],["health","＋","Care","health.html"],["vehicles","▤","Vehicles","vehicles.html"],["community","❖","Community","community.html"],["search","⌕","Search","search.html"],["admin","⚙","Admin","admin.html"]
+];
+const inPages=/\/v2\/pages\//.test(location.pathname);
+const pageUrl=file=>inPages?"./"+file:"./pages/"+file;
+const homeUrl=inPages?"../hub.html":"./hub.html";
+const active=document.body.dataset.module||"home";
+const desktop=$(".site-nav-inner");
+if(desktop)desktop.innerHTML=items.map(([id,icon,label,file])=>'<a href="'+(file?pageUrl(file):homeUrl)+'" data-nav-module="'+id+'"'+(id===active?' aria-current="page" class="active"':'')+'>'+icon+' '+label+'</a>').join("");
+const mobile=$(".mobile-nav");
+if(mobile)mobile.innerHTML=items.map(([id,icon,label,file])=>'<a href="'+(file?pageUrl(file):homeUrl)+'" data-nav-module="'+id+'"'+(id===active?' aria-current="page" class="active"':'')+'><span>'+icon+'</span>'+label+'</a>').join("");
+}
 function setTheme(value){const v=value==="tacoma"?"tacoma":"pnw";document.body.dataset.theme=v;localStorage.setItem("riehle-theme-v2",v);const s=$("#theme-select");if(s)s.value=v}
 function memberEmail(name){const x=slug(name);if(x.length<2||x.length>40)throw new Error("Enter the family login name shown in your invitation.");return x+"@members.riehle.invalid"}
 function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
