@@ -4,7 +4,7 @@ const cfg=window.RIEHLE_HUB_CONFIG||{};
 const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabasePublishableKey);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const state={user:null,family:null,member:null,role:null,families:[],module:null};
-const MEDIA_BUCKET="riehle-family-archive",MEDIA_MAX_BYTES=50000000000;
+const MEDIA_BUCKET="riehle-family-media",MEDIA_MAX_BYTES=50000000000;
 let tusLoader=null;
 async function mediaRequest(action,payload={}){
 const {data:{session}}=await client.auth.getSession();
@@ -37,7 +37,7 @@ const ticket=await mediaRequest("create-upload",{family_id:state.family.id,filen
 const endpoint=cfg.mediaUrl.replace(".supabase.co",".storage.supabase.co")+"/storage/v1/upload/resumable/sign";
 if(!ticket?.token||!ticket?.path)throw new Error("The secure upload ticket was incomplete. Please retry.");const signedToken=String(ticket.token).trim();const tokenParts=signedToken.split(".");if(tokenParts.length!==3||tokenParts.some(part=>!part))throw new Error("CrowRules Storage returned an invalid signed upload token. Diagnostic details: "+JSON.stringify(ticket.diagnostics||{}));console.info("[Riehle upload] signed ticket diagnostics",ticket.diagnostics||{tokenSegments:tokenParts.length,tokenLength:signedToken.length});
 return await new Promise((resolve,reject)=>{
-const upload=new tusLib.Upload(file,{endpoint,retryDelays:[0,3000,5000,10000,20000],headers:{apikey:cfg.mediaPublishableKey,"x-signature":signedToken},onBeforeRequest:req=>{req.setHeader("apikey",cfg.mediaPublishableKey);req.setHeader("x-signature",signedToken);},metadata:{bucketName:MEDIA_BUCKET,objectName:ticket.path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,onError:error=>reject(error),onProgress:(sent,total)=>{const status=$("#record-status");if(status)status.textContent="Uploading to CrowRules Supabase… "+Math.floor(sent/total*100)+"%";},onSuccess:()=>resolve(ticket.path)});
+const upload=new tusLib.Upload(file,{endpoint,retryDelays:[0,3000,5000,10000,20000],headers:{apikey:cfg.mediaPublishableKey,"x-signature":signedToken},onBeforeRequest:req=>{req.setHeader("apikey",cfg.mediaPublishableKey);req.setHeader("x-signature",signedToken);const sent=req.getHeader("x-signature");console.info("[Riehle upload] TUS request diagnostics",{method:req.getMethod?.(),signaturePresent:!!sent,signatureLength:sent?.length||0,signatureSegments:typeof sent==="string"?sent.split(".").length:0,apikeyPresent:!!req.getHeader("apikey")});},metadata:{bucketName:MEDIA_BUCKET,objectName:ticket.path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,onError:error=>reject(error),onProgress:(sent,total)=>{const status=$("#record-status");if(status)status.textContent="Uploading to CrowRules Supabase… "+Math.floor(sent/total*100)+"%";},onSuccess:()=>resolve(ticket.path)});
 upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject);
 });
 }
