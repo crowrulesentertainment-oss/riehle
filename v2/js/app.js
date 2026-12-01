@@ -157,11 +157,12 @@ if(feature.table==="family_members"){
 const {data:profiles}=await client.from("family_member_profiles").select("user_id,biography,photo_path").eq("family_id",state.family.id);
 (profileMap&&profiles||[]).forEach(p=>profileMap[p.user_id]=p);
 }
+const profileUrlMap=Object.fromEntries(await Promise.all((data||[]).map(async row=>{const path=profileMap[row.user_id]?.photo_path||"";if(!path||/^https?:\/\//i.test(path))return [row.user_id,path];let signed=await client.storage.from("family-family-archive").createSignedUrl(path,3600);if(signed.error)signed=await client.storage.from("family-profiles").createSignedUrl(path,3600);return [row.user_id,signed.error?"":signed.data.signedUrl]})));
 readList.innerHTML=(data||[]).map(row=>{
 const heading=row.display_name||row.title||row.full_name||row.name||row.summary||row.activity_type||"Family record";
 const profile=profileMap[row.user_id]||{};
 const detail=[row.role,row.status,profile.biography].filter(Boolean).join(" · ");
-let photoUrl=profile.photo_path||"";if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){let signed=await client.storage.from("family-family-archive").createSignedUrl(photoUrl,3600);if(signed.error)signed=await client.storage.from("family-profiles").createSignedUrl(photoUrl,3600);photoUrl=signed.error?"":signed.data.signedUrl}const photo=photoUrl?'<img src="'+esc(photoUrl)+'" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':"";
+const photoUrl=profileUrlMap[row.user_id]||"";const photo=photoUrl?'<img src="'+esc(photoUrl)+'" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':"";
 const roleControl=feature.table==="family_members"&&state.role==="owner"&&row.user_id!==state.user.id?'<div class="record-actions"><select class="theme-select" data-role-select="'+esc(row.id)+'"><option value="admin" '+(row.role==="admin"?"selected":"")+'>Administrator</option><option value="adult" '+(row.role==="adult"?"selected":"")+'>Adult member</option><option value="member" '+(row.role==="member"?"selected":"")+'>Member</option><option value="relative" '+(row.role==="relative"?"selected":"")+'>Relative</option></select><button class="button small" type="button" data-save-role="'+esc(row.id)+'">Save role</button></div>':"";
 return '<article class="record"><div>'+photo+'<strong>'+esc(heading)+'</strong><p>'+esc(detail)+'</p></div>'+roleControl+'</article>';
 }).join("")||'<div class="empty">No records to display.</div>';
