@@ -1,7 +1,7 @@
 name: Validate Family Hub
 on:
   push:
-    branches: [main, phase-1-foundation]
+    branches: [main, phase-1-foundation, rebuild-v2]
   pull_request:
     branches: [main]
 jobs:
@@ -16,3 +16,7 @@ jobs:
         run: node --check app.js
       - name: Check public configuration
         run: node --check config.js
+      - name: Check V2 application JavaScript
+        run: node --check v2/js/app.js && node --check v2/js/modules.js
+      - name: Check whitespace errors
+        run: git diff --check
