@@ -7,6 +7,40 @@ const state={user:null,family:null,member:null,role:null,families:[],module:null
 const CROW_RULES_MEDIA_URL="https://cevylpnoexugwgygvtgu.supabase.co";
 const CROW_RULES_MEDIA_KEY="sb_publishable_AdfM5y6RqvF3tbvEVzDZSg_JuGTQLD-";
 const crowRulesMediaClient=window.supabase.createClient(CROW_RULES_MEDIA_URL,CROW_RULES_MEDIA_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+let tusLibraryPromise=null;
+function loadTusLibrary(){
+ if(window.tus?.Upload)return Promise.resolve(window.tus);
+ if(!tusLibraryPromise)tusLibraryPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js";
+  script.onload=()=>window.tus?.Upload?resolve(window.tus):reject(new Error("Resumable upload library did not initialize."));
+  script.onerror=()=>reject(new Error("Unable to load the large-file upload library."));
+  document.head.appendChild(script);
+ });
+ return tusLibraryPromise;
+}
+async function uploadCrowRulesFile(path,token,file){
+ const tus=await loadTusLibrary();
+ return new Promise((resolve,reject)=>{
+  const upload=new tus.Upload(file,{
+   endpoint:"https://cevylpnoexugwgygvtgu.storage.supabase.co/storage/v1/upload/resumable",
+   retryDelays:[0,3000,5000,10000,20000],
+   headers:{"x-signature":token,"apikey":CROW_RULES_MEDIA_KEY},
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
+   chunkSize:6*1024*1024,
+   metadata:{bucketName:"riehle-family-media",objectName:path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},
+   onError:error=>reject(error),
+   onSuccess:()=>resolve({url:upload.url}),
+   onProgress:(uploaded,total)=>{if(total)console.debug("Family media upload:",Math.round(uploaded/total*100)+"%")}
+  });
+  upload.findPreviousUploads().then(previous=>{
+   if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+   upload.start();
+  }).catch(reject);
+ });
+}
+
 async function familyMediaRequest(action,payload={}){
  const {data,error}=await client.auth.getSession();
  if(error)throw error;
@@ -305,7 +339,7 @@ form.addEventListener("submit",async e=>{
 e.preventDefault();const fd=new FormData(form),payload={family_id:state.family.id},uploaded=[];
 try{
 for(const field of feature.fields||[]){
-if(field.type==="file"){const file=fd.get(field.name);if(!file||!file.size)continue;if(field.maxBytes&&file.size>field.maxBytes)throw new Error("The selected file is too large.");const signed=await familyMediaRequest("create-upload",{family_id:state.family.id,filename:file.name,content_type:file.type||"application/octet-stream"});const path=signed.path;const {error}=await crowRulesMediaClient.storage.from("riehle-family-media").uploadToSignedUrl(path,signed.token,file,{contentType:file.type||"application/octet-stream",upsert:false});if(error)throw error;uploaded.push({bucket:"riehle-family-media",path,central:true});payload[field.storageField||field.name]=path;if(field.fileNameField)payload[field.fileNameField]=file.name;if(field.mimeField)payload[field.mimeField]=file.type;if(field.sizeField)payload[field.sizeField]=file.size;continue}
+if(field.type==="file"){const file=fd.get(field.name);if(!file||!file.size)continue;if(field.maxBytes&&file.size>field.maxBytes)throw new Error("The selected file is too large.");const signed=await familyMediaRequest("create-upload",{family_id:state.family.id,filename:file.name,content_type:file.type||"application/octet-stream"});const path=signed.path;if(file.size>50_000_000_000)throw new Error("Files must be 50 GB or smaller.");await uploadCrowRulesFile(path,signed.token,file);uploaded.push({bucket:"riehle-family-media",path,central:true});payload[field.storageField||field.name]=path;if(field.fileNameField)payload[field.fileNameField]=file.name;if(field.mimeField)payload[field.mimeField]=file.type;if(field.sizeField)payload[field.sizeField]=file.size;continue}
 if(field.type==="checkbox"){payload[field.name]=fd.has(field.name);continue}
 let value=fd.get(field.name);if(value===null||value==="")continue;if(field.type==="datetime-local")value=new Date(value).toISOString();if(field.type==="number")value=Number(value);payload[field.name]=value;
 }
