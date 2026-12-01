@@ -347,10 +347,15 @@ const auto=feature.auto||{};Object.entries(auto).forEach(([k,v])=>{payload[k]=v=
 if(feature.userField&&!payload[feature.userField])payload[feature.userField]=state.user.id;
 if(feature.createdBy!==false&&!payload.created_by&&feature.table!=="family_members")payload.created_by=state.user.id;
 if(feature.table==="family_member_profiles"){payload.user_id=state.user.id;delete payload.created_by}
+if(feature.table==="family_history_relationships"){
+const existing=await client.from(feature.table).select("id").eq("family_id",payload.family_id).eq("person_id",payload.person_id).eq("related_person_id",payload.related_person_id).eq("relationship_type",payload.relationship_type).limit(1);
+if(existing.error)throw existing.error;
+if(existing.data?.length){status.textContent="That exact relationship is already recorded. Choose different people or a different relationship type.";status.className="table-note error";toast("This relationship already exists.",true);return}
+}
 let result;if(feature.table==="family_member_profiles")result=await client.from(feature.table).upsert(payload,{onConflict:"family_id,user_id"});else result=await client.from(feature.table).insert(payload);
 if(result.error)throw result.error;
 form.reset();status.textContent="Saved successfully.";status.className="table-note success";toast("Family record saved.");refresh();if(feature.table==="family_chores")window.__refreshDailyChores?.();if(feature.table==="family_meal_plans")window.__refreshDinnerWeek?.();
-}catch(error){for(const file of uploaded){try{if(file.central)await familyMediaRequest("delete",{path:file.path});else await client.storage.from(file.bucket).remove([file.path])}catch(_){}}status.textContent=error.message||"Unable to save this record.";status.className="table-note error"}
+}catch(error){for(const file of uploaded){try{if(file.central)await familyMediaRequest("delete",{path:file.path});else await client.storage.from(file.bucket).remove([file.path])}catch(_){}}status.textContent=error.code==="23505"&&feature.table==="family_history_relationships"?"That exact relationship is already recorded. Choose different people or a different relationship type.":(error.message||"Unable to save this record.");status.className="table-note error"}
 });
 await refresh();return card
 }
