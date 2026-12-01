@@ -154,7 +154,7 @@ if(!all.length){box.innerHTML='<div class="empty">Family members will appear her
 const inverse={parent:"child",child:"parent",spouse:"spouse",sibling:"sibling"};
 const groups={"Current family members":[],"Family history & relatives":[]};
 all.forEach(p=>(p.linked_member_user_id?groups["Current family members"]:groups["Family history & relatives"]).push(p));
-const signedPhotoById=Object.fromEntries(await Promise.all(all.map(async p=>{const profile=p.linked_member_user_id?profileByUser[p.linked_member_user_id]:null;const path=p.photo_path||profile?.photo_path||"";if(!path||/^https?:\/\//i.test(path))return [p.id,path];let signed=await client.storage.from("family-family-archive").createSignedUrl(path,3600);if(signed.error)signed=await client.storage.from("family-profiles").createSignedUrl(path,3600);return [p.id,signed.error?"":signed.data.signedUrl]})));
+const signedPhotoById=Object.fromEntries(await Promise.all(all.map(async p=>{const profile=p.linked_member_user_id?profileByUser[p.linked_member_user_id]:null;const path=p.photo_path||profile?.photo_path||"";if(!path||/^https?:\/\//i.test(path))return [p.id,path];const url=await getFamilyMediaUrl(path);return [p.id,url]})));
 box.innerHTML=Object.entries(groups).filter(([,items])=>items.length).map(([group,items])=>'<details class="tree-generation" open><summary>'+esc(group)+' · '+items.length+' people</summary>'+items.map(p=>{
 const member=p.linked_member_user_id?memberByUser[p.linked_member_user_id]:null;
 const profile=p.linked_member_user_id?profileByUser[p.linked_member_user_id]:null;
