@@ -182,7 +182,7 @@ const nameField=canManage?'<label class="member-edit-field">Display name<input c
 const birthdayField=canManage?'<label class="member-edit-field">Birthday<input class="theme-select" type="date" data-member-birthday="'+esc(m.id)+'" value="'+esc(m.birthday||"")+'"></label>':'';
 const roleField=canChangeAccess?'<label class="member-edit-field">Family role<select class="theme-select" data-member-role="'+esc(m.id)+'">'+(canOwn?'<option value="admin" '+(m.role==="admin"?"selected":"")+'>Administrator</option>':"")+'<option value="adult" '+(m.role==="adult"?"selected":"")+'>Adult</option><option value="member" '+(m.role==="member"?"selected":"")+'>Member</option><option value="relative" '+(m.role==="relative"?"selected":"")+'>Relative</option></select></label>':'';
 const statusField=canChangeAccess?'<label class="member-edit-field">Membership status<select class="theme-select" data-member-status="'+esc(m.id)+'"><option value="active" '+(m.status==="active"?"selected":"")+'>Active</option><option value="suspended" '+(m.status==="suspended"?"selected":"")+'>Suspended</option></select></label>':'';
-const biographyField=canManage&&profile?'<label class="member-edit-field member-edit-wide">Profile biography<textarea data-member-bio="'+esc(m.id)+'" rows="3" maxlength="2000">'+esc(profile.biography||"")+'</textarea></label>':(canManage?'<p class="record-meta member-edit-wide">No member profile exists yet. The member can create one from their Family profile page.</p>':'');
+const biographyField=canManage?'<label class="member-edit-field member-edit-wide">Profile biography<textarea data-member-bio="'+esc(m.id)+'" rows="3" maxlength="2000">'+esc(profile?.biography||"")+'</textarea></label>':"";
 const save=canManage?'<button class="button small primary" type="button" data-member-save="'+esc(m.id)+'">Save member</button>':"";
 const photo=profile?.photo_path?'<span class="record-meta">Profile photo on file</span>':'';
 return '<article class="record member-admin-card"><div class="member-admin-heading"><strong>'+esc(m.display_name||"Unnamed member")+'</strong><p>'+esc(m.role)+' · '+esc(m.status)+' · Joined '+(m.joined_at?new Date(m.joined_at).toLocaleDateString():"—")+'</p><span class="record-meta">'+esc(self?"Your account":isOwner?"Family owner":"Family account")+' · '+photo+'</span></div>'+(canManage?'<div class="member-admin-editor">'+nameField+birthdayField+roleField+statusField+biographyField+'<div class="member-admin-actions">'+save+'</div></div>':'')+'</article>';
@@ -200,9 +200,9 @@ const updates={display_name,birthday};
 if(canChangeAccess){updates.role=panel.querySelector('[data-member-role="'+id+'"]')?.value||m.role;updates.status=panel.querySelector('[data-member-status="'+id+'"]')?.value||m.status}
 const {error:memberError}=await client.from("family_members").update(updates).eq("id",id).eq("family_id",state.family.id);
 if(memberError)throw memberError;
-if(profile&&panel.querySelector('[data-member-bio="'+id+'"]')){
+if(panel.querySelector('[data-member-bio="'+id+'"]')){
 const biography=panel.querySelector('[data-member-bio="'+id+'"]').value;
-const {error:bioError}=await client.from("family_member_profiles").update({biography,updated_by:state.user.id,updated_at:new Date().toISOString()}).eq("family_id",state.family.id).eq("user_id",m.user_id);
+const {error:bioError}=await client.from("family_member_profiles").upsert({family_id:state.family.id,user_id:m.user_id,biography,photo_path:profile?.photo_path||"",updated_by:state.user.id,updated_at:new Date().toISOString()},{onConflict:"family_id,user_id"});
 if(bioError)throw bioError;
 }
 toast("Family member record saved.");await loadTab("members");
