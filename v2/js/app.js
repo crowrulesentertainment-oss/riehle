@@ -177,7 +177,7 @@ const profileByUser=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
 const canManage=["owner","admin"].includes(state.role);
 const memberCards=(data||[]).map(m=>{
 const profile=profileByUser[m.user_id],self=m.user_id===state.user.id,isOwner=m.role==="owner";
-const canChangeAccess=canManage&&!self&&!isOwner&&(canOwn||m.role!=="admin");
+const canChangeAccess=canOwn&&!self&&!isOwner;
 const nameField=canManage?'<label class="member-edit-field">Display name<input class="theme-select" data-member-name="'+esc(m.id)+'" maxlength="100" required value="'+esc(m.display_name||"")+'"></label>':'';
 const birthdayField=canManage?'<label class="member-edit-field">Birthday<input class="theme-select" type="date" data-member-birthday="'+esc(m.id)+'" value="'+esc(m.birthday||"")+'"></label>':'';
 const roleField=canChangeAccess?'<label class="member-edit-field">Family role<select class="theme-select" data-member-role="'+esc(m.id)+'">'+(canOwn?'<option value="admin" '+(m.role==="admin"?"selected":"")+'>Administrator</option>':"")+'<option value="adult" '+(m.role==="adult"?"selected":"")+'>Adult</option><option value="member" '+(m.role==="member"?"selected":"")+'>Member</option><option value="relative" '+(m.role==="relative"?"selected":"")+'>Relative</option></select></label>':'';
@@ -190,7 +190,7 @@ return '<article class="record member-admin-card"><div class="member-admin-headi
 panel.innerHTML='<div class="toolbar"><strong>'+(data||[]).length+' family member records</strong><span class="table-note">'+(canManage?"Member editing enabled · Existing family security policies remain active":"Read-only member directory")+'</span></div><div class="record-list">'+(memberCards||'<div class="empty">No members found.</div>')+'</div>';
 panel.querySelectorAll("[data-member-save]").forEach(btn=>btn.addEventListener("click",async()=>{
 const id=btn.dataset.memberSave,m=(data||[]).find(x=>String(x.id)===String(id));if(!m)return;
-const profile=profileByUser[m.user_id],self=m.user_id===state.user.id,isOwner=m.role==="owner",canChangeAccess=canManage&&!self&&!isOwner&&(canOwn||m.role!=="admin");
+const profile=profileByUser[m.user_id],self=m.user_id===state.user.id,isOwner=m.role==="owner",canChangeAccess=canOwn&&!self&&!isOwner;
 const display_name=panel.querySelector('[data-member-name="'+id+'"]')?.value.trim()||m.display_name;
 const birthday=panel.querySelector('[data-member-birthday="'+id+'"]')?.value||null;
 if(!display_name){toast("Member name cannot be blank.",true);return}
