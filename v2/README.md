@@ -21,3 +21,22 @@ Before replacing the production homepage, test every role, invitation, module in
 
 ## Expanded family experience
 Dedicated pages now include Daily & Weekly Planner, Personal Journal, 2027 Resolutions, CrowRules Entertainment Workspace, Weekly Meal Planner, Grocery Center and Time & Weather. The existing family modules remain available. Themes include Pacific Northwest, Futuristic Tacoma, Cinematic Ravens, Christmas, Halloween, Thanksgiving, Spring, Summer, Winter and automatic seasonal selection. Planner and journal pages use existing live tables; no schema migrations or service-role credentials are required for these additions.
+
+
+## Riehle Family Hub 3.0 — December 2026
+
+The private family home has been upgraded to a responsive command-center dashboard while retaining the existing v2 module pages, Supabase project, authentication, family records and Row Level Security. The home dashboard now invokes its live count loader when the stat cards are present, offers a manual refresh action, and shows an explicit error when a count cannot be retrieved. The home page provides direct access to the existing family-life, planning, school, archive, heritage, care and CrowRules workspaces.
+
+The service-worker cache has been versioned to v3 so browsers do not keep serving the previous dashboard assets. The installed app now opens the private hub after authentication.
+
+### 3.0 audit notes
+
+- Existing public database tables inspected through the connected Riehle Family Supabase project were reported with RLS enabled.
+- Supabase security advisor: leaked-password protection is disabled; enable it in Supabase Auth password/security settings.
+- Supabase security advisor: `lookup_family_exhibit_share(text)` is callable by `anon` as a SECURITY DEFINER function. Inspection shows it validates a 64-character SHA-256 token hash, only returns published exhibits, checks revocation/expiry/view limits, and increments the view count. This appears to be the intentional public exhibit-sharing endpoint; retain only if public token-based exhibits are desired, and keep its implementation tightly reviewed.
+- Supabase performance advisor reported 111 foreign-key indexes missing, 35 groups of multiple permissive RLS policies and one duplicate index. These are database-maintenance findings, not safe to auto-change as part of a front-end release. Review policies and indexes against actual query plans and intended permissions before consolidation.
+- No production database tables, records, accounts, policies or storage buckets were changed for this release.
+
+### Verification
+
+The updated app JavaScript passed a parser check. The dashboard count-loader condition and manual refresh export were verified in the committed source. All 29 page links on the new home dashboard matched files in the repository. GitHub Pages deployment still needs to complete before the live browser view can be confirmed.
