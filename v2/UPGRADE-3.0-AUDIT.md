@@ -20,7 +20,8 @@
 
 The connected project is the existing Riehle Family project. The database was inspected read-only for this release.
 
-- The public table listing reports Row Level Security enabled on the listed public tables.
+- The connected project exposes 98 public tables; all 98 were reported with Row Level Security enabled.
+- All 73 distinct table names referenced by the current module registry exist in the connected database. Eight tables appear in more than one module definition, which is consistent with the app exposing separate views/forms over shared records and should be kept intentional.
 - Security advisor: leaked-password protection is disabled. Enable it in Supabase Auth password/security settings.
 - Security advisor: `public.lookup_family_exhibit_share(text)` is executable by `anon` and marked SECURITY DEFINER. Its inspected body validates a 64-character lowercase hex token hash, checks revocation/expiry/view limits, only returns published exhibits, and increments the view counter. This appears to implement intentional bearer-token public exhibit access; do not revoke it without first deciding whether public exhibit sharing should continue.
 - Performance advisor: 111 foreign-key index findings, 35 multiple-permissive-policy findings, and one duplicate-index finding. These need a deliberate database review; dropping policies or indexes automatically risks changing authorization behavior or query performance.
