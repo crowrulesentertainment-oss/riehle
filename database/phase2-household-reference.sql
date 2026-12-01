@@ -142,3 +142,35 @@ for insert to authenticated with check (
  and created_by=(select auth.uid())
  and (assigned_to is null or exists(select 1 from public.family_members m where m.family_id=family_chores.family_id and m.user_id=family_chores.assigned_to and m.status='active'))
 );
+
+
+-- Weekly dinner planner: assign a family member as the cook for each meal.
+alter table public.family_meal_plans
+  add column if not exists cook_user_id uuid references auth.users(id) on delete set null;
+create index if not exists family_meal_plans_cook_user_idx
+  on public.family_meal_plans(family_id,cook_user_id,plan_date);
+drop policy if exists "family members can add meal plans" on public.family_meal_plans;
+create policy "family members can add meal plans" on public.family_meal_plans
+for insert to authenticated
+with check (
+  private.is_family_member(family_id)
+  and created_by=(select auth.uid())
+  and (cook_user_id is null or exists (
+    select 1 from public.family_members m
+    where m.family_id=family_meal_plans.family_id
+      and m.user_id=family_meal_plans.cook_user_id and m.status='active'
+  ))
+);
+drop policy if exists "authors and admins can update meal plans" on public.family_meal_plans;
+create policy "authors and admins can update meal plans" on public.family_meal_plans
+for update to authenticated
+using (private.is_family_member(family_id) and (created_by=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult'])))
+with check (
+  private.is_family_member(family_id)
+  and (created_by=(select auth.uid()) or private.has_family_role(family_id,array['owner','admin','adult']))
+  and (cook_user_id is null or exists (
+    select 1 from public.family_members m
+    where m.family_id=family_meal_plans.family_id
+      and m.user_id=family_meal_plans.cook_user_id and m.status='active'
+  ))
+);
