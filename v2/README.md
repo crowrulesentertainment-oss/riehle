@@ -5,7 +5,7 @@ The Riehle Family 3.0 private family platform, built as a modular multi-page HTM
 ## Safety and migration
 - This version is developed on the `rebuild-v2` branch under `/v2/`.
 - The existing root website and all existing database records remain intact.
-- Uses the existing Supabase project, publishable key, Auth, Edge Function, public tables and Row Level Security.
+- Keeps the existing Riehle Family Supabase project, publishable key, Auth, public tables and Row Level Security for identity and family records.\n- Family photos, videos, audio and documents uploaded through v2 are stored in the private CrowRules Entertainment Supabase `riehle-family-media` bucket using the `riehle-family-media` Edge Function.\n- The Edge Function validates the existing Riehle Family access token and active family membership before issuing a signed upload or playback URL.\n- Existing files in legacy Riehle Family Storage buckets remain readable and are not moved or deleted. New media paths use a `crmedia-` marker to distinguish CrowRules-hosted objects.
 - No schema changes, table drops, account migrations, or service-role credentials are included.
 - `index.html` is the public welcome/login portal. `hub.html` and `pages/*.html` are private, separate category pages.
 - The existing legacy application remains in the repository for rollback and feature-by-feature verification.
