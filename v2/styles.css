@@ -90,3 +90,15 @@ body[data-theme="tacoma"]:after{background:radial-gradient(ellipse at 12% 16%,#e
 .tree-detail-panel{padding:22px;border-color:#c9a96b55;box-shadow:0 16px 36px #0003}
 @media(max-width:760px){.tree-toolbar{align-items:flex-start}.tree-toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tree-toolbar-actions .button{width:100%}.tree-generation-band{padding:13px 11px 15px}.tree-generation-label{letter-spacing:.13em}.tree-node-top{padding:14px 12px 9px}.tree-node-relations{padding:3px 12px 12px}.tree-node-actions{padding:9px 10px}.tree-node-actions .button{flex:1}.tree-canvas-heading{align-items:flex-start;flex-direction:column}.tree-stats>div{padding:12px}.tree-stats strong{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.tree-node{transition:none}.tree-node:hover{transform:none}}
+
+/* Spouse pairing in the Heritage family tree */
+.tree-marriage-unit{min-width:0;display:grid;gap:8px;align-content:start}
+.tree-marriage-pair{display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.tree-marriage-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--gold)}
+.tree-marriage-link:before,.tree-marriage-link:after{content:"";width:2px;height:20px;background:linear-gradient(180deg,#c9a96b20,#c9a96b)}
+.tree-marriage-symbol{display:grid;place-items:center;width:38px;height:38px;border:1px solid #c9a96b88;border-radius:50%;background:linear-gradient(145deg,#39202a,#1b211a);color:#e7b7bd;font-size:19px;box-shadow:0 0 0 5px #c9a96b10,0 5px 18px #0005}
+.tree-marriage-label{font-size:8px;letter-spacing:.12em;font-weight:900;color:var(--gold)}
+.tree-marriage-caption{text-align:center;color:var(--muted);font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.tree-marriage-pair .tree-node{height:100%;min-width:0}
+@media(max-width:760px){.tree-marriage-pair{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:5px}.tree-marriage-symbol{width:30px;height:30px;font-size:15px}.tree-marriage-label{font-size:7px}.tree-marriage-pair .tree-node-top{align-items:flex-start;flex-direction:column;gap:8px}.tree-marriage-pair .tree-node-top img,.tree-marriage-pair .tree-avatar{width:46px;height:46px;flex-basis:46px}.tree-marriage-pair .tree-node-actions{display:grid;grid-template-columns:1fr}.tree-marriage-pair .tree-node-actions .button{width:100%;padding:6px 3px;font-size:10px}}
+@media(max-width:420px){.tree-marriage-pair{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:3px}.tree-marriage-pair .tree-node-top{padding:10px 7px 8px}.tree-marriage-pair .tree-node-relations{padding:3px 7px 9px}.tree-marriage-pair .tree-node-actions{padding:7px 5px}}
