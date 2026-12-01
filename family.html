@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/family-hub.svg" type="image/svg+xml">
+  <meta name="description" content="The private Riehle Family home — stronger together. A cinematic Pacific Northwest family hub.">
+  <title>Riehle Family Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="page-router.js"></script>
+</head>
+<body data-family-page="directory">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Riehle Family Hub home">
+      <span class="brand-mark"><img src="assets/riehle-family-crest.jpg" alt="Official Riehle Family crest"></span>
+      <span><strong>Riehle Family</strong><small>STRONGER TOGETHER</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="connection-status" class="status-pill"><i></i> Connecting</span>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle appearance">☼</button>
+      <button id="sign-out" class="button button-quiet hidden" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="site-navigation hidden" id="site-navigation" aria-label="Family website navigation">
+  <div class="site-navigation-inner">
+    <a href="index.html" data-page-link="home">Home</a>
+    <a href="family.html" data-page-link="directory">Family</a>
+    <a href="calendar.html" data-page-link="calendar">Calendar</a>
+    <a href="household.html" data-page-link="household">Household</a>
+    <a href="goals.html" data-page-link="goals">Goals</a>
+    <a href="memories.html" data-page-link="memories">Memories</a>
+    <a href="news.html" data-page-link="news">Family News</a>
+    <a href="admin.html" data-page-link="admin">Administration</a>
+  </div>
+</nav>
+  <main class="page-shell">
+    <section id="loading-view" class="welcome-panel">
+      <div class="eyebrow">A PLACE FOR OUR FAMILY</div>
+      <h1>Making room for<br><em>what matters most.</em></h1>
+      <p class="lead">Your family’s private place to plan, organize, remember and support one another.</p>
+      <div class="loader" aria-label="Loading"></div>
+    </section>
+
+    <section id="auth-view" class="auth-layout hidden">
+      <div class="welcome-panel">
+        <div class="eyebrow">THE RIEHLE FAMILY HUB</div>
+        <h1>One family.<br><em>One shared home.</em></h1>
+        <p class="lead">Bring everyday plans, household responsibilities and family moments together in one welcoming place.</p>
+        <div class="welcome-note"><span>✦</span> A little more organized. A little more connected.</div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="panel-heading">
+          <div class="eyebrow">PRIVATE FAMILY ACCESS</div>
+          <h2 id="auth-title">Welcome home</h2>
+          <p id="auth-subtitle">Sign in to continue to your family space.</p>
+        </div>
+        <form id="auth-form">
+          <div id="manager-login-fields"><label>Email address<input id="auth-email" type="email" autocomplete="username" required placeholder="Manager email address"></label></div>
+          <div id="member-login-fields" class="hidden"><label>Your family name<input id="auth-member-name" type="text" autocomplete="username" maxlength="80" placeholder="Your invited name"></label></div>
+          <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Your password"></label>
+          <button id="auth-submit" class="button button-primary full-width" type="submit">Manager sign in</button>
+        </form>
+        <p id="auth-message" class="form-message" role="status"></p>
+        <div id="auth-mode-switch" class="auth-switch"><span>Invited family member?</span> <button id="auth-mode-toggle" class="text-button" type="button">Sign in with your name</button></div>
+        <section id="invited-account-setup" class="panel hidden" style="margin-top:18px">
+          <div class="eyebrow">YOUR FAMILY INVITATION</div><h3>Welcome, <span id="invite-display-name"></span></h3>
+          <p id="invite-family-name" class="muted"></p><p>Your family login name: <strong id="invite-login-name"></strong></p>
+          <form id="invite-account-form">
+            <label>Create your password<input id="invite-account-password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="At least 10 characters"></label>
+            <label>Confirm password<input id="invite-account-password-confirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="Enter it again"></label>
+            <button class="button button-primary full-width" type="submit">Create family login</button>
+          </form><p id="invite-account-message" class="form-message" role="status"></p>
+        </section>
+        <p class="fine-print">The main family manager signs in with email and password. Invited relatives use their assigned family name and password.</p>
+      </div>
+    </section>
+
+    <section id="setup-view" class="hidden">
+      <div class="section-intro">
+        <div class="eyebrow">YOUR FAMILY SPACE</div>
+        <h1>Let’s make this <em>home.</em></h1>
+        <p class="lead">Create your family space or accept an invitation from a relative.</p>
+      </div>
+      <div class="setup-grid">
+        <article class="panel setup-card">
+          <div class="feature-icon">⌂</div><h2>Create a family hub</h2>
+          <p>Start a private space and become its family owner.</p>
+          <form id="family-form">
+            <label>Family name<input id="family-name" maxlength="100" required value="Riehle Family"></label>
+            <label>Your display name<input id="family-display-name" maxlength="100" required placeholder="Your name"></label>
+            <button class="button button-primary full-width" type="submit">Create family space</button>
+          </form>
+        </article>
+        <article class="panel setup-card invitation-card">
+          <div class="feature-icon">✉</div><h2>Joining by invitation?</h2>
+          <p>Open the personal invitation link you received. Use the name and password you create from your private invitation link.</p>
+          <div id="invite-status" class="notice">No invitation link detected.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="dashboard-view" class="hidden">
+      <div class="dashboard-hero cinematic-family-hero">
+        <div><div class="eyebrow">THE RIEHLE FAMILY • WASHINGTON</div><h1 id="family-heading">Welcome home</h1><p id="member-greeting" class="lead">Stronger together. Every day, every season, every memory.</p><div class="hero-motto">STRONGER TOGETHER <span>✦</span> ROOTED IN FAMILY</div></div>
+        <div class="hero-seal crest-seal"><img src="assets/riehle-family-crest.jpg" alt="Riehle Family — Stronger Together"></div>
+      </div>
+
+      <section class="panel phase12-panel" id="personalization-section">
+        <div class="card-top"><div><div class="eyebrow">PHASE 12 · MAKE IT YOURS</div><h2>Personalize your family space</h2></div><span class="soft-icon">✧</span></div>
+        <p class="muted">Choose your own colors, dashboard cards, profile details and favorite shortcuts. These preferences are private to your account in this family.</p>
+        <form id="personalization-form" class="household-form">
+          <div class="phase12-grid">
+            <label>Display name<input id="pref-display-name" maxlength="100" placeholder="How your family sees you"></label>
+            <label>Profile photo URL<input id="pref-avatar-url" type="url" maxlength="500" placeholder="https://… (optional)"></label>
+            <label>Personal theme<select id="pref-theme"><option value="classic">Classic family</option><option value="sage">Garden sage</option><option value="rose">Warm rose</option><option value="midnight">Midnight</option></select></label>
+            <label>Dashboard spacing<select id="pref-density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+          </div>
+          <div class="phase12-subhead"><strong>My dashboard cards</strong><span class="meta">Choose what appears on your personal dashboard</span></div>
+          <div class="phase12-widget-grid">
+            <label><input type="checkbox" data-pref-widget="tasks"> My open tasks</label>
+            <label><input type="checkbox" data-pref-widget="goals"> My active goals</label>
+            <label><input type="checkbox" data-pref-widget="agenda"> My daily agenda</label>
+            <label><input type="checkbox" data-pref-widget="reminders"> My reminders</label>
+            <label><input type="checkbox" data-pref-widget="notifications"> My notifications</label>
+            <label><input type="checkbox" data-pref-widget="activity"> Family activity</label>
+          </div>
+          <div class="phase12-subhead"><strong>Favorite shortcuts</strong><span class="meta">Pick up to six quick links</span></div>
+          <div class="phase12-widget-grid">
+            <label><input type="checkbox" data-pref-shortcut="#chores-section"> Chores & cleaning</label>
+            <label><input type="checkbox" data-pref-shortcut="#calendar-section"> Family calendar</label>
+            <label><input type="checkbox" data-pref-shortcut="#goals-section"> Goals & resolutions</label>
+            <label><input type="checkbox" data-pref-shortcut="#meals-section"> Meals & groceries</label>
+            <label><input type="checkbox" data-pref-shortcut="#memories-section"> Photos & memories</label>
+            <label><input type="checkbox" data-pref-shortcut="#family-reminders"> Family reminders</label>
+          </div>
+          <button class="button button-primary" type="submit">Save my preferences</button>
+        </form>
+        <div id="personal-shortcuts" class="phase12-shortcuts" aria-live="polite"></div>
+      </section>
+
+
+      <section class="panel phase13-panel" id="mobile-settings">
+        <div class="card-top"><div><div class="eyebrow">PHASE 13 · STAY CONNECTED</div><h2>Mobile & notification settings</h2></div><span class="soft-icon">♧</span></div>
+        <p class="muted">Make the Hub easier to use on your phone and choose which reminders may appear as browser notifications.</p>
+        <div class="phase13-install-row"><div><strong>Install the Family Hub</strong><small>Add the Hub to your home screen for an app-like experience.</small></div><button class="button button-primary" id="install-app" type="button" disabled>Install app</button></div>
+        <div class="phase13-install-row"><div><strong>Browser notifications</strong><small id="notification-permission-status">Permission has not been requested.</small></div><button class="button button-quiet" id="enable-browser-notifications" type="button">Enable notifications</button></div>
+        <form id="notification-preferences-form" class="household-form">
+          <div class="phase13-toggle-grid">
+            <label><input type="checkbox" id="notify-reminders" checked> Family smart reminders</label>
+            <label><input type="checkbox" id="notify-calendar" checked> Family calendar alerts</label>
+            <label><input type="checkbox" id="notify-chores" checked> Chore due alerts</label>
+            <label><input type="checkbox" id="notify-care" checked> Care task alerts</label>
+            <label><input type="checkbox" id="notify-announcements" checked> Family announcements</label>
+          </div>
+          <label>Alert me before events and reminders
+            <select id="notify-lead"><option value="0">At the scheduled time</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15" selected>15 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option></select>
+          </label>
+          <div class="phase13-toggle-grid">
+            <label>Quiet hours start<input type="time" id="notify-quiet-start"></label>
+            <label>Quiet hours end<input type="time" id="notify-quiet-end"></label>
+          </div>
+          <button class="button button-primary" type="submit">Save notification preferences</button>
+        </form>
+        <p class="fine-print">Browser alerts are delivered while the Hub is open or active in a supported browser. Background push delivery, email and SMS alerts require a separate push or messaging service and are not enabled by this phase.</p>
+      </section>
+
+      <section id="personal-dashboard" class="personal-dashboard">
+        <div class="section-heading personal-heading"><div><div class="eyebrow">PHASE 5 · YOUR PERSONAL SPACE</div><h2>My day at a glance</h2></div><p>A personal view of your family plans, responsibilities and reminders.</p></div>
+        <div class="personal-stats">
+          <article class="personal-stat"><span>☷</span><strong id="my-chore-count">—</strong><small>My open tasks</small></article>
+          <article class="personal-stat"><span>✧</span><strong id="my-goal-count">—</strong><small>My active goals</small></article>
+          <article class="personal-stat"><span>▦</span><strong id="my-event-count">—</strong><small>Upcoming events</small></article>
+          <article class="personal-stat"><span>✉</span><strong id="my-unread-count">—</strong><small>Unread updates</small></article>
+        </div>
+        <div class="phase5-grid">
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">TODAY'S PLAN</div><h2>My daily agenda</h2></div><span class="soft-icon">☀</span></div>
+            <div id="my-agenda" class="personal-list"><p class="muted">Loading your day…</p></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">DON'T FORGET</div><h2>My reminders</h2></div><span class="soft-icon">♧</span></div>
+            <form id="personal-reminder-form" class="household-form">
+              <label>Reminder<input id="personal-reminder-title" maxlength="160" required placeholder="What do you need to remember?"></label>
+              <label>Details<input id="personal-reminder-details" maxlength="1000" placeholder="Optional note"></label>
+              <label>When<input id="personal-reminder-date" type="datetime-local"></label>
+              <button class="button button-primary" type="submit">Add my reminder</button>
+            </form>
+            <div id="my-reminders" class="personal-list"><p class="muted">Loading reminders…</p></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">FAMILY CONNECTIONS</div><h2>My notifications</h2></div><span class="soft-icon">✉</span></div>
+            <div id="my-notifications" class="personal-list"><p class="muted">Loading updates…</p></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">WHAT'S HAPPENING</div><h2>Family activity</h2></div><span class="soft-icon">♡</span></div>
+            <div id="family-activity-feed" class="personal-list"><p class="muted">Loading family activity…</p></div>
+          </section>
+        </div>
+      </section>
+      <div id="family-switcher-wrap" class="family-switcher hidden"><label for="family-switcher">Family space</label><select id="family-switcher"></select></div>
+      <div class="dashboard-grid">
+        <article class="panel summary-panel">
+          <div class="card-top"><div><div class="eyebrow">AT A GLANCE</div><h2>Our family today</h2></div><span class="soft-icon">✦</span></div>
+          <div class="summary-stats">
+            <div><strong id="member-count">—</strong><span>Family members</span></div>
+            <div><strong id="announcement-count">—</strong><span>Announcements</span></div>
+            <div><strong id="pending-invites">—</strong><span>Open invitations</span></div>
+          </div>
+        </article>
+        <article class="panel quick-panel">
+          <div class="eyebrow">QUICK ACCESS</div><h2>Coming together</h2>
+          <div class="quick-links">
+            <a href="#family-announcements"><span>✎</span> Family announcements</a>
+            <a href="#family-members"><span>♧</span> Family members</a>
+            <a href="#family-invitations"><span>✉</span> Invite a relative</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-heading"><div><div class="eyebrow">OUR SHARED SPACE</div><h2>Family essentials</h2></div><p>More rooms will open as the Hub grows.</p></div>
+      <div class="module-grid">
+        <a class="module-card module-link" href="#chores-section"><span>☷</span><h3>Daily life</h3><p>Chores, cleaning and household routines.</p><small>OPEN HOUSEHOLD TOOLS</small></a>
+        <a class="module-card module-link" href="#meals-section"><span>♨</span><h3>Meals & groceries</h3><p>Meal plans and shared shopping.</p><small>OPEN HOUSEHOLD TOOLS</small></a>
+        <a class="module-card module-link" href="#calendar-section"><span>▦</span><h3>Family calendar</h3><p>Events, appointments and celebrations.</p><small>OPEN FAMILY CALENDAR</small></a>
+        <a class="module-card module-link" href="#goals-section"><span>✧</span><h3>Goals & traditions</h3><p>Resolutions, milestones and family traditions.</p><small>OPEN GOALS & RESOLUTIONS</small></a>
+        <a class="module-card module-link" href="#rewards-section"><span>★</span><h3>Achievements & rewards</h3><p>Points, badges and family milestones.</p><small>OPEN REWARDS</small></a>
+        <a class="module-card module-link" href="#memories-section"><span>♡</span><h3>Photos & memories</h3><p>Private family albums and stories.</p><small>OPEN FAMILY ALBUM</small></a>
+        <a class="module-card module-link" href="#home-section"><span>⌂</span><h3>Home management</h3><p>Maintenance, repairs and projects.</p><small>OPEN HOME TASKS</small></a>
+        <a class="module-card module-link" href="#trips-section"><span>⌖</span><h3>Vacation planning</h3><p>Trips, budgets and family plans.</p><small>OPEN TRIP PLANNER</small></a>
+        <a class="module-card module-link" href="#genealogy-section"><span>⌂</span><h3>Family history</h3><p>Ancestors, relationships and family stories.</p><small>OPEN FAMILY TREE</small></a>
+        <a class="module-card module-link" href="#pets-section"><span>♡</span><h3>Pet care</h3><p>Profiles, feeding and care records.</p><small>OPEN PET CARE</small></a>
+      </div>
+
+
+      <div class="section-heading" id="phase2-tools"><div><div class="eyebrow">PHASE 2 · EVERYDAY HOUSEHOLD</div><h2>Our home, organized</h2></div><p>Shared tools for the everyday things that keep a family running.</p></div>
+      <nav class="hub-tabs" aria-label="Household tools">
+        <a href="#chores-section">Chores & cleaning</a><a href="#meals-section">Meals</a><a href="#groceries-section">Groceries</a>
+      </nav>
+      <div class="phase2-grid">
+        <section class="panel household-panel" id="chores-section">
+          <div class="card-top"><div><div class="eyebrow">SHARED RESPONSIBILITIES</div><h2>Chores & cleaning</h2></div><span class="soft-icon">☷</span></div>
+          <p class="muted">Assign household jobs, build routines and celebrate completed work.</p>
+          <form id="chore-form" class="household-form">
+            <label>Chore or task<input id="chore-title" maxlength="120" required placeholder="e.g. Clean kitchen counters"></label>
+            <label>Details<textarea id="chore-description" rows="2" placeholder="What needs to be done?"></textarea></label>
+            <div class="form-row">
+              <label>Category<select id="chore-category"><option value="cleaning">Cleaning</option><option value="kitchen">Kitchen</option><option value="laundry">Laundry</option><option value="yard">Yard</option><option value="pets">Pet care</option><option value="general">General</option></select></label>
+              <label>Assign to<select id="chore-assignee"><option value="">Anyone in the family</option></select></label>
+            </div>
+            <div class="form-row">
+              <label>Repeat<select id="chore-recurrence"><option value="one_time">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+              <label>Due date<input id="chore-due" type="date"></label>
+            </div>
+            <button class="button button-primary" type="submit">Add chore</button>
+          </form>
+          <div class="household-subhead"><strong>Open chores</strong><span id="chore-open-count" class="meta">—</span></div>
+          <div id="chore-list" class="household-list"><p class="muted">Loading chores…</p></div>
+          <div class="household-subhead"><strong>Recent completions</strong></div>
+          <div id="chore-history" class="household-list"><p class="muted">No completions yet.</p></div>
+        </section>
+        <section class="panel household-panel" id="meals-section">
+          <div class="card-top"><div><div class="eyebrow">AROUND THE TABLE</div><h2>Meal planner</h2></div><span class="soft-icon">♨</span></div>
+          <p class="muted">Plan breakfast, lunch, dinner and snacks together.</p>
+          <form id="meal-form" class="household-form">
+            <label>Meal or dish<input id="meal-title" maxlength="120" required placeholder="e.g. Sunday roast chicken"></label>
+            <div class="form-row">
+              <label>Date<input id="meal-date" type="date" required></label>
+              <label>Meal<select id="meal-type"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner" selected>Dinner</option><option value="snack">Snack</option></select></label>
+            </div>
+            <label>Notes or recipe link<input id="meal-notes" maxlength="500" placeholder="Ingredients, notes or recipe URL"></label>
+            <button class="button button-primary" type="submit">Add to meal plan</button>
+          </form>
+          <div class="household-subhead"><strong>Upcoming meals</strong></div>
+          <div id="meal-list" class="household-list"><p class="muted">Loading meals…</p></div>
+        </section>
+        <section class="panel household-panel" id="groceries-section">
+          <div class="card-top"><div><div class="eyebrow">THE FAMILY SHOPPING LIST</div><h2>Groceries & supplies</h2></div><span class="soft-icon">▤</span></div>
+          <p class="muted">Everyone can add items and check them off while shopping.</p>
+          <form id="grocery-form" class="household-form">
+            <label>Item<input id="grocery-name" maxlength="120" required placeholder="e.g. Milk"></label>
+            <div class="form-row">
+              <label>Quantity<input id="grocery-quantity" maxlength="60" value="1" placeholder="1, 2 bags, 1 carton"></label>
+              <label>Category<select id="grocery-category"><option value="produce">Produce</option><option value="dairy">Dairy</option><option value="meat">Meat</option><option value="bakery">Bakery</option><option value="frozen">Frozen</option><option value="pantry">Pantry</option><option value="household">Household</option><option value="other">Other</option></select></label>
+            </div>
+            <label>List name<input id="grocery-list-name" maxlength="80" value="Family shopping"></label>
+            <button class="button button-primary" type="submit">Add to shopping list</button>
+          </form>
+          <div class="household-subhead"><strong>Shopping list</strong><span id="grocery-count" class="meta">—</span></div>
+          <div id="grocery-list" class="household-list"><p class="muted">Loading shopping list…</p></div>
+        </section>
+      </div>
+
+      <div class="section-heading" id="phase3-tools"><div><div class="eyebrow">PHASE 3 · FAMILY LIFE & PLANNING</div><h2>Plan what matters</h2></div><p>Bring family events, personal goals and everyday encouragement into one shared space.</p></div>
+      <nav class="hub-tabs" aria-label="Family planning tools"><a href="#calendar-section">Family calendar</a><a href="#goals-section">Goals & resolutions</a><a href="#journals-section">Family journals</a></nav>
+      <div class="phase3-grid">
+        <section class="panel household-panel" id="calendar-section">
+          <div class="card-top"><div><div class="eyebrow">DATES THAT MATTER</div><h2>Family calendar</h2></div><span class="soft-icon">▦</span></div>
+          <p class="muted">Keep appointments, birthdays, anniversaries, holidays and family plans together.</p>
+          <form id="event-form" class="household-form">
+            <label>Event title<input id="event-title" maxlength="140" required placeholder="e.g. Grandma's birthday"></label>
+            <div class="form-row"><label>Event type<select id="event-type"><option value="family">Family event</option><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="holiday">Holiday</option><option value="appointment">Appointment</option><option value="school">School</option><option value="work">Work</option><option value="other">Other</option></select></label><label>Date & time<input id="event-start" type="datetime-local" required></label></div>
+            <label>Location<input id="event-location" maxlength="180" placeholder="Optional location"></label>
+            <label>Details<textarea id="event-description" rows="2" maxlength="1500" placeholder="Details, reminders or what to bring"></textarea></label>
+            <button class="button button-primary" type="submit">Add family event</button>
+          </form>
+          <div class="household-subhead"><strong>Upcoming events</strong><span id="event-count" class="meta">—</span></div><div id="event-list" class="household-list"><p class="muted">Loading events…</p></div>
+        </section>
+        <section class="panel household-panel" id="goals-section">
+          <div class="card-top"><div><div class="eyebrow">GROW TOGETHER</div><h2>Goals & resolutions</h2></div><span class="soft-icon">✧</span></div>
+          <p class="muted">Create family goals, personal milestones and New Year's resolutions.</p>
+          <form id="goal-form" class="household-form">
+            <label>Goal or resolution<input id="goal-title" maxlength="140" required placeholder="e.g. Have one family game night each week"></label>
+            <label>Details<textarea id="goal-description" rows="2" maxlength="1500" placeholder="What does success look like?"></textarea></label>
+            <div class="form-row"><label>Goal type<select id="goal-type"><option value="family">Family goal</option><option value="personal">Personal goal</option><option value="resolution">New Year's resolution</option></select></label><label>For whom<select id="goal-assignee"><option value="">Everyone / unassigned</option></select></label></div>
+            <label>Target date<input id="goal-date" type="date"></label><button class="button button-primary" type="submit">Create goal</button>
+          </form>
+          <div class="household-subhead"><strong>Active goals</strong><span id="goal-count" class="meta">—</span></div><div id="goal-list" class="household-list"><p class="muted">Loading goals…</p></div>
+        </section>
+        <section class="panel household-panel" id="journals-section">
+          <div class="card-top"><div><div class="eyebrow">A PLACE TO BE HEARD</div><h2>Family journals & support</h2></div><span class="soft-icon">♡</span></div>
+          <p class="muted">Write a private reflection or share an encouraging note with the family. Private entries are visible only to their author.</p>
+          <form id="journal-form" class="household-form">
+            <label>Entry title<input id="journal-title" maxlength="140" placeholder="A thought for today"></label><label>Your entry<textarea id="journal-body" rows="4" maxlength="12000" required placeholder="Write what's on your mind…"></textarea></label>
+            <div class="form-row"><label>Entry date<input id="journal-date" type="date" required></label><label>Sharing<select id="journal-visibility"><option value="private">Private — only me</option><option value="family">Share with family</option></select></label></div>
+            <button class="button button-primary" type="submit">Save journal entry</button>
+          </form>
+          <div class="household-subhead"><strong>My entries & family shares</strong><span id="journal-count" class="meta">—</span></div><div id="journal-list" class="household-list"><p class="muted">Loading journal entries…</p></div>
+        </section>
+      </div>
+
+      <div class="section-heading" id="phase4-tools"><div><div class="eyebrow">PHASE 4 · MEMORIES, REWARDS & HOME</div><h2>Celebrate, care and plan ahead</h2></div><p>Recognize everyday wins, preserve family memories and keep the household moving.</p></div>
+      <nav class="hub-tabs" aria-label="Family life tools"><a href="#rewards-section">Rewards</a><a href="#memories-section">Memories</a><a href="#home-section">Home</a><a href="#trips-section">Trips</a><a href="#pets-section">Pets</a></nav>
+      <div class="phase4-grid">
+        <section class="panel household-panel" id="rewards-section">
+          <div class="card-top"><div><div class="eyebrow">EVERY EFFORT COUNTS</div><h2>Achievements & rewards</h2></div><span class="soft-icon">★</span></div>
+          <p class="muted">Celebrate kindness, chores, goals, school achievements and family milestones.</p>
+          <form id="reward-form" class="household-form">
+            <label>Recognize whom<select id="reward-member" required></select></label>
+            <label>Achievement<input id="reward-title" maxlength="140" required placeholder="e.g. Helped with dinner all week"></label>
+            <label>Details<textarea id="reward-description" rows="2" maxlength="1200" placeholder="What did they accomplish?"></textarea></label>
+            <div class="form-row"><label>Achievement type<select id="reward-type"><option value="chore">Chores</option><option value="goal">Goals</option><option value="kindness">Kindness</option><option value="school">School</option><option value="milestone">Milestone</option><option value="family">Family teamwork</option></select></label><label>Points<input id="reward-points" type="number" min="0" max="10000" value="10" required></label></div>
+            <button class="button button-primary" type="submit">Award achievement</button>
+          </form>
+          <div class="household-subhead"><strong>Family achievements</strong><span id="reward-count" class="meta">—</span></div><div id="reward-list" class="household-list"><p class="muted">Loading achievements…</p></div>
+        </section>
+        <section class="panel household-panel" id="memories-section">
+          <div class="card-top"><div><div class="eyebrow">KEEP THE MOMENTS</div><h2>Photos & memories</h2></div><span class="soft-icon">♡</span></div>
+          <p class="muted">Save family stories and photographs in a private family album. Photos are limited to 8 MB each.</p>
+          <form id="memory-form" class="household-form">
+            <label>Memory title<input id="memory-title" maxlength="140" required placeholder="A special day together"></label>
+            <label>Story<textarea id="memory-story" rows="3" maxlength="4000" placeholder="What made this moment special?"></textarea></label>
+            <div class="form-row"><label>Memory date<input id="memory-date" type="date"></label><label>Photo<input id="memory-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div>
+            <button class="button button-primary" type="submit">Save family memory</button>
+          </form>
+          <div class="household-subhead"><strong>Family album</strong><span id="memory-count" class="meta">—</span></div><div id="memory-list" class="memory-grid"><p class="muted">Loading family memories…</p></div>
+          <div class="legacy-divider"><span>THE FAMILY LEGACY CENTER</span></div>
+          <div class="legacy-intro"><h3>Our family, remembered</h3><p>Preserve the people, places, stories and milestones that make your family yours.</p></div>
+          <div class="legacy-grid">
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">ORGANIZE PHOTOGRAPHS & FILMS</div><h3>Family albums</h3></div><span class="soft-icon">▧</span></div>
+              <form id="legacy-album-form" class="household-form">
+                <label>Album title<input id="legacy-album-title" maxlength="120" required placeholder="Summer gatherings, 2026"></label>
+                <label>About this album<textarea id="legacy-album-description" rows="2" maxlength="1000" placeholder="A collection of moments from…"></textarea></label>
+                <button class="button button-primary" type="submit">Create album</button>
+              </form>
+              <div id="legacy-album-list" class="legacy-album-list"><p class="muted">Loading albums…</p></div>
+            </section>
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">PHOTOS & FAMILY VIDEOS</div><h3>Add to the archive</h3></div><span class="soft-icon">▶</span></div>
+              <form id="legacy-media-form" class="household-form">
+                <label>Choose an album<select id="legacy-media-album"><option value="">Unsorted family archive</option></select></label>
+                <label>Photo or video<input id="legacy-media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required></label>
+                <label>Caption<input id="legacy-media-caption" maxlength="1000" placeholder="Who, what, where, or why it matters"></label>
+                <label>Date captured<input id="legacy-media-date" type="date"></label>
+                <p class="meta">Private family archive. Photos and videos up to 100 MB each. Supported: JPG, PNG, WebP, GIF, MP4, WebM and MOV.</p>
+                <button class="button button-primary" type="submit">Preserve this moment</button>
+              </form>
+              <div class="household-subhead"><strong>Archive collection</strong><span id="legacy-media-count" class="meta">—</span></div>
+              <div id="legacy-media-list" class="legacy-media-grid"><p class="muted">Your family archive will appear here.</p></div>
+            </section>
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">OUR SHARED HISTORY</div><h3>Family timeline</h3></div><span class="soft-icon">◷</span></div>
+              <form id="legacy-timeline-form" class="household-form">
+                <label>Milestone or occasion<input id="legacy-timeline-title" maxlength="160" required placeholder="A new beginning"></label>
+                <label>What happened?<textarea id="legacy-timeline-description" rows="2" maxlength="3000" placeholder="Add details worth remembering…"></textarea></label>
+                <div class="form-row"><label>Date<input id="legacy-timeline-date" type="date" required></label><label>Kind<select id="legacy-timeline-type"><option value="milestone">Milestone</option><option value="anniversary">Anniversary</option><option value="birthday">Birthday</option><option value="family_history">Family history</option><option value="celebration">Celebration</option><option value="other">Other</option></select></label></div>
+                <label>Family member (optional)<select id="legacy-timeline-member"><option value="">Whole family</option></select></label>
+                <label class="legacy-check"><input id="legacy-timeline-repeat" type="checkbox"> Remember this every year</label>
+                <button class="button button-primary" type="submit">Add to family timeline</button>
+              </form>
+              <div id="legacy-timeline-list" class="legacy-timeline-list"><p class="muted">Family milestones will appear here.</p></div>
+            </section>
+            <section class="legacy-panel">
+              <div class="card-top"><div><div class="eyebrow">VOICES ACROSS GENERATIONS</div><h3>Family stories & history</h3></div><span class="soft-icon">✎</span></div>
+              <form id="legacy-story-form" class="household-form">
+                <label>Story title<input id="legacy-story-title" maxlength="160" required placeholder="The story of our family"></label>
+                <label>Who is telling this story?<input id="legacy-storyteller" maxlength="120" placeholder="Relative's name"></label>
+                <label>Story<textarea id="legacy-story-body" rows="5" maxlength="12000" required placeholder="Share a memory, family tradition, origin story or lesson for future generations…"></textarea></label>
+                <label>When did this story take place?<input id="legacy-story-date" type="date"></label>
+                <button class="button button-primary" type="submit">Save family story</button>
+              </form>
+              <div id="legacy-story-list" class="legacy-story-list"><p class="muted">Your family's stories will live here.</p></div>
+            </section>
+          </div>
+        </section>
+        <section class="panel household-panel" id="home-section">
+          <div class="card-top"><div><div class="eyebrow">TAKE CARE OF HOME</div><h2>Home management</h2></div><span class="soft-icon">⌂</span></div>
+          <p class="muted">Track maintenance, repairs, cleaning projects, seasonal jobs and household safety checks.</p>
+          <form id="home-task-form" class="household-form">
+            <label>Task<input id="home-task-title" maxlength="140" required placeholder="e.g. Replace smoke alarm batteries"></label>
+            <label>Details<textarea id="home-task-details" rows="2" maxlength="1200" placeholder="Notes, supplies or instructions"></textarea></label>
+            <div class="form-row"><label>Category<select id="home-task-category"><option value="maintenance">Maintenance</option><option value="repair">Repair</option><option value="cleaning">Cleaning</option><option value="project">Project</option><option value="safety">Home safety</option><option value="seasonal">Seasonal</option><option value="other">Other</option></select></label><label>Assign to<select id="home-task-assignee"></select></label></div>
+            <label>Due date<input id="home-task-due" type="date"></label><button class="button button-primary" type="submit">Add home task</button>
+          </form>
+          <div class="household-subhead"><strong>Home task list</strong><span id="home-task-count" class="meta">—</span></div><div id="home-task-list" class="household-list"><p class="muted">Loading home tasks…</p></div>
+
+          <div class="phase17-divider"><span>PHASE 17 · HOME & PROPERTY CARE</span></div>
+          <div class="phase17-grid">
+            <section class="phase17-card">
+              <div class="card-top"><div><div class="eyebrow">RECURRING CARE</div><h3>Maintenance schedule</h3></div><span class="soft-icon">◷</span></div>
+              <p class="muted">Set recurring reminders for filters, gutters, smoke alarms, servicing and seasonal upkeep.</p>
+              <form id="phase17-maintenance-form" class="household-form phase17-manager-form">
+                <label>Maintenance task<input id="phase17-maint-title" maxlength="160" required placeholder="Replace HVAC filter"></label>
+                <div class="form-row"><label>Area<select id="phase17-maint-area"><option>Heating & cooling</option><option>Kitchen</option><option>Bathroom</option><option>Roof & gutters</option><option>Safety</option><option>Yard</option><option>General</option></select></label><label>Repeat every (months)<input id="phase17-maint-interval" type="number" min="1" max="120" value="3" required></label></div>
+                <div class="form-row"><label>Last completed<input id="phase17-maint-last" type="date"></label><label>Next due<input id="phase17-maint-next" type="date" required></label></div>
+                <label>Assign to<select id="phase17-maint-assignee"></select></label>
+                <label>Notes<input id="phase17-maint-notes" maxlength="1000" placeholder="Instructions or supplies"></label>
+                <button class="button button-primary" type="submit">Add recurring maintenance</button>
+              </form>
+              <div id="phase17-maintenance-list" class="household-list"></div>
+            </section>
+            <section class="phase17-card">
+              <div class="card-top"><div><div class="eyebrow">HOME INVENTORY</div><h3>Appliances & warranties</h3></div><span class="soft-icon">⌂</span></div>
+              <p class="muted">Keep appliance details, purchase dates, serial numbers and warranty expiration dates together.</p>
+              <form id="phase17-asset-form" class="household-form phase17-manager-form">
+                <label>Item name<input id="phase17-asset-name" maxlength="160" required placeholder="Refrigerator"></label>
+                <div class="form-row"><label>Category<select id="phase17-asset-category"><option>Appliance</option><option>Electronics</option><option>Furniture</option><option>Tools</option><option>Safety equipment</option><option>Other</option></select></label><label>Location<input id="phase17-asset-location" maxlength="100" placeholder="Kitchen"></label></div>
+                <div class="form-row"><label>Brand<input id="phase17-asset-brand" maxlength="100"></label><label>Model<input id="phase17-asset-model" maxlength="100"></label></div>
+                <div class="form-row"><label>Serial number<input id="phase17-asset-serial" maxlength="120"></label><label>Retailer<input id="phase17-asset-retailer" maxlength="120"></label></div>
+                <div class="form-row"><label>Purchase date<input id="phase17-asset-purchase" type="date"></label><label>Warranty expires<input id="phase17-asset-warranty" type="date"></label></div>
+                <div class="form-row"><label>Purchase price ($)<input id="phase17-asset-price" type="number" min="0" step="0.01"></label><label>Notes<input id="phase17-asset-notes" maxlength="1000"></label></div>
+                <button class="button button-primary" type="submit">Save inventory item</button>
+              </form>
+              <div id="phase17-asset-list" class="household-list"></div>
+            </section>
+            <section class="phase17-card">
+              <div class="card-top"><div><div class="eyebrow">HOUSEHOLD SERVICES</div><h3>Utilities & providers</h3></div><span class="soft-icon">⌁</span></div>
+              <p class="muted">Keep provider names, estimated monthly costs, due-day reminders and account reference notes in one place.</p>
+              <form id="phase17-utility-form" class="household-form phase17-manager-form">
+                <label>Utility or service<input id="phase17-utility-name" maxlength="120" required placeholder="Electricity"></label>
+                <div class="form-row"><label>Provider<input id="phase17-utility-provider" maxlength="120" placeholder="Provider name"></label><label>Monthly estimate ($)<input id="phase17-utility-cost" type="number" min="0" step="0.01"></label></div>
+                <div class="form-row"><label>Usual due day<input id="phase17-utility-day" type="number" min="1" max="31" placeholder="e.g. 15"></label><label>Website<input id="phase17-utility-site" type="url" maxlength="300" placeholder="https://"></label></div>
+                <label>Account reference / notes<input id="phase17-utility-account" maxlength="120" placeholder="Optional reference (avoid passwords)"></label>
+                <button class="button button-primary" type="submit">Add utility</button>
+              </form>
+              <div id="phase17-utility-list" class="household-list"></div>
+            </section>
+          </div>
+        </section>
+        <section class="panel household-panel" id="trips-section">
+          <div class="card-top"><div><div class="eyebrow">MAKE PLANS TOGETHER</div><h2>Vacation planning</h2></div><span class="soft-icon">⌖</span></div>
+          <p class="muted">Collect trip ideas, set dates and budgets, and keep planning notes together.</p>
+          <form id="trip-form" class="household-form">
+            <label>Trip name<input id="trip-title" maxlength="140" required placeholder="e.g. Summer family getaway"></label>
+            <label>Destination<input id="trip-destination" maxlength="180" placeholder="City, park or destination"></label>
+            <div class="form-row"><label>Start date<input id="trip-start" type="date"></label><label>End date<input id="trip-end" type="date"></label></div>
+            <div class="form-row"><label>Estimated budget ($)<input id="trip-budget" type="number" min="0" step="0.01" placeholder="Optional"></label><label>Status<select id="trip-status"><option value="idea">Idea</option><option value="planning">Planning</option><option value="booked">Booked</option><option value="completed">Completed</option></select></label></div>
+            <label>Planning notes<textarea id="trip-notes" rows="2" maxlength="3000" placeholder="Ideas, reservations, packing reminders…"></textarea></label>
+            <button class="button button-primary" type="submit">Add trip plan</button>
+          </form>
+          <div class="household-subhead"><strong>Family trip plans</strong><span id="trip-count" class="meta">—</span></div><div id="trip-list" class="household-list"><p class="muted">Loading trips…</p></div>
+        </section>
+        <section class="panel household-panel" id="pets-section">
+          <div class="card-top"><div><div class="eyebrow">OUR FOUR-LEGGED FAMILY</div><h2>Pet care</h2></div><span class="soft-icon">♡</span></div>
+          <p class="muted">Keep pet profiles, veterinarian details, care notes and feeding or appointment records.</p>
+          <form id="pet-form" class="household-form">
+            <label>Pet's name<input id="pet-name" maxlength="100" required placeholder="Pet name"></label>
+            <div class="form-row"><label>Species<select id="pet-species"><option>Dog</option><option>Cat</option><option>Bird</option><option>Fish</option><option>Rabbit</option><option>Reptile</option><option>Other</option></select></label><label>Breed<input id="pet-breed" maxlength="120" placeholder="Optional"></label></div>
+            <div class="form-row"><label>Birthday<input id="pet-birthday" type="date"></label><label>Veterinarian<input id="pet-vet" maxlength="160" placeholder="Clinic or vet"></label></div>
+            <label>Pet photo URL<input id="phase24-photo" type="url" maxlength="1000" placeholder="https://…"></label><div class="form-row"><label>Sex<input id="phase24-sex" maxlength="40"></label><label>Weight<input id="phase24-weight" maxlength="40" placeholder="e.g. 12 kg"></label></div><label>Microchip ID<input id="phase24-chip" maxlength="120"></label><label>Emergency care instructions<textarea id="phase24-emergency" rows="2" maxlength="1600"></textarea></label><label>Vet phone<input id="pet-vet-phone" type="tel" maxlength="40" placeholder="Optional"></label>
+            <label>Care notes<textarea id="pet-notes" rows="2" maxlength="2000" placeholder="Food, allergies, routines or helpful notes"></textarea></label>
+            <button class="button button-primary" type="submit">Add family pet</button>
+          </form>
+          <div class="household-subhead"><strong>Pet profiles & care logs</strong><span id="pet-count" class="meta">—</span></div><div id="pet-list" class="household-list"><p class="muted">Loading pet profiles…</p></div>
+          <form id="pet-care-form" class="household-form pet-care-form">
+            <div class="eyebrow">RECORD PET CARE</div>
+            <div class="form-row"><label>Pet<select id="care-pet" required></select></label><label>Care type<input id="care-type" maxlength="100" required placeholder="Feeding, walk, vet visit…"></label></div>
+            <div class="form-row"><label>Date<input id="care-date" type="date" required></label><label>Notes<input id="care-notes" maxlength="1200" placeholder="Optional notes"></label></div>
+            <button class="button button-primary" type="submit">Save care record</button>
+          </form>
+          <div id="pet-care-list" class="household-list"></div><div class="phase24-pet-extra">
+<div class="phase24-grid">
+<section class="phase24-card"><h3>Veterinary, vaccinations & medication</h3><form id="phase24-health-form" class="household-form"><label>Pet<select id="phase24-health-pet" required></select></label><div class="form-row"><label>Record type<select id="phase24-health-type"><option value="vet_appointment">Vet appointment</option><option value="vaccination">Vaccination</option><option value="medication">Medication</option><option value="other">Other</option></select></label><label>Title<input id="phase24-health-title" maxlength="180" required placeholder="Annual checkup, rabies vaccine…"></label></div><div class="form-row"><label>Date<input id="phase24-health-date" type="date"></label><label>Next due<input id="phase24-health-next" type="date"></label></div><label>Vet / clinic<input id="phase24-health-provider" maxlength="180"></label><label>Medication instructions<textarea id="phase24-health-dose" rows="2" maxlength="1200" placeholder="Record instructions provided by your veterinarian"></textarea></label><label>Notes<textarea id="phase24-health-notes" rows="2" maxlength="1600"></textarea></label><button class="button button-primary">Save health record</button></form><div id="phase24-health-list" class="household-list"></div></section>
+<section class="phase24-card"><h3>Feeding, grooming & exercise schedules</h3><form id="phase24-schedule-form" class="household-form"><label>Pet<select id="phase24-schedule-pet" required></select></label><div class="form-row"><label>Care type<select id="phase24-schedule-type"><option value="feeding">Feeding</option><option value="grooming">Grooming</option><option value="exercise">Exercise / walks</option><option value="medication">Medication reminder</option><option value="other">Other</option></select></label><label>Task<input id="phase24-schedule-title" maxlength="160" required placeholder="Morning walk"></label></div><div class="form-row"><label>Frequency<input id="phase24-frequency" maxlength="80" value="Daily"></label><label>Next due<input id="phase24-schedule-date" type="date"></label></div><label>Notes<input id="phase24-schedule-notes" maxlength="1200"></label><button class="button button-primary">Add care schedule</button></form><div id="phase24-schedule-list" class="household-list"></div></section>
+<section class="phase24-card"><h3>Pet supplies & shopping</h3><form id="phase24-supply-form" class="household-form"><label>Pet<select id="phase24-supply-pet"></select></label><label>Supply item<input id="phase24-supply-name" maxlength="180" required placeholder="Food, litter, leash…"></label><div class="form-row"><label>Quantity<input id="phase24-supply-qty" maxlength="80"></label><label>Reorder when<input id="phase24-supply-reorder" maxlength="80"></label></div><label>Estimated cost<input id="phase24-supply-cost" type="number" min="0" step=".01"></label><label>Notes<input id="phase24-supply-notes" maxlength="1000"></label><button class="button button-primary">Add supply</button></form><div id="phase24-supply-list" class="household-list"></div></section>
+<section class="phase24-card"><h3>Pet expenses</h3><form id="phase24-expense-form" class="household-form"><label>Pet<select id="phase24-expense-pet" required></select></label><div class="form-row"><label>Category<select id="phase24-expense-category"><option value="food">Food</option><option value="veterinary">Veterinary</option><option value="medication">Medication</option><option value="grooming">Grooming</option><option value="supplies">Supplies</option><option value="boarding">Boarding</option><option value="other">Other</option></select></label><label>Amount<input id="phase24-expense-amount" type="number" min="0" step=".01" required></label></div><label>Date<input id="phase24-expense-date" type="date" required></label><label>Notes<input id="phase24-expense-notes" maxlength="1000"></label><button class="button button-primary">Record expense</button></form><div id="phase24-expense-list" class="household-list"></div></section>
+</div></div>
+        </section> 
+<section class="panel household-panel phase25-panel" id="recreation-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 25 · MAKE TIME FOR FUN</div><h2>Family recreation & entertainment</h2></div><span class="soft-icon">✦</span></div>
+ <p class="muted">Plan simple moments together, keep a shared activity wish list and celebrate family challenges.</p>
+ <div class="phase25-grid">
+  <section class="phase25-card"><h3>Add a family activity</h3>
+   <form id="phase25-activity-form" class="household-form">
+    <label>Activity title<input id="phase25-title" maxlength="180" required placeholder="Friday movie night, park picnic…"></label>
+    <div class="form-row"><label>Category<select id="phase25-category"><option value="movie_night">Movie night</option><option value="game_night">Game night</option><option value="hobby">Shared hobby</option><option value="sports">Sports</option><option value="outdoor">Outdoor activity</option><option value="local_outing">Local outing</option><option value="other">Other</option></select></label><label>Status<select id="phase25-status"><option value="wishlist">Wish list</option><option value="idea">Idea</option><option value="planned">Planned</option><option value="completed">Completed</option></select></label></div>
+    <div class="form-row"><label>Date<input id="phase25-date" type="date"></label><label>Estimated cost ($)<input id="phase25-cost" type="number" min="0" step=".01" placeholder="Optional"></label></div>
+    <label>Location / venue<input id="phase25-location" maxlength="240" placeholder="Home, park, bowling alley…"></label>
+    <label>Details<textarea id="phase25-details" rows="2" maxlength="1600" placeholder="What should we bring or plan?"></textarea></label>
+    <button class="button button-primary" type="submit">Save family activity</button>
+   </form>
+  </section>
+  <section class="phase25-card"><h3>Family activity wish list & calendar</h3><div class="phase25-filters"><label>Show<select id="phase25-filter"><option value="all">All activities</option><option value="wishlist">Wish list</option><option value="idea">Ideas</option><option value="planned">Planned</option><option value="completed">Completed</option></select></label></div><div id="phase25-activity-list" class="household-list"><p class="muted">Loading activities…</p></div></section>
+  <section class="phase25-card"><h3>Family challenges</h3>
+   <form id="phase25-challenge-form" class="household-form">
+    <label>Challenge name<input id="phase25-challenge-title" maxlength="180" required placeholder="Try a new outdoor activity each week"></label>
+    <label>Details<input id="phase25-challenge-details" maxlength="1200" placeholder="What are we working toward?"></label>
+    <div class="form-row"><label>Start date<input id="phase25-challenge-start" type="date"></label><label>End date<input id="phase25-challenge-end" type="date"></label></div>
+    <label>Goal count<input id="phase25-challenge-goal" type="number" min="1" max="1000" value="5" required></label>
+    <button class="button button-primary" type="submit">Start family challenge</button>
+   </form><div id="phase25-challenge-list" class="household-list"><p class="muted">Loading challenges…</p></div>
+  </section>
+  <section class="phase25-card"><h3>Ideas to get everyone together</h3><div class="phase25-idea-grid">
+   <article><strong>Movie night</strong><p>Take turns choosing a family film and snack.</p></article>
+   <article><strong>Game night</strong><p>Board games, cards, puzzles or video games.</p></article>
+   <article><strong>Outdoor time</strong><p>Walks, parks, bike rides or backyard fun.</p></article>
+   <article><strong>Learn together</strong><p>Try a recipe, craft, instrument or new skill.</p></article>
+   <article><strong>Local outings</strong><p>Plan a museum, library, sports or community visit.</p></article>
+   <article><strong>Family challenge</strong><p>Set a shared goal and track each small win.</p></article>
+  </div></section>
+ </div>
+</section
+<section class="panel phase26-panel" id="community-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 26 · MAKE A DIFFERENCE TOGETHER</div><h2>Community, volunteering & giving</h2></div><span class="soft-icon">♡</span></div>
+ <p class="muted">Find ways to help, plan family service projects, set giving goals and keep a record of kindness and community contributions.</p>
+ <div class="phase26-grid">
+  <section class="phase26-card"><h3>Plan a community project</h3>
+   <form id="phase26-project-form" class="household-form">
+    <label>Project or opportunity<input id="phase26-title" maxlength="180" required placeholder="Community food drive, help a relative…"></label>
+    <div class="form-row"><label>Type<select id="phase26-type"><option value="volunteer">Volunteer opportunity</option><option value="community_service">Community service</option><option value="fundraiser">Fundraiser</option><option value="family_help">Helping relatives</option><option value="giving_goal">Family giving goal</option><option value="opportunity">Other opportunity</option></select></label><label>Status<select id="phase26-status"><option value="planned">Planned</option><option value="idea">Idea</option><option value="active">Active</option><option value="completed">Completed</option></select></label></div>
+    <div class="form-row"><label>Organization<input id="phase26-org" maxlength="180" placeholder="Optional"></label><label>Location<input id="phase26-location" maxlength="180" placeholder="Optional"></label></div>
+    <div class="form-row"><label>Start date<input id="phase26-start" type="date"></label><label>End date<input id="phase26-end" type="date"></label></div>
+    <div class="form-row"><label>Giving target ($)<input id="phase26-target-amount" type="number" min="0" step=".01"></label><label>Volunteer hours goal<input id="phase26-target-hours" type="number" min="0" step=".25"></label></div>
+    <label>Details<textarea id="phase26-details" rows="2" maxlength="1800" placeholder="What would the family do?"></textarea></label>
+    <button class="button button-primary" type="submit">Save community project</button>
+   </form>
+  </section>
+  <section class="phase26-card"><h3>Family projects & giving goals</h3>
+   <label>Show<select id="phase26-project-filter"><option value="all">All projects</option><option value="idea">Ideas</option><option value="planned">Planned</option><option value="active">Active</option><option value="completed">Completed</option></select></label>
+   <div id="phase26-project-list" class="household-list"><p class="muted">Loading projects…</p></div>
+  </section>
+  <section class="phase26-card"><h3>Record an act of kindness</h3>
+   <form id="phase26-log-form" class="household-form">
+    <label>What happened?<input id="phase26-log-title" maxlength="180" required placeholder="Helped a neighbor, donated supplies…"></label>
+    <div class="form-row"><label>Activity type<select id="phase26-log-type"><option value="act_of_kindness">Act of kindness</option><option value="volunteer_hours">Volunteer hours</option><option value="donation">Donation</option><option value="fundraising">Fundraising</option><option value="helping_relative">Helping a relative</option><option value="community_service">Community service</option></select></label><label>Date<input id="phase26-log-date" type="date" required></label></div>
+    <label>Related project<select id="phase26-log-project"><option value="">No linked project</option></select></label>
+    <div class="form-row"><label>Hours<input id="phase26-log-hours" type="number" min="0" step=".25"></label><label>Donation / amount ($)<input id="phase26-log-amount" type="number" min="0" step=".01"></label></div>
+    <label>Organization / recipient<input id="phase26-log-org" maxlength="180" placeholder="Optional"></label>
+    <label>Family member<select id="phase26-log-member"><option value="">Family-wide / not specified</option></select></label>
+    <label>Notes<textarea id="phase26-log-details" rows="2" maxlength="1400"></textarea></label>
+    <button class="button button-primary" type="submit">Save contribution</button>
+   </form>
+  </section>
+  <section class="phase26-card"><h3>Our family impact</h3>
+   <div class="phase26-stats"><article><strong id="phase26-total-hours">0</strong><small>Volunteer hours</small></article><article><strong id="phase26-total-giving">$0.00</strong><small>Donations recorded</small></article><article><strong id="phase26-total-acts">0</strong><small>Acts of service & kindness</small></article></div>
+   <div id="phase26-log-list" class="household-list"><p class="muted">Loading family contributions…</p></div>
+  </section>
+ </div>
+</section>
+
+
+<section class="panel phase28-panel" id="genealogy-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 28 · PRESERVE OUR HERITAGE</div><h2>Family history, genealogy & ancestry</h2></div><span class="soft-icon">⌂</span></div>
+ <p class="muted">Build a multigenerational family record. Add known details, cite where information came from, and mark uncertain dates as unknown rather than guessing.</p>
+ <div class="phase28-stats"><article><strong id="phase28-people-count">0 people</strong><small>Family tree profiles</small></article><article><strong id="phase28-record-count">0 records</strong><small>Historical sources</small></article><article><strong id="phase28-story-count">0 stories</strong><small>Oral histories</small></article></div>
+ <div class="phase28-grid">
+  <section class="phase28-card"><h3>Family tree & ancestor profiles</h3>
+   <form id="phase28-person-form" class="household-form">
+    <label>Full name<input id="phase28-person-name" maxlength="180" required placeholder="Ancestor or relative's name"></label>
+    <div class="form-row"><label>Birth date<input id="phase28-person-birth" type="date"></label><label>Death date<input id="phase28-person-death" type="date"></label></div>
+    <div class="form-row"><label>Birthplace<input id="phase28-person-birth-place" maxlength="180"></label><label>Place of death<input id="phase28-person-death-place" maxlength="180"></label></div>
+    <label>Generation / family branch<input id="phase28-person-generation" maxlength="100" placeholder="Great-grandparents · Paternal branch"></label>
+    <label>Short biography<textarea id="phase28-person-bio" rows="3" maxlength="5000"></textarea></label>
+    <label>Photo URL (optional)<input id="phase28-person-photo" type="url" maxlength="1000" placeholder="https://…"></label>
+    <label class="phase28-check"><input id="phase28-person-living" type="checkbox"> This person is living</label>
+    <button class="button button-primary" type="submit">Add family profile</button>
+   </form><div id="phase28-people-list" class="household-list"></div>
+  </section>
+  <section class="phase28-card"><h3>Relatives & relationships</h3>
+   <form id="phase28-rel-form" class="household-form">
+    <label>Person<select id="phase28-rel-person" required></select></label>
+    <label>Relationship<select id="phase28-rel-type"><option value="parent">Parent</option><option value="child">Child</option><option value="spouse">Spouse / partner</option><option value="sibling">Sibling</option><option value="grandparent">Grandparent</option><option value="grandchild">Grandchild</option><option value="aunt_uncle">Aunt / uncle</option><option value="niece_nephew">Niece / nephew</option><option value="cousin">Cousin</option><option value="other">Other</option></select></label>
+    <label>Related person<select id="phase28-rel-related" required></select></label>
+    <label>Notes<input id="phase28-rel-notes" maxlength="1000" placeholder="How this connection is known"></label>
+    <button class="button button-primary" type="submit">Connect relatives</button>
+   </form><div id="phase28-relationships-list" class="household-list"></div>
+  </section>
+  <section class="phase28-card"><h3>Historical records & genealogy research</h3>
+   <form id="phase28-record-form" class="household-form">
+    <label>Record title<input id="phase28-record-title" maxlength="180" required placeholder="Birth certificate, 1940 census…"></label>
+    <div class="form-row"><label>Record type<select id="phase28-record-type"><option value="photo">Historical photo</option><option value="document">Document</option><option value="certificate">Certificate</option><option value="census">Census</option><option value="newspaper">Newspaper</option><option value="military">Military record</option><option value="immigration">Immigration record</option><option value="letter">Letter</option><option value="other">Other</option></select></label><label>Date<input id="phase28-record-date" type="date"></label></div>
+    <label>Related ancestor<select id="phase28-record-person"></select></label>
+    <label>Archive / source name<input id="phase28-record-source" maxlength="180" placeholder="County records, family collection…"></label>
+    <label>Source URL<input id="phase28-record-url" type="url" maxlength="1000" placeholder="https://…"></label>
+    <label>Photo / document link<input id="phase28-record-file-url" type="url" maxlength="1000" placeholder="Optional hosted file URL"></label>
+    <label>Research notes<textarea id="phase28-record-notes" rows="3" maxlength="3000"></textarea></label>
+    <button class="button button-primary" type="submit">Save historical record</button>
+   </form><div id="phase28-records-list" class="household-list"></div>
+  </section>
+  <section class="phase28-card"><h3>Oral histories & family stories</h3>
+   <form id="phase28-story-form" class="household-form">
+    <label>Storyteller's name<input id="phase28-storyteller" maxlength="140" required placeholder="Who shared this memory?"></label>
+    <label>Story title<input id="phase28-story-title" maxlength="180" required placeholder="Growing up in…"></label>
+    <div class="form-row"><label>Date recorded<input id="phase28-story-date" type="date"></label><label>About which relative?<select id="phase28-story-person"></select></label></div>
+    <label>Story / transcript<textarea id="phase28-story-text" rows="5" maxlength="12000" placeholder="Write the story in their own words…"></textarea></label>
+    <label>Audio recording URL (optional)<input id="phase28-story-audio" type="url" maxlength="1000" placeholder="https://…"></label>
+    <button class="button button-primary" type="submit">Preserve family story</button>
+   </form><div id="phase28-stories-list" class="household-list"></div>
+  </section>
+ </div>
+</section>
+
+<section class="panel phase27-panel" id="skills-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 27 · LEARN FROM ONE ANOTHER</div><h2>Family skills, talents & knowledge</h2></div><span class="soft-icon">✧</span></div>
+ <p class="muted">Discover what family members know, share practical knowledge, and arrange informal mentoring, workshops and skill-sharing sessions.</p>
+ <div class="phase27-grid">
+  <section class="phase27-card"><h3>Family skills & talents</h3>
+   <form id="phase27-skill-form" class="household-form">
+    <label>Family member<select id="phase27-skill-member" required></select></label>
+    <div class="form-row"><label>Skill or talent<input id="phase27-skill-name" maxlength="140" required placeholder="Cooking, gardening, budgeting…"></label><label>Category<input id="phase27-skill-category" maxlength="80" placeholder="Practical life skills"></label></div>
+    <label>Experience level<select id="phase27-skill-level"><option value="learning">Currently learning</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option></select></label>
+    <label>Description<textarea id="phase27-skill-description" rows="2" maxlength="1200" placeholder="What can this person do or share?"></textarea></label>
+    <label class="phase27-check"><input id="phase27-skill-teach" type="checkbox"> Willing to teach or help others learn</label>
+    <button class="button button-primary" type="submit">Add family skill</button>
+   </form>
+   <div id="phase27-skill-list" class="household-list"><p class="muted">Loading family skills…</p></div>
+  </section>
+  <section class="phase27-card"><h3>Shared family knowledge library</h3>
+   <form id="phase27-resource-form" class="household-form">
+    <label>Guide or resource title<input id="phase27-resource-title" maxlength="180" required placeholder="How to change a tire…"></label>
+    <div class="form-row"><label>Category<input id="phase27-resource-category" maxlength="80" placeholder="Home, cooking, technology…"></label><label>Type<select id="phase27-resource-type"><option value="guide">Guide</option><option value="how_to">How-to</option><option value="document">Document</option><option value="video">Video</option><option value="link">Website link</option><option value="recipe">Recipe</option><option value="tip">Helpful tip</option><option value="other">Other</option></select></label></div>
+    <label>Description<textarea id="phase27-resource-description" rows="2" maxlength="1200"></textarea></label>
+    <label>Instructions, notes or knowledge<textarea id="phase27-resource-content" rows="4" maxlength="12000" placeholder="Write down the steps so the family can refer to them later…"></textarea></label>
+    <label>Related link (optional)<input id="phase27-resource-url" type="url" maxlength="1000" placeholder="https://…"></label>
+    <button class="button button-primary" type="submit">Save to family library</button>
+   </form>
+   <div id="phase27-resource-list" class="household-list"><p class="muted">Loading shared knowledge…</p></div>
+  </section>
+  <section class="phase27-card"><h3>Mentoring, workshops & skill sharing</h3>
+   <form id="phase27-session-form" class="household-form">
+    <label>Session title<input id="phase27-session-title" maxlength="180" required placeholder="Learn basic home repairs…"></label>
+    <label>Session type<select id="phase27-session-type"><option value="workshop">Family workshop</option><option value="mentoring">One-to-one mentoring</option><option value="skill_share">Skill-sharing session</option><option value="family_learning">Family learning activity</option></select></label>
+    <div class="form-row"><label>Teacher / mentor<select id="phase27-session-teacher"></select></label><label>Learner<select id="phase27-session-learner"></select></label></div>
+    <label>Related family skill<select id="phase27-session-skill"><option value="">Not linked to a listed skill</option></select></label>
+    <div class="form-row"><label>Date & time<input id="phase27-session-date" type="datetime-local"></label><label>Location<input id="phase27-session-location" maxlength="180" placeholder="Home, online…"></label></div>
+    <label>Details<textarea id="phase27-session-details" rows="2" maxlength="1400"></textarea></label>
+    <button class="button button-primary" type="submit">Schedule learning session</button>
+   </form>
+   <div id="phase27-session-list" class="household-list"><p class="muted">Loading family sessions…</p></div>
+  </section>
+ </div>
+</section>
+      </div>
+      <div class="section-heading" id="phase6-tools"><div><div class="eyebrow">PHASE 6 · HOLIDAYS & SPECIAL OCCASIONS</div><h2>Celebrate the moments</h2></div><p>Look ahead to birthdays, holidays, family traditions, gift ideas and special days worth celebrating.</p></div>
+      <nav class="hub-tabs" aria-label="Special occasion tools"><a href="#holiday-calendar">Holiday calendar</a><a href="#special-dates">Family dates</a><a href="#wishlist-section">Wish lists</a><a href="#traditions-section">Traditions</a></nav>
+      <div class="phase6-grid">
+        <section class="panel household-panel" id="holiday-calendar"><div class="card-top"><div><div class="eyebrow">PLAN AHEAD</div><h2>Holiday calendar</h2></div><span class="soft-icon">✧</span></div><p class="muted">Built-in US holidays and seasonal celebrations with countdowns.</p><div class="household-subhead"><strong>Coming up</strong><span id="holiday-count" class="meta">—</span></div><div id="holiday-list" class="holiday-list"></div></section>
+        <section class="panel household-panel" id="special-dates"><div class="card-top"><div><div class="eyebrow">OUR FAMILY MILESTONES</div><h2>Birthdays & special dates</h2></div><span class="soft-icon">♡</span></div>
+          <form id="special-date-form" class="household-form"><label>Occasion<input id="special-date-title" maxlength="140" required placeholder="Birthday, anniversary or milestone"></label><div class="form-row"><label>Type<select id="special-date-type"><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="holiday">Holiday</option><option value="milestone">Milestone</option><option value="other">Other</option></select></label><label>Date<input id="special-date" type="date" required></label></div><label>Family member<select id="special-date-member"><option value="">Family-wide</option></select></label><label class="check-label"><input id="special-date-repeat" type="checkbox" checked> Repeat every year</label><label>Notes<textarea id="special-date-notes" rows="2" maxlength="1200" placeholder="Gift ideas, traditions, reminders…"></textarea></label><button class="button button-primary" type="submit">Add special date</button></form><div class="household-subhead"><strong>Family dates</strong><span id="special-date-count" class="meta">—</span></div><div id="special-date-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="wishlist-section"><div class="card-top"><div><div class="eyebrow">GIFT IDEAS & WISHES</div><h2>Family wish lists</h2></div><span class="soft-icon">🎁</span></div><p class="muted">Save ideas for birthdays, holidays and special occasions.</p><form id="wishlist-form" class="household-form"><label>Wish or gift idea<input id="wishlist-title" maxlength="180" required placeholder="A book, activity, gift or experience"></label><label>Occasion<input id="wishlist-occasion" maxlength="80" placeholder="Birthday, Christmas, anytime…"></label><label>Link<input id="wishlist-url" type="url" maxlength="1000" placeholder="https://…"></label><label>Details<textarea id="wishlist-details" rows="2" maxlength="1200"></textarea></label><button class="button button-primary" type="submit">Add to my wish list</button></form><div class="household-subhead"><strong>Family ideas</strong><span id="wishlist-count" class="meta">—</span></div><div id="wishlist-list" class="household-list"></div></section>
+        <section class="panel household-panel" id="traditions-section"><div class="card-top"><div><div class="eyebrow">KEEP OUR STORIES ALIVE</div><h2>Family traditions</h2></div><span class="soft-icon">✧</span></div><p class="muted">Save rituals, favorite celebrations and traditions you'd like to start.</p><form id="tradition-form" class="household-form"><label>Tradition name<input id="tradition-title" maxlength="140" required placeholder="Christmas movie night"></label><label>Description<textarea id="tradition-description" rows="3" maxlength="2000"></textarea></label><div class="form-row"><label>Season / occasion<input id="tradition-season" maxlength="80" placeholder="Christmas, summer…"></label><label>Next date<input id="tradition-date" type="date"></label></div><label class="check-label"><input id="tradition-repeat" type="checkbox" checked> Repeat annually</label><button class="button button-primary" type="submit">Save family tradition</button></form><div class="household-subhead"><strong>Our traditions</strong><span id="tradition-count" class="meta">—</span></div><div id="tradition-list" class="household-list"></div></section>
+      </div>
+
+      <div class="section-heading" id="phase7-tools"><div><div class="eyebrow">PHASE 7 · FAMILY FINANCE</div><h2>Household finances</h2></div><p>A private place for adults to organize the household budget, bills, spending and shared savings goals.</p></div>
+      <section id="family-finance" class="finance-section">
+        <div class="finance-notice"><strong>Private family finance</strong><span>Visible only to family owners, administrators and adult members. Children and invited relatives without adult access cannot view these records.</span></div>
+        <div class="finance-summary-grid">
+          <article class="panel finance-stat"><small>PLANNED THIS MONTH</small><strong id="finance-planned">$0.00</strong></article>
+          <article class="panel finance-stat"><small>SPENT THIS MONTH</small><strong id="finance-spent">$0.00</strong></article>
+          <article class="panel finance-stat"><small>INCOME RECORDED</small><strong id="finance-income">$0.00</strong></article>
+          <article class="panel finance-stat"><small>BUDGET LEFT</small><strong id="finance-remaining">$0.00</strong></article>
+        </div>
+        <div class="phase7-grid">
+          <section class="panel household-panel"><div class="card-top"><div><div class="eyebrow">MONTHLY PLAN</div><h2>Household budget</h2></div><span class="soft-icon">$</span></div>
+            <form id="budget-form" class="household-form"><div class="form-row"><label>Month<input id="budget-month" type="month" required></label><label>Category<input id="budget-category" maxlength="80" required placeholder="Groceries, utilities…"></label></div><label>Planned amount (USD)<input id="budget-amount" type="number" min="0" step="0.01" required placeholder="0.00"></label><button class="button button-primary" type="submit">Save budget category</button></form>
+            <div class="household-subhead"><strong>This month's categories</strong><span id="budget-count" class="meta">—</span></div><div id="budget-list" class="household-list"></div>
+          </section>
+          <section class="panel household-panel"><div class="card-top"><div><div class="eyebrow">MONEY IN & OUT</div><h2>Record a transaction</h2></div><span class="soft-icon">↔</span></div>
+            <form id="budget-entry-form" class="household-form"><div class="form-row"><label>Type<select id="entry-type"><option value="expense">Expense</option><option value="income">Income</option></select></label><label>Category<input id="entry-category" maxlength="80" required placeholder="Groceries, paycheck…"></label></div><div class="form-row"><label>Amount (USD)<input id="entry-amount" type="number" min="0.01" step="0.01" required></label><label>Date<input id="entry-date" type="date" required></label></div><label>Description<input id="entry-description" maxlength="300" placeholder="Optional details"></label><button class="button button-primary" type="submit">Save transaction</button></form>
+            <div class="household-subhead"><strong>Recent transactions</strong><span id="entry-count" class="meta">—</span></div><div id="budget-entry-list" class="household-list"></div>
+          </section>
+          <section class="panel household-panel"><div class="card-top"><div><div class="eyebrow">DUE DATE TRACKER</div><h2>Household bills</h2></div><span class="soft-icon">▤</span></div>
+            <form id="bill-form" class="household-form"><label>Bill name<input id="bill-title" maxlength="140" required placeholder="Electricity, internet, rent…"></label><div class="form-row"><label>Amount (USD)<input id="bill-amount" type="number" min="0" step="0.01" required></label><label>Due date<input id="bill-due" type="date" required></label></div><label>Repeats<select id="bill-recurrence"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option><option value="one_time">One time</option></select></label><label>Notes<input id="bill-notes" maxlength="500" placeholder="Optional account or payment note"></label><button class="button button-primary" type="submit">Add bill</button></form>
+            <div class="household-subhead"><strong>Bill schedule</strong><span id="bill-count" class="meta">—</span></div><div id="bill-list" class="household-list"></div>
+          </section>
+          <section class="panel household-panel"><div class="card-top"><div><div class="eyebrow">SAVE TOGETHER</div><h2>Family savings goals</h2></div><span class="soft-icon">♡</span></div>
+            <form id="savings-form" class="household-form"><label>What are we saving for?<input id="savings-title" maxlength="140" required placeholder="Family vacation, emergency fund…"></label><div class="form-row"><label>Target (USD)<input id="savings-target" type="number" min="0.01" step="0.01" required></label><label>Already saved (USD)<input id="savings-current" type="number" min="0" step="0.01" value="0"></label></div><label>Target date<input id="savings-date" type="date"></label><label>Notes<input id="savings-notes" maxlength="500" placeholder="What will this fund help us do?"></label><button class="button button-primary" type="submit">Create savings goal</button></form>
+            <div class="household-subhead"><strong>Our savings goals</strong><span id="savings-count" class="meta">—</span></div><div id="savings-list" class="household-list"></div>
+          </section>
+        </div>
+        <div class="phase16-divider"><span>PHASE 16 · SHARED HOUSEHOLD PLANNING</span></div>
+        <div class="phase16-grid">
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">SHARE THE COSTS</div><h2>Shared household expenses</h2></div><span class="soft-icon">↗</span></div>
+            <p class="muted">Record a shared purchase or household cost and divide it evenly among selected adults.</p>
+            <form id="phase16-expense-form" class="household-form">
+              <label>Expense name<input id="phase16-expense-title" maxlength="160" required placeholder="Groceries, family outing…"></label>
+              <div class="form-row"><label>Amount (USD)<input id="phase16-expense-amount" type="number" min="0.01" step="0.01" required></label><label>Date<input id="phase16-expense-date" type="date" required></label></div>
+              <div class="form-row"><label>Category<input id="phase16-expense-category" maxlength="80" placeholder="Household" value="Household"></label><label>Paid by<select id="phase16-expense-payer" required></select></label></div>
+              <label>Split evenly among (select one or more adults)<select id="phase16-expense-members" multiple size="4" required></select></label>
+              <label>Notes<input id="phase16-expense-notes" maxlength="500" placeholder="Optional details"></label>
+              <button class="button button-primary" type="submit">Save shared expense</button>
+            </form>
+            <div class="household-subhead"><strong>Shared expense history</strong><span id="phase16-expense-count" class="meta">—</span></div>
+            <div id="phase16-expense-list" class="household-list"></div>
+          </section>
+          <section class="panel household-panel">
+            <div class="card-top"><div><div class="eyebrow">IMPORTANT FINANCIAL DATES</div><h2>Financial milestones</h2></div><span class="soft-icon">✧</span></div>
+            <p class="muted">Celebrate savings progress, debt paid off, major purchases, education, home and emergency-fund milestones.</p>
+            <form id="phase16-milestone-form" class="household-form">
+              <label>Milestone title<input id="phase16-milestone-title" maxlength="160" required placeholder="Emergency fund completed"></label>
+              <div class="form-row"><label>Type<select id="phase16-milestone-type"><option value="savings">Savings</option><option value="debt_paid">Debt paid off</option><option value="purchase">Major purchase</option><option value="home">Home</option><option value="education">Education</option><option value="emergency_fund">Emergency fund</option><option value="other">Other</option></select></label><label>Date<input id="phase16-milestone-date" type="date" required></label></div>
+              <label>Amount (optional, USD)<input id="phase16-milestone-amount" type="number" min="0" step="0.01" placeholder="0.00"></label>
+              <label>Notes<textarea id="phase16-milestone-notes" rows="3" maxlength="2000" placeholder="What this milestone means to your family…"></textarea></label>
+              <button class="button button-primary" type="submit">Save financial milestone</button>
+            </form>
+            <div class="household-subhead"><strong>Family financial history</strong><span id="phase16-milestone-count" class="meta">—</span></div>
+            <div id="phase16-milestone-list" class="household-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <div class="section-heading" id="phase8-tools"><div><div class="eyebrow">PHASE 8 · FAMILY CONNECTION</div><h2>Stay connected</h2></div><p>A shared space for family conversations, decisions, important notes and essential information.</p></div>
+      <nav class="hub-tabs" aria-label="Family connection tools">
+        <a href="#family-chat-section">Family chat</a><a href="#family-notes-section">Shared notes</a><a href="#family-polls-section">Polls</a><a href="#emergency-section">Emergency contacts</a><a href="#documents-section">Documents</a><a href="#family-members">Directory</a>
+      </nav>
+      <div class="phase8-grid">
+        <section class="panel household-panel" id="family-chat-section">
+          <div class="card-top"><div><div class="eyebrow">KEEP IN TOUCH</div><h2>Family message board</h2></div><span class="soft-icon">✉</span></div>
+          <p class="muted">A shared family conversation. New messages appear live while this page is open.</p>
+          <div id="family-chat-list" class="family-chat-list" aria-live="polite"><p class="muted">Loading family messages…</p></div>
+          <form id="family-chat-form" class="household-form chat-compose"><label class="sr-only" for="family-chat-message">Your message</label><textarea id="family-chat-message" rows="2" maxlength="4000" required placeholder="Write a message to the family…"></textarea><button class="button button-primary" type="submit">Send message</button></form>
+        </section>
+
+          <div class="phase14-divider"><span>PRIVATE CONVERSATIONS</span></div>
+          <form id="direct-message-form" class="household-form phase14-direct-form">
+            <label>Message a family member<select id="direct-recipient" required><option value="">Choose a relative</option></select></label>
+            <label>Your private message<textarea id="direct-message-body" rows="2" maxlength="4000" placeholder="Only you and the selected person can see this message"></textarea></label>
+            <div class="phase14-media-actions"><label class="button button-quiet phase14-file-label">Share photo<input id="direct-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label><label class="button button-quiet phase14-file-label">Voice message<input id="direct-voice-file" type="file" accept="audio/*" hidden></label><button class="button button-primary" type="submit">Send privately</button></div>
+            <div class="phase14-record-actions"><button id="record-voice" class="button button-quiet" type="button">Record voice message</button><span id="voice-record-status" class="meta" aria-live="polite">Recording is optional</span></div>
+          </form>
+          <div id="direct-message-list" class="phase14-dm-list" aria-live="polite"><p class="muted">Your private conversations will appear here.</p></div>
+          <div class="phase14-divider"><span>FAMILY MOMENTS</span></div>
+          <form id="family-photo-form" class="household-form phase14-photo-form">
+            <label>Share a family photo<input id="family-photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+            <label>Caption<input id="family-photo-caption" maxlength="500" placeholder="Add a memory or caption"></label>
+            <button class="button button-primary" type="submit">Share with family</button>
+          </form>
+          <div id="family-photo-list" class="phase14-photo-grid" aria-live="polite"></div>
+          <div class="phase14-divider"><span>UPCOMING BIRTHDAYS</span></div>
+          <div id="family-birthdays" class="phase14-birthdays"><p class="muted">Loading family birthdays…</p></div>
+
+        <section class="panel household-panel" id="family-notes-section">
+          <div class="card-top"><div><div class="eyebrow">SHARED INFORMATION</div><h2>Family notes</h2></div><span class="soft-icon">✎</span></div>
+          <p class="muted">Keep household instructions, plans, helpful reminders and family information in one place.</p>
+          <form id="family-note-form" class="household-form"><label>Note title<input id="family-note-title" maxlength="160" required placeholder="e.g. Weekend plans"></label><label>Note<textarea id="family-note-body" rows="3" maxlength="12000" placeholder="Write something everyone should know…"></textarea></label><button class="button button-primary" type="submit">Save family note</button></form>
+          <div class="household-subhead"><strong>Shared notes</strong></div><div id="family-notes-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="family-polls-section">
+          <div class="card-top"><div><div class="eyebrow">DECIDE TOGETHER</div><h2>Family polls & voting</h2></div><span class="soft-icon">☑</span></div>
+          <p class="muted">Vote on dinner ideas, family outings, movie nights and other decisions.</p>
+          <form id="family-poll-form" class="household-form"><label>Poll question<input id="family-poll-question" maxlength="240" required placeholder="What should we do this weekend?"></label><label>Answer choices<textarea id="family-poll-options" rows="3" required placeholder="One choice per line (2–8 choices)"></textarea></label><label>Voting closes (optional)<input id="family-poll-close" type="datetime-local"></label><button class="button button-primary" type="submit">Create family poll</button></form>
+          <div class="household-subhead"><strong>Open & recent polls</strong></div><div id="family-polls-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="emergency-section">
+          <div class="card-top"><div><div class="eyebrow">IMPORTANT INFORMATION</div><h2>Emergency contacts</h2></div><span class="soft-icon">☎</span></div>
+          <p class="muted">Keep important contact details available to signed-in family members. Only adults can add or change contacts.</p>
+          <form id="emergency-contact-form" class="household-form"><label>Contact name<input id="emergency-name" maxlength="140" required></label><div class="form-row"><label>Relationship<input id="emergency-relationship" maxlength="100" placeholder="Doctor, neighbor…"></label><label>Phone<input id="emergency-phone" type="tel" maxlength="50"></label></div><label>Email<input id="emergency-email" type="email" maxlength="254"></label><label>Notes<input id="emergency-notes" maxlength="1000" placeholder="Helpful details"></label><label class="check-label"><input id="emergency-primary" type="checkbox"> Primary emergency contact</label><button class="button button-primary" type="submit">Add contact</button></form>
+          <div class="household-subhead"><strong>Family contact list</strong></div><div id="emergency-contacts-list" class="household-list"></div>
+        </section>
+        
+<section class="panel phase21-panel" id="education-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 21 · LEARN & GROW TOGETHER</div><h2>Education, learning & personal development</h2></div><span class="soft-icon">✎</span></div>
+ <p class="muted">Keep school and program details, learning goals, reading lists, courses, study sessions and certificates together. Add only information your family is comfortable sharing.</p>
+ <div class="phase21-grid">
+  <section class="phase21-card"><h3>Education & school profiles</h3>
+   <form id="phase21-profile-form" class="household-form phase21-manager-form">
+    <label>Family member<select id="phase21-profile-member" required></select></label>
+    <label>School / institution<input id="phase21-institution" maxlength="180" required placeholder="School, college or learning provider"></label>
+    <div class="form-row"><label>Education type<select id="phase21-education-type"><option>School</option><option>College</option><option>University</option><option>Vocational</option><option>Online learning</option><option>Independent study</option><option>Other</option></select></label><label>Level / grade<input id="phase21-level" maxlength="100" placeholder="e.g. High school, Year 2"></label></div>
+    <label>Program / course of study<input id="phase21-program" maxlength="180"></label><label>Instructor / advisor<input id="phase21-instructor" maxlength="160"></label>
+    <div class="form-row"><label>Start date<input id="phase21-profile-start" type="date"></label><label>End date<input id="phase21-profile-end" type="date"></label></div>
+    <label>Notes<textarea id="phase21-profile-notes" rows="2" maxlength="1500"></textarea></label><button class="button button-primary">Save education profile</button>
+   </form><div id="phase21-profile-list" class="household-list"></div>
+  </section>
+  <section class="phase21-card"><h3>Learning goals & milestones</h3>
+   <form id="phase21-goal-form" class="household-form">
+    <label>Goal<input id="phase21-goal-title" maxlength="180" required placeholder="Finish a course, learn a skill…"></label>
+    <div class="form-row"><label>Category<select id="phase21-goal-category"><option>Education</option><option>Reading</option><option>Personal development</option><option>Career skill</option><option>Family learning</option></select></label><label>Assign to<select id="phase21-goal-member"></select></label></div>
+    <label>Target date<input id="phase21-goal-date" type="date"></label><label>Notes<textarea id="phase21-goal-notes" rows="2" maxlength="1200"></textarea></label><button class="button button-primary">Add learning goal</button>
+   </form><div id="phase21-goal-list" class="household-list"></div>
+  </section>
+  <section class="phase21-card"><h3>Courses, books, skills & study plan</h3>
+   <form id="phase21-item-form" class="household-form">
+    <div class="form-row"><label>Type<select id="phase21-item-type"><option value="course">Course / class</option><option value="reading">Book / reading</option><option value="skill">Skill development</option><option value="certificate">Certificate</option><option value="assignment">Assignment</option><option value="study_session">Study session</option><option value="family_activity">Family learning activity</option></select></label><label>For<select id="phase21-item-member"></select></label></div>
+    <label>Title<input id="phase21-item-title" maxlength="180" required placeholder="Book, course, assignment or activity"></label>
+    <label>Provider / author / instructor<input id="phase21-provider" maxlength="180"></label>
+    <label>Resource link<input id="phase21-url" type="url" maxlength="500" placeholder="https:// (optional)"></label>
+    <div class="form-row"><label>Study date & time<input id="phase21-scheduled" type="datetime-local"></label><label>Due date<input id="phase21-due" type="date"></label></div>
+    <label>Certificate issuer (optional)<input id="phase21-certificate-issuer" maxlength="180"></label><label>Certificate date (optional)<input id="phase21-certificate-date" type="date"></label><label>Notes<textarea id="phase21-item-notes" rows="2" maxlength="1500"></textarea></label><button class="button button-primary">Add learning item</button>
+   </form><div id="phase21-item-list" class="household-list"></div>
+  </section>
+  <section class="phase21-card"><h3>Progress & accomplishments</h3>
+   <div class="phase21-stat-grid"><div><strong id="phase21-active-count">0</strong><small>Active learning items</small></div><div><strong id="phase21-goal-count">0</strong><small>Learning goals</small></div><div><strong id="phase21-complete-count">0</strong><small>Completed items</small></div></div>
+   <div id="phase21-certificate-list" class="household-list"><p class="muted">Completed certificates will appear here.</p></div>
+  </section>
+ </div>
+</section>
+
+<section class="panel household-panel phase22-panel" id="future-planning-section">
+ <div class="card-top"><div><div class="eyebrow">PHASE 22 · DREAM BIG, PLAN TOGETHER</div><h2>Goals, dreams & future planning</h2></div><span class="soft-icon">✧</span></div>
+ <p class="muted">Collect the things each person hopes to do, the dreams your family shares and the bigger projects you want to make happen. Turn ideas into steps and celebrate progress.</p>
+ <div class="phase22-stats"><div><strong id="phase22-total">0</strong><small>Plans & dreams</small></div><div><strong id="phase22-active">0</strong><small>In progress</small></div><div><strong id="phase22-complete">0</strong><small>Completed</small></div><div><strong id="phase22-steps">0</strong><small>Steps remaining</small></div></div>
+ <div class="phase22-grid">
+  <section class="phase22-card"><h3>Add a goal, dream or future plan</h3>
+   <form id="phase22-plan-form" class="household-form">
+    <label>Title<input id="phase22-title" maxlength="180" required placeholder="A dream, goal or project"></label>
+    <div class="form-row"><label>Plan type<select id="phase22-type"><option value="dream">Family dream</option><option value="bucket_list">Bucket list</option><option value="vision">Vision board idea</option><option value="project">Future family project</option><option value="milestone">Personal milestone</option></select></label><label>Category<select id="phase22-category"><option>Family</option><option>Personal</option><option>Home</option><option>Travel & experiences</option><option>Education & career</option><option>Health & wellbeing</option><option>Financial</option><option>Community</option><option>Other</option></select></label></div>
+    <label>Who is this for?<select id="phase22-assignee"><option value="">Shared family plan</option></select></label>
+    <label>Description<textarea id="phase22-description" rows="3" maxlength="2000" placeholder="Why this matters, what it looks like, or how you hope to achieve it"></textarea></label>
+    <div class="form-row"><label>Target date<input id="phase22-date" type="date"></label><label>Progress (%)<input id="phase22-progress" type="number" min="0" max="100" value="0"></label></div>
+    <label>Inspiration image URL (optional)<input id="phase22-image" type="url" maxlength="1000" placeholder="https://"></label>
+    <button class="button button-primary">Save family plan</button>
+   </form>
+  </section>
+  <section class="phase22-card"><h3>Vision board & family dreams</h3><p class="muted">A shared collection of ideas, future experiences and things worth working toward.</p>
+   <div class="phase22-filter"><label>Show<select id="phase22-filter"><option value="all">Everything</option><option value="dream">Family dreams</option><option value="bucket_list">Bucket list</option><option value="vision">Vision board</option><option value="project">Projects</option><option value="milestone">Milestones</option></select></label><label>Status<select id="phase22-status-filter"><option value="all">All statuses</option><option value="planned">Planned</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="paused">Paused</option></select></label></div>
+   <div id="phase22-plan-list" class="phase22-plan-list"></div>
+  </section>
+  <section class="phase22-card"><h3>Project steps & next actions</h3>
+   <form id="phase22-step-form" class="household-form">
+    <label>Plan / project<select id="phase22-step-plan" required></select></label>
+    <label>Next step<input id="phase22-step-title" maxlength="180" required placeholder="A small action that moves it forward"></label>
+    <div class="form-row"><label>Assign to<select id="phase22-step-assignee"><option value="">Unassigned</option></select></label><label>Due date<input id="phase22-step-date" type="date"></label></div>
+    <button class="button button-primary">Add next step</button>
+   </form>
+   <div id="phase22-step-list" class="household-list"></div>
+  </section>
+  <section class="phase22-card"><h3>Milestones & celebrations</h3><p class="muted">Completed goals and personal milestones stay visible here as a record of what the family has accomplished.</p><div id="phase22-milestone-list" class="household-list"></div></section>
+ </div>
+</section>
+<section class="panel household-panel phase23-panel" id="celebrations-section">
+<div class="card-top"><div><div class="eyebrow">PHASE 23 · FAMILY CELEBRATIONS</div><h2>Traditions & special occasions</h2></div><span class="soft-icon">✿</span></div>
+<p class="muted">Plan birthdays, anniversaries, holidays and reunions, preserve family recipes, and organize gifts.</p>
+<div class="phase23-stats"><div><strong id="phase23-count">0</strong><small>Occasions</small></div><div><strong id="phase23-upcoming">0</strong><small>Coming up</small></div><div><strong id="phase23-recipes">0</strong><small>Recipes</small></div><div><strong id="phase23-gifts">0</strong><small>Gift ideas</small></div></div>
+<div class="phase23-grid">
+<section class="phase23-card"><h3>Add occasion or recipe</h3><form id="phase23-form" class="household-form">
+<label>Name<input id="phase23-title" maxlength="180" required></label>
+<div class="form-row"><label>Type<select id="phase23-type"><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="holiday">Holiday</option><option value="reunion">Family reunion</option><option value="annual_event">Annual celebration</option><option value="tradition">Tradition</option><option value="recipe">Family recipe</option><option value="special_occasion">Special occasion</option></select></label><label>Date<input id="phase23-date" type="date"></label></div>
+<div class="form-row"><label>Member<select id="phase23-member"><option value="">Whole family</option></select></label><label>Repeat<select id="phase23-repeat"><option value="none">One time</option><option value="yearly">Yearly</option></select></label></div>
+<label>Location<input id="phase23-location" maxlength="300"></label><label>Details / family story<textarea id="phase23-details" rows="3" maxlength="3000"></textarea></label>
+<div id="phase23-recipe-fields" class="hidden"><label>Ingredients<textarea id="phase23-ingredients" rows="3"></textarea></label><label>Instructions<textarea id="phase23-instructions" rows="3"></textarea></label></div><button class="button button-primary">Save occasion</button></form></section>
+<section class="phase23-card"><h3>Celebration calendar</h3><div id="phase23-calendar" class="household-list"></div><h3>Recipes & traditions</h3><div id="phase23-recipe-list" class="household-list"></div></section>
+<section class="phase23-card"><h3>Gift planning</h3><form id="phase23-gift-form" class="household-form"><label>Occasion<select id="phase23-gift-occasion"><option value="">No linked occasion</option></select></label><label>Recipient<select id="phase23-recipient"><option value="">Not assigned</option></select></label><label>Gift idea<input id="phase23-gift-idea" maxlength="240" required></label><div class="form-row"><label>Budget<input id="phase23-budget" type="number" min="0" step=".01"></label><label>Status<select id="phase23-gift-status"><option value="idea">Idea</option><option value="considering">Considering</option><option value="purchased">Purchased</option><option value="wrapped">Wrapped</option><option value="given">Given</option></select></label></div><label>Notes<textarea id="phase23-gift-notes" rows="2"></textarea></label><button class="button button-primary">Save gift idea</button></form><div id="phase23-gift-list" class="household-list"></div></section>
+<section class="phase23-card"><h3>Family stories & customs</h3><div id="phase23-stories" class="household-list"></div></section>
+</div></section><section class="panel household-panel phase20-panel" id="travel-section"><div class="card-top"><div><div class="eyebrow">PHASE 20 · FAMILY TRAVEL</div><h2>Travel, vacations & outings</h2></div><span class="soft-icon">🧳</span></div><p class="muted">Plan family getaways and day trips together, keep reservations and itineraries organized, and track packing, costs and travel memories.</p><div class="phase20-grid">
+<section class="phase20-card"><h3>Plan a family trip</h3><form id="phase20-trip-form" class="household-form phase20-manager-form"><label>Trip name<input id="phase20-title" required maxlength="150" placeholder="Summer family road trip"></label><div class="form-row"><label>Destination<input id="phase20-destination" required maxlength="180" placeholder="City, region or country"></label><label>Trip type<select id="phase20-type"><option>Vacation</option><option>Road trip</option><option>Day outing</option><option>Family visit</option><option>Camping</option><option>Other</option></select></label></div><div class="form-row"><label>Departure<input id="phase20-start" type="date"></label><label>Return<input id="phase20-end" type="date"></label></div><div class="form-row"><label>Estimated budget ($)<input id="phase20-budget" type="number" min="0" step="0.01"></label><label>Number traveling<input id="phase20-travelers" type="number" min="1" max="100" value="2"></label></div><label>Who is going / notes<textarea id="phase20-notes" rows="2" maxlength="2000"></textarea></label><button class="button button-primary">Create family trip</button></form><div id="phase20-trip-list" class="household-list"></div></section>
+<section class="phase20-card"><h3>Trip itinerary & reservations</h3><form id="phase20-entry-form" class="household-form phase20-manager-form"><label>Trip<select id="phase20-entry-trip" required></select></label><div class="form-row"><label>Entry type<select id="phase20-entry-type"><option value="activity">Sightseeing / activity</option><option value="hotel">Hotel / lodging</option><option value="reservation">Reservation / booking</option><option value="transport">Transportation</option><option value="note">Travel note</option></select></label><label>Date & time<input id="phase20-entry-date" type="datetime-local"></label></div><label>Title<input id="phase20-entry-title" required maxlength="180"></label><label>Address / location<input id="phase20-entry-location" maxlength="240"></label><div class="form-row"><label>Confirmation reference<input id="phase20-entry-ref" maxlength="120"></label><label>Estimated cost ($)<input id="phase20-entry-cost" type="number" min="0" step="0.01"></label></div><label>Details / contact / notes<textarea id="phase20-entry-notes" rows="2" maxlength="2000"></textarea></label><button class="button button-primary">Add itinerary item</button></form><div id="phase20-entry-list" class="household-list"></div></section>
+<section class="phase20-card"><h3>Packing & travel checklist</h3><form id="phase20-check-form" class="household-form phase20-manager-form"><label>Trip<select id="phase20-check-trip" required></select></label><div class="form-row"><label>Checklist item<input id="phase20-check-title" required maxlength="180"></label><label>Category<select id="phase20-check-category"><option>Packing</option><option>Documents</option><option>Vehicle</option><option>Home before leaving</option><option>Other</option></select></label></div><label>Assigned to<input id="phase20-check-assignee" maxlength="100"></label><button class="button button-primary">Add checklist item</button></form><div id="phase20-check-list" class="household-list"></div></section>
+<section class="phase20-card"><h3>Trip budget & memories</h3><div id="phase20-budget-summary" class="phase20-summary">Create a trip to see its budget.</div><form id="phase20-memory-form" class="household-form phase20-manager-form"><label>Trip<select id="phase20-memory-trip" required></select></label><label>Memory / highlight<input id="phase20-memory-title" required maxlength="180"></label><label>Story or photo link<textarea id="phase20-memory-notes" rows="2" maxlength="2000" placeholder="Write about the experience or paste a shared photo album link"></textarea></label><button class="button button-primary">Save trip memory</button></form><div id="phase20-memory-list" class="household-list"></div></section></div></section>
+<section class="panel household-panel phase19-panel" id="transportation-section"><div class="card-top"><div><div class="eyebrow">PHASE 19 · FAMILY TRANSPORTATION</div><h2>Vehicles & transportation</h2></div><span class="soft-icon">🚗</span></div><p class="muted">Keep vehicle details, drivers, registration, insurance, maintenance, fuel, repairs and trip readiness together.</p><div class="phase19-grid">
+<section class="phase19-card"><h3>Family vehicles</h3><form id="phase19-vehicle-form" class="household-form phase19-manager-form">
+<label>Vehicle name<input id="phase19-name" maxlength="120" required placeholder="Family car"></label><div class="form-row"><label>Year<input id="phase19-year" type="number" min="1900" max="2100"></label><label>Make<input id="phase19-make" maxlength="80"></label><label>Model<input id="phase19-model" maxlength="80"></label></div>
+<div class="form-row"><label>Color<input id="phase19-color" maxlength="50"></label><label>License plate<input id="phase19-plate" maxlength="30"></label></div><div class="form-row"><label>Current odometer<input id="phase19-odometer" type="number" min="0" step="0.1"></label><label>Fuel type<select id="phase19-fuel"><option>Gasoline</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>Plug-in hybrid</option><option>Other</option></select></label></div><label>VIN (optional)<input id="phase19-vin" maxlength="40"></label>
+<div class="form-row"><label>Registration expires<input id="phase19-registration" type="date"></label><label>Insurance expires<input id="phase19-insurance-date" type="date"></label></div><div class="form-row"><label>Insurance provider<input id="phase19-insurance-provider" maxlength="120"></label><label>Policy reference<input id="phase19-policy" maxlength="100" placeholder="Avoid passwords"></label></div><label>Primary driver<select id="phase19-driver"><option value="">Not assigned</option></select></label><label>Other authorized family drivers<select id="phase19-drivers" multiple size="3"></select></label><label>Notes<input id="phase19-vehicle-notes" maxlength="1000"></label><button class="button button-primary">Add family vehicle</button></form><div id="phase19-vehicle-list" class="household-list"></div></section>
+<section class="phase19-card"><h3>Maintenance & service schedule</h3><form id="phase19-maint-form" class="household-form phase19-manager-form"><label>Vehicle<select id="phase19-maint-vehicle" required></select></label><label>Maintenance task<input id="phase19-maint-title" maxlength="160" required placeholder="Oil and filter change"></label><div class="form-row"><label>Category<select id="phase19-maint-category"><option>Oil & filters</option><option>Tires</option><option>Brakes</option><option>Battery</option><option>Inspection</option><option>Registration</option><option>Other</option></select></label><label>Due date<input id="phase19-maint-date" type="date"></label></div><div class="form-row"><label>Due odometer<input id="phase19-maint-mileage" type="number" min="0" step="0.1"></label><label>Estimated cost ($)<input id="phase19-maint-cost" type="number" min="0" step="0.01"></label></div><label>Service provider<input id="phase19-maint-provider" maxlength="120"></label><label>Notes<input id="phase19-maint-notes" maxlength="1000"></label><button class="button button-primary">Add maintenance reminder</button></form><div id="phase19-maint-list" class="household-list"></div></section>
+<section class="phase19-card"><h3>Fuel, mileage, repairs & expenses</h3><form id="phase19-log-form" class="household-form phase19-manager-form"><label>Vehicle<select id="phase19-log-vehicle" required></select></label><div class="form-row"><label>Entry type<select id="phase19-log-type"><option value="fuel">Fuel / charging</option><option value="repair">Repair / service</option><option value="expense">Other expense</option></select></label><label>Date<input id="phase19-log-date" type="date" required></label></div><label>Description<input id="phase19-log-description" maxlength="180" required placeholder="Filled tank, tire replacement…"></label><div class="form-row"><label>Odometer<input id="phase19-log-odometer" type="number" min="0" step="0.1"></label><label>Amount ($)<input id="phase19-log-amount" type="number" min="0" step="0.01"></label></div><div class="form-row"><label>Fuel quantity / kWh<input id="phase19-log-quantity" type="number" min="0" step="0.01"></label><label>Station / vendor<input id="phase19-log-vendor" maxlength="120"></label></div><label>Notes<input id="phase19-log-notes" maxlength="1000"></label><button class="button button-primary">Save vehicle log</button></form><div id="phase19-log-list" class="household-list"></div></section>
+<section class="phase19-card"><h3>Trip readiness</h3><ul class="phase19-readiness"><li>Check registration and insurance dates before travel.</li><li>Review tire condition, pressure, lights, brakes and fluid levels.</li><li>Confirm spare tire or repair kit, jack, jumper cables and first-aid kit.</li><li>Pack water, phone chargers and roadside assistance details.</li><li>Check weather, road conditions and planned fuel or charging stops.</li></ul><div id="phase19-readiness-summary" class="phase19-summary">Add a vehicle to see its readiness dates.</div></section></div></section>
+<section class="panel household-panel phase18-panel" id="emergency-preparedness-section"><div class="card-top"><div><div class="eyebrow">PHASE 18 · BE READY TOGETHER</div><h2>Emergency preparedness & safety</h2></div><span class="soft-icon">✚</span></div><p class="muted">Household emergency plans, evacuation routes, supplies and readiness checks. For immediate danger, call 911.</p><div class="phase18-alert"><strong>Quick safety reminders</strong><ul><li>Choose an outdoor meeting point and identify two exits from each level.</li><li>Keep phones charged, flashlights accessible and emergency contacts available offline.</li><li>Follow official emergency instructions and local alerts.</li></ul></div><div class="phase18-grid">
+<section class="phase18-card"><h3>Emergency plans & evacuation routes</h3><form id="phase18-plan-form" class="household-form phase18-manager-form"><label>Plan name<input id="phase18-plan-title" maxlength="160" required></label><div class="form-row"><label>Emergency type<select id="phase18-plan-type"><option>General</option><option>Fire</option><option>Earthquake</option><option>Severe weather</option><option>Flood</option><option>Power outage</option><option>Medical emergency</option></select></label><label>Outdoor meeting point<input id="phase18-plan-meeting" maxlength="200"></label></div><label>Main evacuation route<textarea id="phase18-plan-route" rows="2" maxlength="1500"></textarea></label><label>Alternate route<textarea id="phase18-plan-alt" rows="2" maxlength="1500"></textarea></label><label>Out-of-area family contact<input id="phase18-plan-contact" maxlength="200"></label><label>Important instructions<textarea id="phase18-plan-instructions" rows="3" maxlength="3000"></textarea></label><button class="button button-primary">Save emergency plan</button></form><div id="phase18-plan-list" class="household-list"></div></section>
+<section class="phase18-card"><h3>Emergency supply inventory</h3><p class="muted">Track water, food, first aid, medication, lighting, power, communication and pet supplies.</p><form id="phase18-supply-form" class="household-form phase18-manager-form"><label>Supply item<input id="phase18-supply-name" maxlength="160" required></label><div class="form-row"><label>Category<select id="phase18-supply-category"><option>Water & food</option><option>First aid</option><option>Lighting & power</option><option>Communication</option><option>Clothing & warmth</option><option>Medication</option><option>Pet supplies</option><option>Tools & sanitation</option><option>General</option></select></label><label>Quantity<input id="phase18-supply-qty" type="number" min="0" step="0.01" value="1"></label></div><div class="form-row"><label>Unit<input id="phase18-supply-unit" maxlength="40"></label><label>Storage location<input id="phase18-supply-location" maxlength="160"></label></div><label>Expiration / replace by<input id="phase18-supply-expiry" type="date"></label><label>Notes<input id="phase18-supply-notes" maxlength="1000"></label><button class="button button-primary">Add supply item</button></form><div id="phase18-supply-list" class="household-list"></div></section>
+<section class="phase18-card"><h3>Family safety checklist</h3><form id="phase18-check-form" class="household-form phase18-manager-form"><label>Safety task<input id="phase18-check-title" maxlength="180" required placeholder="Test smoke alarms"></label><div class="form-row"><label>Category<select id="phase18-check-category"><option>Fire safety</option><option>Earthquake readiness</option><option>Severe weather</option><option>Emergency kit</option><option>Communication plan</option><option>Home safety</option><option>Pet readiness</option><option>General</option></select></label><label>Due date<input id="phase18-check-date" type="date"></label></div><label>Assign to<select id="phase18-check-assignee"><option value="">Unassigned</option></select></label><label>Notes<input id="phase18-check-notes" maxlength="1000"></label><button class="button button-primary">Add safety task</button></form><div id="phase18-check-list" class="household-list"></div></section>
+<section class="phase18-card"><h3>Severe-weather preparation</h3><ul class="phase18-weather-list"><li><b>Windstorms:</b> Secure outdoor items and prepare for power outages.</li><li><b>Flooding:</b> Avoid floodwater and move to higher ground when directed.</li><li><b>Earthquakes:</b> Drop, Cover and Hold On.</li><li><b>Extreme temperatures:</b> Plan safe indoor temperatures and check on vulnerable relatives.</li><li><b>Alerts:</b> Enable Wireless Emergency Alerts and monitor official local updates.</li></ul><p class="fine-print">Static preparedness guidance only, not a live alert feed.</p></section></div></section><section class="panel household-panel" id="documents-section">
+          <div class="card-top"><div><div class="eyebrow">PRIVATE FAMILY LIBRARY</div><h2>Important documents</h2></div><span class="soft-icon">▤</span></div>
+          <p class="muted">Store family documents in private storage. Files are limited to 10 MB each and are only available to signed-in family members.</p>
+          <form id="family-document-form" class="household-form"><label>Document title<input id="family-document-title" maxlength="160" required placeholder="e.g. Home insurance policy"></label><label>Description<input id="family-document-description" maxlength="500" placeholder="Optional details"></label><label>Choose a file<input id="family-document-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx" required></label><button class="button button-primary" type="submit">Upload private document</button><small class="meta">Accepted: PDF, PNG, JPG, TXT, DOC and DOCX. Maximum 10 MB.</small></form>
+          <div class="household-subhead"><strong>Family documents</strong></div><div id="family-documents-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="family-directory-section">
+          <div class="card-top"><div><div class="eyebrow">OUR PEOPLE</div><h2>Family directory</h2></div><span class="soft-icon">♧</span></div>
+          <p class="muted">Family profiles include member photographs, personal biographies, birthdays and a growing map of family relationships.</p>
+          <div id="phase8-member-directory" class="household-list"></div>
+          <a class="text-button small-button" href="#family-members">Go to family membership</a>
+        </section>
+      </div>
+
+      <section class="panel phase14-stream-panel"><div class="card-top"><div><div class="eyebrow">OUR FAMILY STORY</div><h2>Shared family activity</h2></div><span class="soft-icon">♡</span></div><div id="phase14-activity-stream" class="phase14-stream"></div></section>
+
+      <div class="section-heading" id="phase9-tools"><div><div class="eyebrow">PHASE 9 · HEALTH, WELLNESS & DAILY CARE</div><h2>Care for one another</h2></div><p>Private personal health organization, wellness routines and shared caregiving responsibilities.</p></div>
+      <nav class="hub-tabs"><a href="#health-appointments">Appointments</a><a href="#health-medications">Medication list</a><a href="#wellness-tracker">Wellness</a><a href="#care-coordination">Care coordination</a></nav>
+      <div class="phase9-grid">
+        <section class="panel household-panel" id="health-appointments"><div class="card-top"><div><div class="eyebrow">PERSONAL & PRIVATE</div><h2>Appointments & follow-ups</h2></div></div><p class="muted">Private to your account. Organize visits and follow-up dates.</p>
+          <form id="health-appointment-form" class="household-form"><label>Appointment<input id="health-appointment-title" maxlength="160" required></label><div class="form-row"><label>Provider<input id="health-provider" maxlength="160"></label><label>Type<select id="health-appointment-type"><option value="general">General</option><option value="dental">Dental</option><option value="vision">Vision</option><option value="specialist">Specialist</option><option value="therapy">Therapy</option><option value="other">Other</option></select></label></div><div class="form-row"><label>Date & time<input id="health-appointment-start" type="datetime-local" required></label><label>Follow-up<input id="health-follow-up" type="date"></label></div><label>Private notes<textarea id="health-appointment-notes" rows="2" maxlength="3000"></textarea></label><button class="button button-primary">Save appointment</button></form><div id="health-appointment-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="health-medications"><div class="card-top"><div><div class="eyebrow">PERSONAL & PRIVATE</div><h2>Medication & refill list</h2></div></div><p class="muted">Record information from your clinician or pharmacy. Not a prescribing or dosing tool.</p>
+          <form id="health-medication-form" class="household-form"><label>Medication name<input id="health-med-name" maxlength="160" required></label><label>Instructions<textarea id="health-med-instructions" rows="2" maxlength="2000"></textarea></label><label>Prescribing provider<input id="health-med-provider" maxlength="160"></label><div class="form-row"><label>Start date<input id="health-med-start" type="date"></label><label>End date<input id="health-med-end" type="date"></label></div><label>Next refill date<input id="health-med-refill" type="date"></label><button class="button button-primary">Save medication record</button></form><div id="health-medication-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="wellness-tracker"><div class="card-top"><div><div class="eyebrow">PERSONAL ROUTINES</div><h2>Daily wellness log</h2></div></div><p class="muted">Optional activity, hydration and sleep tracking—not medical assessment.</p>
+          <form id="wellness-log-form" class="household-form"><div class="form-row"><label>Date<input id="wellness-date" type="date" required></label><label>Activity minutes<input id="wellness-activity" type="number" min="0" max="1440" value="0"></label></div><div class="form-row"><label>Water glasses<input id="wellness-water" type="number" min="0" max="100" value="0"></label><label>Sleep hours<input id="wellness-sleep" type="number" min="0" max="24" step=".5"></label></div><label>Notes<textarea id="wellness-notes" rows="2" maxlength="1500"></textarea></label><button class="button button-primary">Save daily log</button></form><div id="wellness-log-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="care-coordination"><div class="card-top"><div><div class="eyebrow">HELPING HANDS</div><h2>Family care coordination</h2></div></div><p class="muted">Coordinate rides, check-ins and practical support. Avoid sharing sensitive medical details here.</p>
+          <form id="care-task-form" class="household-form"><label>Support task<input id="care-task-title" maxlength="160" required></label><label>Details<textarea id="care-task-details" rows="2" maxlength="1500"></textarea></label><div class="form-row"><label>Assign to<select id="care-task-assignee"><option value="">Anyone available</option></select></label><label>Due date<input id="care-task-due" type="datetime-local"></label></div><button class="button button-primary">Add care task</button></form><div id="care-task-list" class="household-list"></div>
+        </section>
+      </div>
+
+
+      <div class="section-heading" id="phase10-tools"><div><div class="eyebrow">PHASE 10 · FAMILY AUTOMATION & SMART REMINDERS</div><h2>Make the busy days easier</h2></div><p>A shared reminder center and a daily overview of the things coming up across your family space.</p></div>
+      <nav class="hub-tabs" aria-label="Family automation tools"><a href="#family-reminders">Smart reminders</a><a href="#family-digest">Daily overview</a><a href="#chores-section">Recurring chores</a><a href="#calendar-section">Family calendar</a></nav>
+      <div class="phase10-grid">
+        <section class="panel household-panel" id="family-reminders"><div class="card-top"><div><div class="eyebrow">REMEMBER TOGETHER</div><h2>Family smart reminders</h2></div><span class="soft-icon">⏰</span></div>
+          <p class="muted">Create a reminder for the whole family or assign it to one person. Reminders appear here when family members open the Hub.</p>
+          <form id="family-smart-reminder-form" class="household-form"><label>Reminder<input id="smart-reminder-title" maxlength="160" required placeholder="e.g. Put bins out tonight"></label><label>Details<input id="smart-reminder-details" maxlength="1000" placeholder="Optional details"></label><div class="form-row"><label>Who should see it?<select id="smart-reminder-recipient"><option value="">Everyone in the family</option></select></label><label>Remind on<input id="smart-reminder-date" type="datetime-local" required></label></div><button class="button button-primary">Save family reminder</button></form>
+          <div class="household-subhead"><strong>Open reminders</strong><span id="smart-reminder-count" class="meta">—</span></div><div id="smart-reminder-list" class="household-list"></div>
+        </section>
+        <section class="panel household-panel" id="family-digest"><div class="card-top"><div><div class="eyebrow">YOUR DAILY FAMILY BRIEFING</div><h2>Coming up & overdue</h2></div><span class="soft-icon">▦</span></div>
+          <p class="muted">A quick combined view of reminders, events, chores and care tasks due soon.</p>
+          <div class="digest-stats"><div><strong id="digest-today-count">—</strong><small>Today</small></div><div><strong id="digest-overdue-count">—</strong><small>Overdue</small></div><div><strong id="digest-week-count">—</strong><small>Next 7 days</small></div></div>
+          <div id="family-digest-list" class="household-list"></div>
+        </section>
+      </div>
+
+
+      <div class="section-heading" id="phase11-tools"><div><div class="eyebrow">PHASE 11 · FAMILY PROGRESS & INSIGHTS</div><h2>Celebrate what we're building</h2></div><p>A shared snapshot of household progress, goals, achievements and family time—without exposing private journals, health records or budgets.</p></div>
+      <nav class="hub-tabs" aria-label="Family progress reports"><a href="#family-progress">Progress overview</a><a href="#family-contributions">Family contributions</a><a href="#family-highlights">Recent highlights</a></nav>
+      <section class="panel phase11-panel" id="family-progress">
+        <div class="card-top"><div><div class="eyebrow">FAMILY REPORT</div><h2>Our progress at a glance</h2></div><label class="phase11-range">Report period<select id="family-report-range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label></div>
+        <p class="muted">A positive, family-wide summary. Choose a period to refresh the report.</p>
+        <div class="phase11-stats">
+          <article><strong id="report-chores-done">—</strong><small>Chores completed</small></article>
+          <article><strong id="report-open-chores">—</strong><small>Open chores</small></article>
+          <article><strong id="report-goals-active">—</strong><small>Active goals</small></article>
+          <article><strong id="report-achievements">—</strong><small>Achievements earned</small></article>
+          <article><strong id="report-achievement-points">—</strong><small>Points celebrated</small></article>
+          <article><strong id="report-family-events">—</strong><small>Family events</small></article>
+        </div>
+        <div class="phase11-goal-summary"><div class="household-subhead"><strong>Goal progress</strong><span id="report-goal-average" class="meta">—</span></div><div class="progress-track"><span id="report-goal-bar"></span></div><p id="report-goal-caption" class="muted">Your family's active goals will appear here.</p></div>
+      </section>
+      <div class="phase11-grid">
+        <section class="panel household-panel" id="family-contributions"><div class="card-top"><div><div class="eyebrow">EVERYONE'S EFFORT MATTERS</div><h2>Family contributions</h2></div><span class="soft-icon">✧</span></div><p class="muted">A shared view of chores completed and achievement points earned during the selected period.</p><div id="family-contribution-list" class="household-list"></div></section>
+        <section class="panel household-panel" id="family-highlights"><div class="card-top"><div><div class="eyebrow">LITTLE & BIG WINS</div><h2>Recent highlights</h2></div><span class="soft-icon">★</span></div><p class="muted">A look at achievements and completed household tasks worth celebrating.</p><div id="family-highlights-list" class="household-list"></div></section>
+      </div>
+
+
+      <section class="panel phase3i-panel"><div class="card-top"><div><div class="eyebrow">PHASE 3I · GENERATIONS IN TIME & PLACE</div><h2>Family timeline & ancestral map</h2></div><span class="soft-icon">⌖</span></div><p class="muted">Explore births, milestones, migrations and memorials in chronological order. Evidence labels help distinguish documented history from unconfirmed dates.</p><div class="phase3i-map-wrap"><div><h3>Places in our family history</h3><p class="meta">Map locations are added to historical events using latitude and longitude.</p></div><div id="phase3i-map" class="phase3i-map hidden" role="region" aria-label="Interactive map of family history locations"></div><div id="phase3i-map-empty" class="phase3i-map-empty">No mapped family locations yet. Add a place and coordinates to a timeline event to see it here.</div><div id="phase3i-location-list" class="phase3i-location-list"></div></div></section><section class="panel phase3h-intro"><div class="card-top"><div><div class="eyebrow">PHASE 3H · FAMILY HISTORY RESEARCH</div><h2>Follow the evidence. Preserve the story.</h2></div><span class="soft-icon">⌕</span></div><p class="muted">Organize census records, newspapers, immigration documents, military history, certificates and family sources. Track citations and distinguish verified facts from supported claims, family stories and open questions.</p></section><section class="panel phase3f-intro"><div class="card-top"><div><div class="eyebrow">PHASE 3F · PHOTOS, STORIES & LEGACY</div><h2>Every life has a story</h2></div><span class="soft-icon">✧</span></div><p class="muted">Explore each relative’s story, milestones and preserved records. Portraits are stored privately, and historical relatives can be connected to active family members.</p></section>
+
+      <section class="panel phase3j-book-panel" id="family-book-builder"><div class="card-top"><div><div class="eyebrow">PHASE 3J · FAMILY HISTORY PUBLISHING</div><h2>Build our family history book</h2></div><span class="soft-icon">✧</span></div><p class="muted">Create a print-ready family history book from the people, stories, milestones, research citations and locations already preserved in the Family Hub. Review the preview and choose Save as PDF in your browser’s print dialog.</p><div class="phase3j-book-options"><label>Book title<input id="phase3j-book-title" type="text" maxlength="100" value="The Riehle Family History"></label><label>Dedication (optional)<input id="phase3j-dedication" type="text" maxlength="240" placeholder="Dedicated to the generations who came before us"></label><label class="phase3j-check"><input id="phase3j-include-stories" type="checkbox" checked> Include family stories and traditions</label><label class="phase3j-check"><input id="phase3j-include-sources" type="checkbox" checked> Include research citations and source index</label><label class="phase3j-check"><input id="phase3j-include-locations" type="checkbox" checked> Include ancestral locations and map links</label></div><button id="phase3j-build-book" class="button button-primary" type="button">Preview & print family history book</button><p class="meta">Private portraits and archive files are included only when their signed links can be generated for your active session. Your book is generated in your browser; no external PDF service receives your family information.</p></section><section class="panel phase3k-panel" id="heritage-preservation"><div class="card-top"><div><div class="eyebrow">PHASE 3K · HERITAGE & PRESERVATION</div><h2>Family Heritage & Preservation Center</h2></div><span class="soft-icon">✧</span></div><p class="muted">Create a portable archive of family history, preserve earlier versions, submit corrections and publish a frozen annual edition. Backups stay private until you download them.</p><div class="phase3k-grid"><article><h3>Archive backup & restore</h3><p class="meta">Download a ZIP with family history data, stories, portraits and archive attachments. Restore merges matching records into this family; it does not delete current records.</p><button id="phase3k-backup" class="button button-primary" type="button">Download complete family ZIP</button><label class="phase3k-file">Restore from ZIP<input id="phase3k-restore-file" type="file" accept=".zip,application/zip"></label><p id="phase3k-backup-status" class="meta" aria-live="polite"></p></article><article><h3>Annual family editions</h3><p class="meta">Save a dated, read-only snapshot of the history records currently preserved.</p><div class="form-row"><label>Edition year<input id="phase3k-edition-year" type="number" min="1900" max="2200"></label><label>Edition title<input id="phase3k-edition-title" maxlength="120" value="Family Heritage Annual"></label></div><label>Notes<textarea id="phase3k-edition-notes" rows="2" maxlength="1000"></textarea></label><button id="phase3k-create-edition" class="button" type="button">Create annual edition</button><div id="phase3k-editions" class="phase3k-list"></div></article><article><h3>Version history</h3><p class="meta">Automatic snapshots are recorded when family history entries are added, edited or removed.</p><div id="phase3k-versions" class="phase3k-list"></div></article><article><h3>Corrections & attribution</h3><p class="meta">Suggest a correction with supporting context. Original entries remain unchanged until reviewed by a family adult.</p><form id="phase3k-correction-form" class="phase3k-form"><label>Record to correct<select id="phase3k-correction-target"><option value="">Choose a history record</option></select></label><label>Correction and evidence<textarea id="phase3k-correction-note" rows="3" required maxlength="3000" placeholder="Explain what should be corrected and why…"></textarea></label><button class="button" type="submit">Submit correction</button></form><div id="phase3k-corrections" class="phase3k-list"></div></article><article class="phase3k-wide"><h3>Long-term preservation checklist</h3><p class="meta">Check off the preservation practices completed by your family.</p><div id="phase3k-checklist" class="phase3k-checklist"></div></article></div><p class="meta">Backup files contain sensitive family information. Store them securely, keep a second copy on a separate device, and test restoration periodically.</p></section><section class="panel phase3m-panel" id="oral-history-studio"><div class="card-top"><div><div class="eyebrow">PHASE 3M · ORAL HISTORY</div><h2>Family Oral History Studio</h2></div><span class="soft-icon">♫</span></div><p class="muted">Record interviews, preserve relatives' voices, create transcripts and connect approved recordings to Digital Museum exhibits. Recordings are private to family members by default.</p><div class="phase3m-grid"><article><h3>Record an interview</h3><form id="phase3m-form"><label>Interview title<input id="phase3m-title" required maxlength="160" placeholder="Grandma's childhood memories"></label><label>Person being interviewed<select id="phase3m-person"><option value="">Family-wide / not listed</option></select></label><label>Narrator name<input id="phase3m-narrator" maxlength="120"></label><label>Interviewer<input id="phase3m-interviewer" maxlength="120"></label><label>Interview date<input id="phase3m-date" type="date"></label><div class="phase3m-recorder"><div id="phase3m-record-indicator">Ready to record</div><div class="phase3m-controls"><button type="button" class="button" id="phase3m-record-start">Start recording</button><button type="button" class="button" id="phase3m-record-stop" disabled>Stop recording</button></div><audio id="phase3m-preview" controls hidden></audio><small id="phase3m-record-status" class="meta">Recording stays in this browser until you save it.</small></div><label>Transcript<textarea id="phase3m-transcript" rows="7" placeholder="Type or paste the transcript, or use speech-to-text if supported."></textarea></label><div class="phase3m-controls"><button type="button" class="button" id="phase3m-transcribe">Start speech-to-text</button><button type="button" class="button" id="phase3m-transcribe-stop" disabled>Stop transcription</button></div><label>Transcript status<select id="phase3m-transcript-status"><option value="draft">Draft — needs review</option><option value="reviewed">Reviewed</option><option value="not_started">Not started</option></select></label><label>Sharing consent<select id="phase3m-consent"><option value="private">Private</option><option value="family">Family members only</option><option value="public">May be included in a public exhibit</option></select></label><label class="phase3m-consent-check"><input type="checkbox" id="phase3m-consent-confirm" required><span>I have permission from the speaker to record and preserve this interview, and will respect the selected sharing scope.</span></label><button class="button button-primary" id="phase3m-save" type="submit">Save interview to family archive</button></form><p id="phase3m-status" class="meta" aria-live="polite"></p></article><article><h3>Preserved interviews</h3><p class="meta">Audio and transcripts are private to active family members. Public exhibits require explicit public-sharing consent.</p><div id="phase3m-interviews" class="phase3m-list"></div></article></div><p class="meta">Ask permission before recording. Publicly shared audio can be copied or redistributed. Transcripts are editable aids, not certified verbatim records. Browser speech recognition availability varies.</p></section><section class="panel phase3l-panel" id="legacy-museum"><div class="card-top"><div><div class="eyebrow">PHASE 3L · LEGACY SHARING</div><h2>Family Legacy Sharing & Digital Museum</h2></div><span class="soft-icon">✧</span></div><p class="muted">Curate selected family history into exhibits. Drafts and family-only exhibits remain private; public exhibits are visible to anyone only after an authorized family adult publishes them.</p><div class="phase3l-grid"><article><h3>Create an exhibit</h3><form id="phase3l-form"><label>Exhibit title<input id="phase3l-title" required maxlength="140" placeholder="The Riehle Family Story"></label><label>Introduction<textarea id="phase3l-description" rows="3" maxlength="3000" placeholder="What should visitors know about this collection?"></textarea></label><label>Access<select id="phase3l-access"><option value="family">Family members only</option><option value="public">Public exhibit</option></select></label><label>Cover image (optional)<input id="phase3l-cover" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Choose a historical item to include<select id="phase3l-source"><option value="">Select a source…</option></select></label><button class="button" type="button" id="phase3l-add-source">Add selected item</button><div id="phase3l-selected" class="phase3l-list"><p class="muted">No items selected yet.</p></div><button class="button button-primary" type="submit">Save exhibit as draft</button></form><p id="phase3l-status" class="meta" aria-live="polite"></p></article><article><h3>Exhibit collection</h3><p class="meta">Manage draft, family-only and published exhibits. Publishing is an explicit action and can be reversed.</p><div id="phase3l-exhibits" class="phase3l-list"><p class="muted">Loading exhibits…</p></div><a class="button" href="museum.html" target="_blank" rel="noopener">Open digital museum ↗</a></article></div><p class="meta">Privacy reminder: only add material your family has permission to share. Public exhibits may be viewed, copied or indexed by visitors. Do not include sensitive information, living relatives' private details, addresses or documents without their consent.</p></section><section class="panel phase3d-panel" id="family-history-center">
+        <div class="card-top"><div><div class="eyebrow">PHASE 3D · FAMILY TREE & HISTORY</div><h2>Our family story</h2></div><span class="soft-icon">♧</span></div>
+        <p class="muted">Preserve the people, relationships, milestones and records that connect generations—including relatives who do not have a Family Hub login.</p>
+        <label class="phase3d-search">Search family history<input id="phase3d-search" type="search" placeholder="Search names, stories, relationships and records…"></label><label class="phase3e-filter">Browse generation<select id="phase3d-generation-filter"><option value="all">All generations</option></select></label>
+        <div class="phase3d-columns">
+          <section><div class="phase3d-subhead"><h3>Family tree</h3><span id="phase3d-people-count" class="meta">— people</span></div><div id="phase3d-tree" class="phase3d-tree"><p class="muted">Loading family history…</p></div></section>
+          <section><div class="phase3d-subhead"><h3>Add a relative</h3></div>
+            <form id="phase3d-person-form" class="household-form phase3d-form"><label>Full name<input id="phase3d-person-name" maxlength="160" required placeholder="Relative’s full name"></label><div class="form-row"><label>Born<input id="phase3d-person-born" type="date"></label><label>Passed away<input id="phase3d-person-died" type="date"></label></div><label>Short biography<textarea id="phase3d-person-bio" rows="3" maxlength="4000" placeholder="A few details about their life…"></textarea></label><button class="button button-primary">Add to family tree</button></form>
+            <div class="phase3d-subhead"><h3>Connect relatives</h3></div>
+            <form id="phase3d-relationship-form" class="household-form phase3d-form"><label>Person<select id="phase3d-person-a" required></select></label><label>Relationship<select id="phase3d-relationship-type"><option value="parent">is parent of</option><option value="child">is child of</option><option value="spouse">is spouse of</option><option value="sibling">is sibling of</option></select></label><label>Related person<select id="phase3d-person-b" required></select></label><button class="button button-primary">Save relationship</button></form>
+          </section>
+        </div>
+        <section class="phase3e-relationship-manager"><div class="phase3d-subhead"><h3>Relationship manager</h3><span class="meta">Review and remove connections</span></div><div id="phase3d-relationship-list" class="phase3e-relationship-list"></div></section><div class="phase3d-columns phase3d-lower">
+          <section><div class="phase3d-subhead"><h3>Family timeline</h3></div><form id="phase3d-event-form" class="household-form phase3d-form"><label>Milestone title<input id="phase3d-event-title" maxlength="180" required placeholder="e.g. Family reunion"></label><div class="form-row"><label>Type<select id="phase3d-event-type"><option value="birth">Birth</option><option value="marriage">Marriage</option><option value="anniversary">Anniversary</option><option value="graduation">Graduation</option><option value="reunion">Reunion</option><option value="memorial">Memorial</option><option value="milestone">Milestone</option><option value="other">Other</option></select></label><label>Date<input id="phase3d-event-date" type="date" required></label></div><label>Person (optional)<select id="phase3d-event-person"><option value="">Family-wide event</option></select></label><label>Details<textarea id="phase3d-event-description" rows="2" maxlength="2000"></textarea></label><div class="phase3i-location-fields"><label>Place / location<input id="phase3i-location-name" maxlength="180" placeholder="e.g. Tacoma, Washington"></label><label>Location details<input id="phase3i-location-details" maxlength="500" placeholder="Home, hospital, military base, migration destination…"></label><div class="form-row"><label>Latitude<input id="phase3i-latitude" type="number" step="any" min="-90" max="90" placeholder="47.2529"></label><label>Longitude<input id="phase3i-longitude" type="number" step="any" min="-180" max="180" placeholder="-122.4443"></label></div></div><div class="form-row"><label>Evidence status<select id="phase3i-evidence-status"><option value="unverified">Unverified</option><option value="supported">Supported</option><option value="verified">Verified</option><option value="disputed">Disputed</option></select></label><label>Confidence<select id="phase3i-confidence"><option value="possible">Possible</option><option value="probable">Probable</option><option value="high">High</option></select></label></div><button class="button button-primary">Add timeline event</button></form><div id="phase3d-timeline" class="phase3d-list"></div></section>
+          <section class="phase3h-research-panel"><div class="phase3d-subhead"><div><div class="eyebrow">PHASE 3H · RESEARCH CENTER</div><h3>Historical sources & evidence</h3></div></div><p class="muted">Catalog original sources, cite where information came from, and record how well each claim is supported. Family stories are valuable leads, but are not automatically verified facts.</p><form id="phase3d-record-form" class="household-form phase3d-form"><label>Record title<input id="phase3d-record-title" maxlength="180" required placeholder="e.g. 1940 U.S. Census — John Riehle"></label><div class="form-row"><label>Source type<select id="phase3d-record-type"><option value="census">Census record</option><option value="newspaper">Newspaper clipping</option><option value="immigration">Immigration record</option><option value="military">Military record</option><option value="certificate">Certificate / vital record</option><option value="photo">Photograph</option><option value="document">Historical document</option><option value="letter">Letter</option><option value="other">Other source</option></select></label><label>Record date<input id="phase3d-record-date" type="date"></label></div><label>Related relative<select id="phase3d-record-person"><option value="">Not linked to one person</option></select></label><label>Connect to timeline event<select id="phase3i-record-event"><option value="">Not linked to an event</option></select></label><label>What does this source show?<textarea id="phase3d-record-description" rows="2" maxlength="2000" placeholder="Summarize the information visible in the source…"></textarea></label><label>Source citation<input id="phase3h-citation" maxlength="2000" placeholder="Archive, collection, record series, page, roll, image number…"></label><label>Source URL (optional)<input id="phase3h-source-url" type="url" maxlength="1000" placeholder="https://…"></label><div class="form-row"><label>Evidence status<select id="phase3h-status"><option value="unverified">Unverified lead</option><option value="supported">Supported by evidence</option><option value="verified">Verified fact</option><option value="disputed">Disputed / conflicting</option></select></label><label>Confidence<select id="phase3h-confidence"><option value="possible">Possible</option><option value="probable">Probable</option><option value="high">High confidence</option></select></label></div><label>Research notes<textarea id="phase3h-notes" rows="3" maxlength="6000" placeholder="Compare dates, explain conflicts, note follow-up research and why this source supports the conclusion…"></textarea></label><label>Upload private source file<input id="phase3d-record-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><p class="meta">Private JPG, PNG, WebP or PDF archive file, maximum 15 MB.</p><button class="button button-primary">Save research record</button></form><div class="phase3h-filters"><label>Search research<input id="phase3h-research-search" type="search" placeholder="Search source titles, citations and notes…"></label><label>Evidence status<select id="phase3h-status-filter"><option value="all">All evidence statuses</option><option value="unverified">Unverified</option><option value="supported">Supported</option><option value="verified">Verified</option><option value="disputed">Disputed</option></select></label></div><div id="phase3d-records" class="phase3d-list"></div></section>
+        </div>
+        <p class="fine-print">Family history files are stored in a private archive. Only authenticated family members can view them; archive uploads and record management are restricted by family role and row-level permissions.</p>
+      </section>
+
+      <section class="panel phase14-birthday-panel"><div class="card-top"><div><div class="eyebrow">CELEBRATE TOGETHER</div><h2>Family birthdays</h2></div><span class="soft-icon">🎂</span></div><div id="phase14-birthday-list" class="phase14-birthday-list"></div><form id="phase14-birthday-form" class="household-form phase14-birthday-form"><label>Family member<select id="phase14-birthday-member" required></select></label><label>Birthday<input id="phase14-birthday-date" type="date" required></label><button class="button button-primary" type="submit">Save birthday</button></form></section>
+      <div class="content-columns">
+        <article id="family-announcements" class="panel">
+          <div class="card-top"><div><div class="eyebrow">KEEP EVERYONE IN THE LOOP</div><h2>Family announcements</h2></div><span class="soft-icon">✎</span></div>
+          <form id="announcement-form" class="inline-form">
+            <label class="sr-only" for="announcement-title">Announcement title</label><input id="announcement-title" maxlength="140" placeholder="Share a family update..." required>
+            <label class="sr-only" for="announcement-body">Announcement details</label><textarea id="announcement-body" rows="2" placeholder="Add a few details (optional)"></textarea>
+            <div class="form-row"><select id="announcement-priority" aria-label="Announcement priority"><option value="normal">General</option><option value="important">Important</option><option value="urgent">Urgent</option></select><button class="button button-primary" type="submit">Post announcement</button></div>
+          </form>
+          <div id="announcement-list" class="announcement-list"><p class="muted">Loading family updates…</p></div>
+        </article>
+        <article id="family-members" class="panel">
+          <div class="card-top"><div><div class="eyebrow">OUR PEOPLE</div><h2>Family members</h2></div><span class="soft-icon">♧</span></div>
+          <div id="member-list" class="member-list"><p class="muted">Loading family members…</p></div>
+        </article>
+      </div>
+
+      <details id="family-invitations" class="panel collapsible-panel">
+        <summary><span><span class="eyebrow">GROW OUR CIRCLE</span><strong>Invite a family member or relative</strong></span><span class="summary-mark">＋</span></summary>
+        <div class="details-content">
+          <p>Invite a relative by name. They receive a private setup link and create their own password. Invitations expire after seven days.</p>
+          <form id="invitation-form" class="invite-form">
+            <label>Relative’s full name<input id="invite-name" type="text" minlength="2" maxlength="80" required placeholder="e.g. Jennifer Riehle"></label>
+            <label>Access level<select id="invite-role"><option value="relative">Invited relative</option><option value="member">Family member</option><option value="adult">Adult member</option></select></label>
+            <button class="button button-primary" type="submit">Create invitation</button>
+          </form>
+          <div id="invitation-result" class="notice hidden"></div>
+          <div id="invitation-list" class="invitation-list"></div>
+        </div>
+      </details>
+
+      <details class="panel collapsible-panel">
+        <summary><span><span class="eyebrow">YOUR ACCOUNT</span><strong>Profile & family settings</strong></span><span class="summary-mark">＋</span></summary>
+        <div class="details-content">
+          <p id="account-email" class="muted"></p>
+          <p class="fine-print">Phase 1 settings establish the family identity and Pacific time zone. More personal preferences will be added in later releases.</p>
+        </div>
+      </details>
+    </section>
+
+
+      <nav class="phase13-mobile-nav" id="mobile-bottom-nav" aria-label="Quick navigation">
+        <a href="#personal-dashboard"><span>⌂</span><small>Home</small></a>
+        <a href="#chores-section"><span>✓</span><small>Chores</small></a>
+        <a href="#calendar-section"><span>▦</span><small>Calendar</small></a>
+        <a href="#meals-section"><span>♡</span><small>Meals</small></a>
+        <a href="#mobile-settings"><span>⚙</span><small>Settings</small></a>
+      </nav>
+
+    <div id="global-message" class="toast hidden" role="status"></div>
+  </main>
+  <footer><span>Riehle Family Hub</span><span>Made for the moments that matter.</span></footer>
+</body>
+</html>

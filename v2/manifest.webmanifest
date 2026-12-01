@@ -1,0 +1,17 @@
+{
+  "name": "Riehle Family",
+  "short_name": "Riehle Family",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1412",
+  "theme_color": "#0d1412",
+  "description": "Our people. Our stories. Our legacy.",
+  "icons": [
+    {
+      "src": "../icons/family-hub.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

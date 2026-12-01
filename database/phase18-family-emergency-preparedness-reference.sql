@@ -1,0 +1,25 @@
+-- Phase 18 reference schema and policies
+create table if not exists public.family_emergency_plans (id uuid primary key default gen_random_uuid(),family_id uuid not null references public.families(id) on delete cascade,title text not null,emergency_type text not null default 'General',meeting_location text,primary_route text,alternate_route text,out_of_area_contact text,instructions text,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.family_emergency_supplies (id uuid primary key default gen_random_uuid(),family_id uuid not null references public.families(id) on delete cascade,item_name text not null,category text not null default 'General',quantity numeric(10,2) not null default 1 check(quantity>=0),unit text,storage_location text,expires_on date,notes text,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now());
+create table if not exists public.family_safety_checklist (id uuid primary key default gen_random_uuid(),family_id uuid not null references public.families(id) on delete cascade,task_title text not null,category text not null default 'General',due_date date,assigned_to uuid references auth.users(id) on delete set null,is_complete boolean not null default false,completed_at timestamptz,notes text,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now());
+alter table public.family_emergency_plans enable row level security;
+revoke all on public.family_emergency_plans from anon;
+grant select,insert,update,delete on public.family_emergency_plans to authenticated;
+drop policy if exists "Emergency plans read" on public.family_emergency_plans;
+create policy "Emergency plans read" on public.family_emergency_plans for select to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_emergency_plans.family_id and m.user_id=(select auth.uid()) and m.status='active'));
+drop policy if exists "Emergency plans manage" on public.family_emergency_plans;
+create policy "Emergency plans manage" on public.family_emergency_plans for all to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_emergency_plans.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult'))) with check (exists(select 1 from public.family_members m where m.family_id=family_emergency_plans.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult')));
+alter table public.family_emergency_supplies enable row level security;
+revoke all on public.family_emergency_supplies from anon;
+grant select,insert,update,delete on public.family_emergency_supplies to authenticated;
+drop policy if exists "Emergency supplies read" on public.family_emergency_supplies;
+create policy "Emergency supplies read" on public.family_emergency_supplies for select to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_emergency_supplies.family_id and m.user_id=(select auth.uid()) and m.status='active'));
+drop policy if exists "Emergency supplies manage" on public.family_emergency_supplies;
+create policy "Emergency supplies manage" on public.family_emergency_supplies for all to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_emergency_supplies.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult'))) with check (exists(select 1 from public.family_members m where m.family_id=family_emergency_supplies.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult')));
+alter table public.family_safety_checklist enable row level security;
+revoke all on public.family_safety_checklist from anon;
+grant select,insert,update,delete on public.family_safety_checklist to authenticated;
+drop policy if exists "Safety checklist read" on public.family_safety_checklist;
+create policy "Safety checklist read" on public.family_safety_checklist for select to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_safety_checklist.family_id and m.user_id=(select auth.uid()) and m.status='active'));
+drop policy if exists "Safety checklist manage" on public.family_safety_checklist;
+create policy "Safety checklist manage" on public.family_safety_checklist for all to authenticated using (exists(select 1 from public.family_members m where m.family_id=family_safety_checklist.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult'))) with check (exists(select 1 from public.family_members m where m.family_id=family_safety_checklist.family_id and m.user_id=(select auth.uid()) and m.status='active' and m.role in ('owner','admin','adult')));
