@@ -75,6 +75,7 @@ const def=window.RIEHLE_MODULES?.[moduleId];if(!def)return;
 state.module=def;
 if($("#page-title"))$("#page-title").textContent=def.title;if($("#page-desc"))$("#page-desc").textContent=def.description;
 const area=$("#module-area");area.innerHTML="";
+if(def.adminOnly&&!["owner","admin","family_owner","family_admin","super_admin"].includes(String(state.role||"").toLowerCase())){area.innerHTML='<section class="card admin-access-card"><div class="eyebrow">RESTRICTED FAMILY WORKSPACE</div><h2>Administrator access required</h2><p>This area is available to designated family owners and administrators. Your account remains signed in, and no records have been changed.</p><a class="button primary" href="./family.html">Return to family directory</a></section>';return}
 for(const feature of def.features){area.appendChild(await renderFeature(feature))}
 if(moduleId==="household")await renderDailyChores();
 if(moduleId==="meals")await renderWeeklyDinners();
@@ -191,7 +192,7 @@ for(let level=0;level<=maxLevel;level++){
 const connected=new Set([...parents.keys(),...parents.values()].flat());
 const unlinked=all.filter(p=>!connected.has(p.id)&&!(spouses.get(p.id)||[]).length);
 if(unlinked.length)groups.push('<section class="tree-level"><div class="tree-level-label">Not yet connected</div><div class="tree-level-people">'+unlinked.map(couple).join("")+'</div></section>');
-box.innerHTML='<div class="tree-help">Each card represents a person. Spouses are shown side by side; parent and child links determine the generations below. Add relationship records to connect branches.</div>'+groups.join('<div class="tree-generation-connector">↓</div>');
+const coupleCount=rels.filter(r=>r.relationship_type==="spouse").length/2;const connectedCount=new Set([...parents.keys(),...parents.values(),...spouses.keys()]).size;const cycleLinks=[];parents.forEach((ps,child)=>ps.forEach(parent=>{if((levels.get(parent)??0)>=(levels.get(child)??0))cycleLinks.push(parent+"|"+child)}));box.innerHTML='<div class="tree-overview"><div><strong>'+all.length+'</strong><span>People recorded</span></div><div><strong>'+(maxLevel+1)+'</strong><span>Generations shown</span></div><div><strong>'+Math.round(coupleCount)+'</strong><span>Spouse links</span></div><div><strong>'+connectedCount+'</strong><span>Connected people</span></div></div><div class="tree-help">Spouses are paired side by side. Parent and child relationships determine generation placement. Open a person card to view their recorded details. Relationships are never guessed or inferred.</div>'+(cycleLinks.length?'<div class="notice error">Some relationships appear to form a circular family-tree link. Review the relationship records before relying on the generation layout.</div>':"")+groups.join('<div class="tree-generation-connector">↓</div>');
 }
 async function loadFamilyMap(){
 const mapEl=$("#family-map");if(!mapEl)return;if(!window.L){mapEl.innerHTML='<div class="empty">Map library unavailable. Historical place records can still be saved below.</div>';return}
@@ -249,7 +250,7 @@ await refresh();return card
 function installGlobalNavigation(){
  const inPages=location.pathname.includes("/pages/"),base=inPages?"../":"./";
  const primary=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Household"],["pages/planner.html","◷","Planner"],["pages/meals.html","♨","Meals"],["pages/goals.html","✧","Goals"],["pages/memories.html","♡","Archive"],["pages/heritage.html","⌘","Heritage"],["pages/communication.html","✉","Connect"],["pages/admin.html","⚙","Admin"]];
- const nav=$(".site-nav");if(nav)nav.innerHTML='<div class="shell site-nav-inner">'+primary.map(x=>'<a href="'+base+x[0]+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';
+ const nav=$(".site-nav");if(nav){nav.innerHTML='<div class="shell site-nav-inner">'+primary.map(x=>'<a href="'+base+x[0]+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';const current=location.pathname.split("/").pop();nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href").split("/").pop()===current)a.setAttribute("aria-current","page")})}
  const mobile=$(".mobile-nav");if(mobile)mobile.innerHTML=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Chores"],["pages/planner.html","◷","Planner"],["pages/memories.html","♡","Archive"]].map(x=>'<a href="'+base+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("");
  const top=$(".top-actions");if(top&&!$("#live-clock")){const c=document.createElement("span");c.className="status";c.id="live-clock";c.textContent="--:--";top.insertBefore(c,top.firstChild)}
  if(!$('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href=inPages?"../manifest.webmanifest":"./manifest.webmanifest";document.head.append(l)}
