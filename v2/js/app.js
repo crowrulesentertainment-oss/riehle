@@ -40,7 +40,7 @@ const tusLib=await ensureTus();
 const ticket=await mediaRequest("create-upload",{family_id:state.family.id,filename:file.name,content_type:file.type||"application/octet-stream"});
 const endpoint=cfg.mediaUrl.replace(".supabase.co",".storage.supabase.co")+"/storage/v1/upload/resumable";
 return await new Promise((resolve,reject)=>{
-const upload=new tusLib.Upload(file,{endpoint,retryDelays:[0,3000,5000,10000,20000],headers:{apikey:cfg.mediaPublishableKey,authorization:"Bearer "+cfg.mediaAnonKey,"x-signature":ticket.token},metadata:{bucketName:MEDIA_BUCKET,objectName:ticket.path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,onError:error=>reject(error),onProgress:(sent,total)=>{const status=$("#record-status");if(status)status.textContent="Uploading to CrowRules Supabase… "+Math.floor(sent/total*100)+"%";},onSuccess:()=>resolve(ticket.path)});
+const upload=new tusLib.Upload(file,{endpoint,retryDelays:[0,3000,5000,10000,20000],headers:{apikey:cfg.mediaPublishableKey,"x-signature":ticket.token},metadata:{bucketName:MEDIA_BUCKET,objectName:ticket.path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,onError:error=>reject(error),onProgress:(sent,total)=>{const status=$("#record-status");if(status)status.textContent="Uploading to CrowRules Supabase… "+Math.floor(sent/total*100)+"%";},onSuccess:()=>resolve(ticket.path)});
 upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject);
 });
 }
