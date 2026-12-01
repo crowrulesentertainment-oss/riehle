@@ -286,9 +286,6 @@
     ]);
     for (const r of [members,chores,completions,meals,groceries]) if(r.error) throw r.error;
     familyMembersCache.splice(0,familyMembersCache.length,...members.data);
-    phase3RenderMemberProfiles(members.data.map(m=>({...m,birthday:m.birthday})));
-    phase3ProfileCache=await Promise.all(profiles.data.map(async p=>{let photo_url="";if(p.photo_path){const {data}=await client.storage.from("family-profiles").createSignedUrl(p.photo_path,3600);photo_url=data?.signedUrl||"";}return {...p,photo_url};}));
-    phase3RelationshipCache=relationships.data;
     $("chore-assignee").innerHTML='<option value="">Anyone in the family</option>'+members.data.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(m.display_name)+'</option>').join("");
     const canManage=["owner","admin","adult"].includes(activeFamily.role);
     $("chore-form").classList.toggle("hidden",!canManage);
