@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1412">
+<meta name="description" content="Riehle Family Home Movies — the private 2027 family documentary and home-movie production studio.">
+<title>Riehle Family Home Movies | 2027 Production Studio</title>
+<link rel="stylesheet" href="../styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
+<script src="../../config.js"></script><script defer src="../js/modules.js"></script><script defer src="../js/app.js"></script>
+<style>
+.hm-hero{min-height:410px;background:linear-gradient(90deg,#07100ff2 0%,#09110fbd 58%,#09110f36 100%),url('https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=2200&q=88') center/cover}
+.hm-kpis,.hm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hm-kpi{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.hm-kpi strong{display:block;font:600 25px 'Playfair Display',serif;color:var(--gold)}
+.hm-kpi span{font-size:12px;color:var(--muted)}
+.hm-section{margin:30px 0}
+.hm-section h2{font:600 29px 'Playfair Display',serif;margin:4px 0 10px}
+.hm-section-intro{max-width:850px;color:var(--muted)}
+.hm-month{display:grid;grid-template-columns:74px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.hm-month:last-child{border-bottom:0}
+.hm-month-number{font:600 30px 'Playfair Display',serif;color:var(--gold)}
+.hm-month h3{margin:0 0 5px;font:600 20px 'Playfair Display',serif}
+.hm-month p{margin:0;color:var(--muted)}
+.hm-tag{display:inline-block;margin:8px 5px 0 0;padding:4px 9px;border:1px solid var(--line);border-radius:99px;font-size:10px;color:var(--gold)}
+.hm-workflow{counter-reset:step;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hm-step{padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.hm-step:before{counter-increment:step;content:counter(step,decimal-leading-zero);display:block;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.15em}
+.hm-step h3{margin:5px 0}.hm-step p{margin:0;color:var(--muted);font-size:13px}
+.hm-table{width:100%;border-collapse:collapse;font-size:13px}
+.hm-table th,.hm-table td{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid var(--line)}
+.hm-table th{color:var(--gold);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.hm-table td{color:var(--muted)}
+.hm-callout{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#d8b97818,#6e8c7010)}
+.hm-callout strong{color:var(--gold)}
+.hm-links{display:flex;gap:10px;flex-wrap:wrap}
+.hm-links a{display:inline-flex;align-items:center;gap:8px}
+.hm-accordion details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;margin:10px 0}
+.hm-accordion summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.hm-accordion details p,.hm-accordion details li{color:var(--muted)}
+@media(max-width:760px){.hm-kpis,.hm-grid{grid-template-columns:1fr 1fr}.hm-workflow{grid-template-columns:1fr}.hm-month{grid-template-columns:48px minmax(0,1fr);gap:10px}.hm-month-number{font-size:24px}.hm-table{display:block;overflow-x:auto}}
+@media(max-width:480px){.hm-kpis,.hm-grid{grid-template-columns:1fr}}
+@media print{.topbar,.site-nav,.mobile-nav,.hm-links,.footer{display:none!important}body:before,body:after{display:none}.card,.hm-kpi,.hm-step{background:white;color:#111;box-shadow:none;break-inside:avoid}.hm-section{break-inside:avoid}body{background:white;color:#111}}
+</style>
+</head>
+<body data-protected="true">
+<header class="topbar"><div class="shell topbar-inner">
+<a class="brand" href="../hub.html"><img src="../../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER · HOME MOVIES</small></span></a>
+<div class="top-actions"><span class="status" id="family-name">Private family space</span><span class="status" id="member-name"></span><select id="theme-select" class="theme-select" aria-label="Choose family theme"><option value="pnw">Pacific Northwest</option><option value="tacoma">Futuristic Tacoma</option></select><button class="button small" id="sign-out" type="button">Sign out</button></div>
+</div></header>
+<nav class="site-nav"><div class="shell site-nav-inner">
+<a href="../hub.html">⌂ Home</a><a href="./family.html">♧ Family</a><a href="./calendar.html">▦ Calendar</a><a href="./memories.html">♡ Memories Archive</a><a class="active" href="./home-movies.html">▣ Home Movies</a><a href="./oral-history.html">◉ Oral History</a><a href="./heritage.html">⌘ Heritage</a><a href="./admin.html">⚙ Admin</a>
+</div></nav>
+<main class="shell module-page">
+<section class="hero hm-hero">
+<div class="hero-copy"><div class="eyebrow">THE RIEHLE FAMILY · 2027 SEASON</div><h1>Riehle Family<br><em>Home Movies.</em></h1>
+<p>Weekly chapters. Twelve monthly specials. A lifetime of stories. A private family production dedicated to preserving the moments that make us who we are.</p><div class="hero-motto">OUR FAMILY · OUR MEMORIES · OUR STORY</div>
+<div class="hm-links" style="margin-top:22px"><a class="button primary" href="./memories.html">Open private media archive →</a><a class="button" href="./oral-history.html">Open Oral History Studio →</a></div>
+</div></section>
+<section class="hm-section">
+<div class="eyebrow">THE 2027 PRODUCTION IDENTITY</div><h2>One family. A whole year of stories.</h2>
+<p class="hm-section-intro">A mixture of cinematic family documentary, personality-led reality-style storytelling and spontaneous traditional home movies. We record the big occasions, but we also preserve the ordinary days that future generations will wish they could revisit.</p>
+<div class="hm-kpis">
+<div class="hm-kpi"><strong>52</strong><span>Weekly story opportunities — flexible, not compulsory</span></div>
+<div class="hm-kpi"><strong>12</strong><span>Monthly feature specials</span></div>
+<div class="hm-kpi"><strong>Private</strong><span>Family archive with selected family sharing</span></div>
+</div>
+</section>
+<section class="hm-section card">
+<div class="eyebrow">THE SEASON MAP</div><h2>Twelve monthly specials</h2>
+<p class="hm-section-intro">Each monthly special is the anchor film for its month. It may be a short reflective portrait or a longer family documentary. The story determines the runtime.</p>
+<div class="hm-month"><div class="hm-month-number">01</div><div><h3>January — A New Year, A New Chapter</h3><p>Beginnings, hopes and the family entering 2027. Record new-year conversations, resolutions, predictions, the home and the neighborhood.</p><span class="hm-tag">Fresh beginnings</span><span class="hm-tag">Family intentions</span></div></div>
+<div class="hm-month"><div class="hm-month-number">02</div><div><h3>February — Family, Love & Laughter</h3><p>Appreciation, relationships and shared humor. Gather messages, favorite family stories and ordinary moments together.</p><span class="hm-tag">Appreciation</span><span class="hm-tag">Connection</span></div></div>
+<div class="hm-month"><div class="hm-month-number">03</div><div><h3>March — Everyday Adventures</h3><p>The places and routines that make up family life. Capture Tacoma and South Sound outings, day trips, cooking and a day in the life.</p><span class="hm-tag">Exploration</span><span class="hm-tag">Everyday life</span></div></div>
+<div class="hm-month"><div class="hm-month-number">04</div><div><h3>April — The Family Traditions</h3><p>Explore traditions we keep and create. Record seasonal gatherings, recipes, old photographs, family rituals and their origins.</p><span class="hm-tag">Traditions</span><span class="hm-tag">Family history</span></div></div>
+<div class="hm-month"><div class="hm-month-number">05</div><div><h3>May — The People Who Raised Us</h3><p>Family history, gratitude and intergenerational stories. Invite childhood memories, family advice and stories behind old photographs.</p><span class="hm-tag">Generations</span><span class="hm-tag">Oral history</span></div></div>
+<div class="hm-month"><div class="hm-month-number">06</div><div><h3>June — Summer Starts Here</h3><p>The start of summer and plans for time together. Capture the summer kickoff, outdoor meals, backyard scenes and family bucket-list ideas.</p><span class="hm-tag">Summer</span><span class="hm-tag">Together time</span></div></div>
+<div class="hm-month"><div class="hm-month-number">07</div><div><h3>July — Summer Memories</h3><p>Celebrations, adventures and spontaneous fun. Record summer gatherings, outings, games, road-trip footage and favorite summer moments.</p><span class="hm-tag">Celebrations</span><span class="hm-tag">Adventure</span></div></div>
+<div class="hm-month"><div class="hm-month-number">08</div><div><h3>August — One More Summer Adventure</h3><p>Make the most of the season. Plan a family adventure day, revisit favorite Washington places and ask what should become an annual tradition.</p><span class="hm-tag">Pacific Northwest</span><span class="hm-tag">Family challenge</span></div></div>
+<div class="hm-month"><div class="hm-month-number">09</div><div><h3>September — Growing Together</h3><p>Change, learning and personal milestones. Revisit goals, record what changed since January and invite individual reflections.</p><span class="hm-tag">Growth</span><span class="hm-tag">Milestones</span></div></div>
+<div class="hm-month"><div class="hm-month-number">10</div><div><h3>October — Spooky Season at Home</h3><p>Playfulness, creativity and seasonal traditions. Capture decorations, pumpkin carving, costumes, stories and Halloween memories.</p><span class="hm-tag">Halloween</span><span class="hm-tag">Family fun</span></div></div>
+<div class="hm-month"><div class="hm-month-number">11</div><div><h3>November — What We're Thankful For</h3><p>Appreciation and family connection. Record seasonal preparations, a gratitude roundtable, favorite moments and family stories.</p><span class="hm-tag">Gratitude</span><span class="hm-tag">Togetherness</span></div></div>
+<div class="hm-month"><div class="hm-month-number">12</div><div><h3>December — The Year We Became Memories</h3><p>The 2027 time capsule and year-end celebration. Include holiday memories, December 18 birthday moments, a season montage and messages to the future.</p><span class="hm-tag">Year in review</span><span class="hm-tag">Future messages</span></div></div>
+</section>
+<section class="hm-section">
+<div class="eyebrow">WEEKLY VIDEO ENGINE</div><h2>Small chapters, all year long</h2>
+<p class="hm-section-intro">Weekly videos keep the story alive between monthly specials. Use a rotating format, not a rigid production quota. If a week is quiet, a short clip or a pause is perfectly valid.</p>
+<div class="hm-grid">
+<article class="card"><div class="eyebrow">FORMAT 01</div><h3>The Week That Was</h3><p>A short montage and a few moments from the week.</p></article>
+<article class="card"><div class="eyebrow">FORMAT 02</div><h3>A Day in Our Life</h3><p>One ordinary day, routine or shared activity.</p></article>
+<article class="card"><div class="eyebrow">FORMAT 03</div><h3>The Family Conversation</h3><p>A relaxed conversation, interview or dinner-table story.</p></article>
+<article class="card"><div class="eyebrow">FORMAT 04</div><h3>The Little Things</h3><p>Small, funny, beautiful or easily forgotten moments.</p></article>
+<article class="card"><div class="eyebrow">FORMAT 05</div><h3>Out and About</h3><p>An outing, local place, errand or spontaneous adventure.</p></article>
+<article class="card"><div class="eyebrow">FORMAT 06</div><h3>Behind the Scenes</h3><p>Preparations, bloopers, setup and the making of a memory.</p></article>
+</div>
+<div class="hm-callout" style="margin-top:14px"><strong>Monthly rhythm:</strong> Week 1 establishes the month; Week 2 focuses on a person or conversation; Week 3 captures an activity or event; Week 4 gathers the recap and monthly-special material. A fifth week is optional bonus or catch-up time.</div>
+</section>
+<section class="hm-section card">
+<div class="eyebrow">SIGNATURE SEGMENTS</div><h2>Recurring features</h2>
+<div class="hm-grid">
+<div><h3>Family Spotlight</h3><p class="hm-section-intro">A willing family member shares what's happening in their life.</p></div>
+<div><h3>Remember When?</h3><p class="hm-section-intro">Revisit an old photograph, keepsake or video and tell its story.</p></div>
+<div><h3>Around the Table</h3><p class="hm-section-intro">Relaxed conversation, meals, recipes and family stories.</p></div>
+<div><h3>The Funny Moments</h3><p class="hm-section-intro">Bloopers, spontaneous humor and harmless surprises.</p></div>
+<div><h3>A Month in Our World</h3><p class="hm-section-intro">Home, neighborhood, Tacoma, weather and seasonal details.</p></div>
+<div><h3>Messages to the Future</h3><p class="hm-section-intro">Short messages intended for a future family viewing.</p></div>
+<div><h3>Then & Now</h3><p class="hm-section-intro">Compare a place, tradition, object or photograph across time.</p></div>
+<div><h3>Behind the Memories</h3><p class="hm-section-intro">Outtakes and the making of each monthly special.</p></div>
+</div>
+</section>
+<section class="hm-section">
+<div class="eyebrow">PRODUCTION OPERATIONS</div><h2>From real life to a preserved memory</h2>
+<div class="hm-workflow">
+<div class="hm-step"><h3>Plan</h3><p>Choose the weekly angle or monthly theme; note likely events and willing participants.</p></div>
+<div class="hm-step"><h3>Capture</h3><p>Record the moment naturally. Get establishing shots and clear dialogue when appropriate.</p></div>
+<div class="hm-step"><h3>Ingest</h3><p>Move footage into the private archive workflow. Preserve original files before editing.</p></div>
+<div class="hm-step"><h3>Log</h3><p>Add date, title, caption, context, participants where appropriate and audience classification.</p></div>
+<div class="hm-step"><h3>Select</h3><p>Choose footage that contributes to the story or has lasting family value.</p></div>
+<div class="hm-step"><h3>Edit</h3><p>Build a beginning, middle and end. Prioritize clear dialogue and natural sound.</p></div>
+<div class="hm-step"><h3>Review</h3><p>Check comfort, consent, accuracy, privacy, sound, titles and accidental information exposure.</p></div>
+<div class="hm-step"><h3>Approve & publish</h3><p>Choose the approved audience, upload the final and preserve the master export.</p></div>
+</div>
+</section>
+<section class="hm-section card">
+<div class="eyebrow">WHO DOES WHAT</div><h2>Small family production departments</h2>
+<table class="hm-table"><thead><tr><th>Department</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td>Executive producer / series steward</td><td>Protect the mission, approve season direction and keep the project sustainable.</td></tr>
+<tr><td>Producer / planner</td><td>Maintain weekly capture ideas, monthly themes, shoot notes and deadlines.</td></tr>
+<tr><td>Camera & field recording</td><td>Capture video, dialogue, ambient sound and spontaneous moments.</td></tr>
+<tr><td>Interview producer</td><td>Prepare gentle questions and confirm voluntary participation.</td></tr>
+<tr><td>Editor / story producer</td><td>Select footage, build the story, balance sound and add titles and credits.</td></tr>
+<tr><td>Archive curator</td><td>Preserve originals, final edits, dates, captions, context and sharing permissions.</td></tr>
+<tr><td>Family review</td><td>Check accuracy, comfort, privacy and sensitive moments before sharing.</td></tr>
+</tbody></table>
+<p class="hm-section-intro">One person can cover several departments. Participation is voluntary; anyone can decline, pause or ask for a clip to be left out before final family release.</p>
+</section>
+<section class="hm-section">
+<div class="eyebrow">PRIVATE BY DESIGN</div><h2>Archive and sharing rules</h2>
+<div class="hm-grid">
+<article class="card"><h3>Family archive</h3><p>Default audience. Access remains governed by the existing signed-in family membership and archive permissions.</p></article>
+<article class="card"><h3>Selected family sharing</h3><p>Specific final videos may be shared only with relatives intentionally approved for that item.</p></article>
+<article class="card"><h3>Private draft / hold</h3><p>Unreviewed footage stays out of general family viewing until it is ready.</p></article>
+</div>
+<div class="hm-callout" style="margin-top:14px"><strong>Non-negotiable:</strong> No public release by default. Do not bypass archive permissions with public storage links. Obtain appropriate permission before including minors, and never expose private documents, screens, addresses, health, financial or school information. If the intended audience cannot be enforced, keep the video private.</div>
+</section>
+<section class="hm-section card">
+<div class="eyebrow">THE ARCHIVE WORKFLOW</div><h2>Preserve the originals and the finished films</h2>
+<p class="hm-section-intro">Use the existing Riehle Family Memories & Media Archive for video uploads and private playback. The Home Movies Studio is the production guide and season map; it does not create a second storage system.</p>
+<div class="hm-links"><a class="button primary" href="./memories.html">Open Memories & Media Archive →</a><a class="button" href="./oral-history.html">Record family interviews →</a><a class="button" href="./museum.html">Explore Family Museum →</a></div>
+<p class="hm-section-intro" style="margin-top:14px">Recommended archive fields: title, recording date, episode/week, description, participants where appropriate, event/segment, file status, audience classification, review status and related monthly special.</p>
+</section>
+<section class="hm-section hm-accordion">
+<div class="eyebrow">PRODUCTION REFERENCE</div><h2>Field guides and checklists</h2>
+<details><summary>Camera and sound checklist</summary><ul><li>Record horizontally for primary long-form films when practical; preserve vertical clips as bonus material.</li><li>Move closer for clean dialogue rather than relying on distant camera audio.</li><li>Capture a few establishing shots and natural ambience when useful.</li><li>Hold shots steady for a few seconds before and after the action.</li><li>Check batteries and storage before outings.</li><li>Make a second copy of important originals before clearing a device.</li></ul></details>
+<details><summary>Monthly special delivery checklist</summary><ul><li>Finished monthly feature and master export.</li><li>Selected original footage and project assets when practical.</li><li>Cover still / artwork and short episode description.</li><li>Recording dates and story context.</li><li>Participant and audience review.</li><li>Private archive entry and related weekly videos.</li><li>Notes for the December year-in-review.</li></ul></details>
+<details><summary>Flexible runtime and editing rules</summary><p>A weekly video may be a brief moment, a recap or a longer story. A monthly special may be a short portrait or a feature film. Do not pad a story to reach a runtime. A meaningful short film is better than a long edit with filler.</p></details>
+<details><summary>Season finale — December 2027</summary><p><strong>The Year We Became Memories</strong> brings the year together with a January-to-December montage, memorable moments from the monthly specials, the same questions asked at the start of the year, family members' favorite memories and messages to the family in 2030, 2035 or 2040.</p></details>
+</section>
+<section class="hm-section hm-callout"><strong>Our production promise:</strong><br>People matter more than footage. Real life is more valuable than staged perfection. Participation is voluntary. Privacy is the default. Preserve context, not just files. Do not let the schedule create stress or conflict.<h2 style="margin-bottom:0">We're not just recording what happened.<br>We're preserving who we were.</h2></section>
+</main>
+<footer class="footer"><div class="shell">Riehle Family Home Movies · 2027 Season · Private family production · <a href="../hub.html">Family Home</a></div></footer>
+<nav class="mobile-nav"><a href="../hub.html"><span>⌂</span>Home</a><a href="./family.html"><span>♧</span>Family</a><a href="./calendar.html"><span>▦</span>Calendar</a><a href="./memories.html"><span>♡</span>Archive</a><a href="./home-movies.html"><span>▣</span>Home Movies</a><a href="./oral-history.html"><span>◉</span>Voices</a></nav>
+<div id="toast" class="toast hidden" role="status"></div>
+</body></html>
