@@ -108,3 +108,9 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .shoutout-recorder .shoutout-preview{max-width:760px}
 .shoutout-recorder .shoutout-preview-video{max-height:420px;width:100%;background:#05080b;border-radius:12px}
 @media(max-width:600px){.shoutout-recorder-controls{display:grid;grid-template-columns:1fr 1fr}.shoutout-recorder-controls .status{grid-column:1/-1}.shoutout-camera-stage{width:100%;aspect-ratio:3/4}.shoutout-camera-stage video{object-fit:cover}}
+
+/* Make the family shoutout recorder unmistakable and easy to use. */
+.shoutout-recorder{border:1px solid var(--focus-gold);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.shoutout-recorder h2{font-size:clamp(24px,3vw,32px)}
+.shoutout-recorder .shoutout-recorder-controls .button{min-height:46px}
+.shoutout-recorder .shoutout-camera-stage{min-height:240px}
