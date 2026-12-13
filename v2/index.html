@@ -1,8 +1,38 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1412"><meta name="description" content="Riehle Family — our people, stories, history and legacy."><title>Riehle Family | Stronger Together</title><link rel="stylesheet" href="./styles.css"><link rel="manifest" href="./manifest.webmanifest"></head>
-<body><header class="topbar"><div class="shell topbar-inner"><a class="brand" href="./index.html"><img src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER</small></span></a><div class="top-actions"><select id="theme-select" class="theme-select" aria-label="Choose visual theme"><option value="auto">Automatic seasonal</option><option value="pnw">Pacific Northwest Cinematic</option><option value="tacoma">Futuristic Tacoma</option><option value="raven">Cinematic Ravens</option><option value="christmas">Christmas Wonderland</option><option value="halloween">Halloween After Dark</option><option value="thanksgiving">Thanksgiving Gathering</option><option value="spring">Spring Awakening</option><option value="summer">Summer Adventures</option><option value="winter">Winter Wonderland</option></select><a class="button primary" href="./login.html">Family Sign In</a></div></div></header>
-<main class="shell"><section class="hero" style="min-height:600px;margin-top:38px"><div class="hero-copy"><div class="eyebrow">THE RIEHLE FAMILY · WASHINGTON</div><h1>Our people.<br>Our stories.<br><em>Our legacy.</em></h1><p>A family home for everyday life, a living record of our shared history, and a place to preserve the memories and voices of generations.</p><div class="hero-motto">ROOTED IN FAMILY · STRONGER TOGETHER</div><p style="margin-top:30px"><a class="button primary" href="./login.html">Enter the Family Hub →</a></p></div></section>
-<section class="section-head"><div><div class="eyebrow">ONE FAMILY · MANY GENERATIONS</div><h2>Everything that makes us family</h2></div><p>A thoughtfully organized private space for the people, places, traditions and stories that connect us.</p></section>
-<div class="grid"><article class="card"><span class="module-icon">⌂</span><h3>Family Life</h3><p>Shared calendars, household routines, goals, celebrations, communication and everyday planning.</p></article><article class="card"><span class="module-icon">⌘</span><h3>Family Heritage</h3><p>Genealogy, family trees, historical records, ancestral places and a digital family museum.</p></article><article class="card"><span class="module-icon">◉</span><h3>Memories & Stories</h3><p>Photographs, videos, audio interviews, oral histories and stories preserved for the future.</p></article><article class="card"><span class="module-icon">✦</span><h3>Family Legacy</h3><p>Time capsules, annual family editions, milestones and carefully controlled legacy exhibits.</p></article><article class="card"><span class="module-icon">♧</span><h3>Family Connections</h3><p>Profiles, member relationships, private messages, announcements and shared decisions.</p></article><article class="card"><span class="module-icon">⌖</span><h3>Life Together</h3><p>Home management, pets, education, recreation, travel, safety and family care coordination.</p></article></div>
-<section class="card" style="margin-top:24px;text-align:center;padding:34px"><div class="eyebrow">A PRIVATE FAMILY SPACE</div><h2 style="font:600 32px 'Playfair Display',serif">Your family home is waiting</h2><p>Access is available to the family owner and relatives with a private invitation.</p><a class="button primary" href="./login.html">Sign In to Riehle Family</a></section></main>
-<footer class="footer"><div class="shell">Riehle Family · Stronger Together · Private family access</div></footer><script>const s=document.getElementById("theme-select");const resolve=v=>{if(v!=="auto")return v;const m=new Date().getMonth();return m===11||m<=1?"winter":m<=4?"spring":m<=7?"summer":"thanksgiving"};const saved=localStorage.getItem("riehle-theme-v2")||"pnw";s.value=s.querySelector('option[value="'+saved+'"]')?saved:"pnw";const apply=()=>{document.body.dataset.theme=resolve(s.value);localStorage.setItem("riehle-theme-v2",s.value)};apply();s.addEventListener("change",apply);</script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151b">
+<meta name="description" content="A private family space for chores, daily planning, personal journals and family life.">
+<title>Riehle Family | Stronger Together</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css">
+<link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body class="focus-public">
+<header class="topbar"><div class="shell topbar-inner">
+<a class="brand" href="./index.html"><img src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER</small></span></a>
+<div class="top-actions"><a class="button primary" href="./login.html">Family Sign In</a></div>
+</div></header>
+<main class="shell focus-public-main">
+<section class="focus-public-hero">
+<div class="focus-public-copy">
+<div class="focus-kicker">ONE FAMILY · EVERY DAY · STRONGER TOGETHER</div>
+<h1>Make every day<br><em>count together.</em></h1>
+<p>A private family home for keeping chores organized, planning your day, tracking goals and giving every family member a personal space to write and reflect.</p>
+<div class="focus-actions"><a class="button primary" href="./login.html">Enter the Family Hub <span aria-hidden="true">→</span></a><a class="button ghost" href="#how-it-works">Explore the family tools</a></div>
+<div class="focus-motto">OUR HOME · OUR ROUTINES · OUR STORIES</div>
+</div>
+<div class="focus-public-art" aria-label="Riehle Family crest"><div class="focus-art-glow"></div><img src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest"></div>
+</section>
+<section id="how-it-works" class="focus-public-section">
+<div class="focus-section-heading"><div><div class="focus-kicker">A PLACE FOR EVERYONE</div><h2>Three everyday essentials</h2></div><p>Each family member signs in with their own account and sees the spaces and records they are allowed to access.</p></div>
+<div class="focus-feature-grid">
+<article class="focus-feature"><span class="focus-feature-icon">✓</span><div class="focus-kicker">SHARED RESPONSIBILITY</div><h3>Family Chore Checklist</h3><p>See assigned chores, check off completed tasks, build routines and celebrate everyone’s contribution.</p><a href="./login.html">Open family chores →</a></article>
+<article class="focus-feature"><span class="focus-feature-icon">◷</span><div class="focus-kicker">YOUR DAY, YOUR WAY</div><h3>Personal Daily Planner</h3><p>Keep personal reminders and tasks organized alongside the family calendar and upcoming commitments.</p><a href="./login.html">Open your planner →</a></article>
+<article class="focus-feature"><span class="focus-feature-icon">✎</span><div class="focus-kicker">A SPACE THAT'S YOURS</div><h3>Private Personal Journal</h3><p>Write about your day, capture ideas, reflect on goals and choose explicitly if an entry should be shared.</p><a href="./login.html">Open your journal →</a></article>
+</div>
+</section>
+<section class="focus-public-bottom"><div><div class="focus-kicker">ROOTED IN FAMILY</div><h2>Stronger together.</h2><p>One private place to organize the everyday and make room for what matters.</p></div><a class="button primary" href="./login.html">Sign in to your family space →</a></section>
+</main>
+<footer class="footer"><div class="shell">Riehle Family · Stronger Together · Private family access</div></footer>
+</body></html>
