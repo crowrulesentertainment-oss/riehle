@@ -18,5 +18,25 @@ jobs:
         run: node --check config.js
       - name: Check V2 application JavaScript
         run: node --check v2/js/app.js && node --check v2/js/modules.js
+      - name: Check HTML script references
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          errors = []
+          pages = [Path("v2/index.html"), Path("v2/login.html"), Path("v2/hub.html"), *Path("v2/pages").glob("*.html")]
+          for path in pages:
+              source = path.read_text(encoding="utf-8")
+              for match in re.finditer(r"<script\b[^>]*>", source, re.IGNORECASE):
+                  tag = match.group(0)
+                  if re.search(r"\bsrc\s*=", tag, re.IGNORECASE) and not re.search(r"\bsrc\s*=\s*(['\"]).*?\1", tag, re.IGNORECASE):
+                      errors.append(f"{path}: malformed script src tag: {tag}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("HTML script references are well formed.")
+          PY
       - name: Check whitespace errors
         run: git diff --check
