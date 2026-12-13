@@ -91,3 +91,7 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .focus-module #module-area .daily-chore-row.is-done{opacity:.72}
 @media(max-width:850px){.focus-module-hero{grid-template-columns:1fr}.focus-module-hero>aside{max-width:none}.focus-module-content{grid-template-columns:1fr}.focus-module-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.focus-module-hero{padding:30px 0 20px}.focus-module-hero h1{font-size:38px}.focus-module-side{grid-template-columns:1fr}.focus-module .focus-nav{display:none}}
+
+/* Family short video shoutouts */
+.shoutout-intro{margin-bottom:18px}.shoutout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}.shoutout-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--panel);min-width:0}.shoutout-video-wrap{background:#05080b;aspect-ratio:16/9}.shoutout-video{display:block;width:100%;height:100%;max-height:380px;object-fit:contain}.shoutout-copy{padding:15px}.shoutout-copy h3{margin:7px 0;font:600 19px 'Playfair Display',serif}.shoutout-copy p{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.shoutout-preview{max-width:420px}.shoutout-preview-video{display:block;width:100%;max-height:260px;border-radius:12px;background:#05080b;margin:8px 0}.shoutout-card .record-actions{margin-top:10px}
+@media(max-width:720px){.shoutout-grid{grid-template-columns:1fr}}
