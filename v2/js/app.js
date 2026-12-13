@@ -99,8 +99,8 @@ localStorage.setItem("riehle-family-v2",state.family.id);
 if($("#member-name"))$("#member-name").textContent=state.member.display_name;
 if($("#family-name"))$("#family-name").textContent=state.family.name;
 if($("#family-switcher"))renderFamilySwitcher();
-if($("#dashboard-root")||$("#stat-members")||$("#stat-events")||$("#stat-goals")||$("#stat-memories"))loadDashboard();
-if(document.body.dataset.module){loadModulePage(document.body.dataset.module);if(document.body.dataset.module==="heritage"){loadFamilyTree();loadFamilyMap()}if(document.body.dataset.module==="calendar")loadFamilyCalendar()}
+
+if(document.body.dataset.module){const allowedModules=["chores","planner","journal"];if(!allowedModules.includes(document.body.dataset.module)){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}loadModulePage(document.body.dataset.module)}
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
 if($("#save-family-name"))$("#save-family-name").addEventListener("click",saveFamilyName);
@@ -362,9 +362,9 @@ await refresh();return card
 
 function installGlobalNavigation(){
  const inPages=location.pathname.includes("/pages/"),base=inPages?"../":"./";
- const primary=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Household"],["pages/chores.html","✓","My chores"],["pages/planner.html","◷","Planner"],["pages/meals.html","♨","Meals"],["pages/goals.html","✧","Goals"],["pages/memories.html","♡","Archive"],["pages/heritage.html","⌘","Heritage"],["pages/communication.html","✉","Connect"],["pages/admin.html","⚙","Admin"]];
+ const primary=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chore checklist"],["pages/planner.html","◷","Daily planner"],["pages/journal.html","✎","Personal journal"]];
  const nav=$(".site-nav");if(nav){nav.innerHTML='<div class="shell site-nav-inner">'+primary.map(x=>'<a href="'+base+x[0]+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';const current=location.pathname.split("/").pop();nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href").split("/").pop()===current)a.setAttribute("aria-current","page")})}
- const mobile=$(".mobile-nav");if(mobile)mobile.innerHTML=[["hub.html","⌂","Home"],["pages/family.html","♧","Family"],["pages/calendar.html","▦","Calendar"],["pages/household.html","⌂","Household"],["pages/chores.html","✓","My chores"],["pages/planner.html","◷","Planner"],["pages/memories.html","♡","Archive"]].map(x=>'<a href="'+base+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("");
+ const mobile=$(".mobile-nav");if(mobile)mobile.innerHTML=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chores"],["pages/planner.html","◷","Planner"],["pages/journal.html","✎","Journal"]].map(x=>'<a href="'+base+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("");
  const top=$(".top-actions");if(top&&!$("#live-clock")){const c=document.createElement("span");c.className="status";c.id="live-clock";c.textContent="--:--";top.insertBefore(c,top.firstChild)}
  if(!$('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href=inPages?"../manifest.webmanifest":"./manifest.webmanifest";document.head.append(l)}
  if("serviceWorker" in navigator)navigator.serviceWorker.register(inPages?"../sw.js":"./sw.js").catch(()=>{});
