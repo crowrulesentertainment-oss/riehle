@@ -1,5 +1,5 @@
-const CACHE="riehle-daily-life-v33";
-const CORE=["./","./index.html","./v2/index.html","./v2/login.html","./v2/hub.html","./v2/pages/chores.html","./v2/pages/planner.html","./v2/pages/journal.html","./v2/js/app.js","./v2/js/modules.js","./v2/styles.css","./v2/family-focus.css","./config.js","./v2/manifest.webmanifest","./assets/riehle-family-crest.jpg"];
+const CACHE="riehle-daily-life-v34";
+const CORE=["./","./index.html","./v2/index.html","./v2/login.html","./v2/hub.html","./v2/pages/chores.html","./v2/pages/planner.html","./v2/pages/journal.html","./v2/pages/admin.html","./v2/js/app.js","./v2/js/modules.js","./v2/styles.css","./v2/family-focus.css","./config.js","./v2/manifest.webmanifest","./assets/riehle-family-crest.jpg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin||u.pathname.includes("/rest/")||u.pathname.includes("/auth/"))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match("./v2/index.html"))));});
