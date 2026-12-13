@@ -1,0 +1,64 @@
+/* Riehle Family — daily-life focused visual system */
+:root{--focus-ink:#111821;--focus-panel:#171f29;--focus-panel-2:#202a36;--focus-line:rgba(255,255,255,.11);--focus-muted:#aab4c0;--focus-gold:#d4b16b;--focus-crimson:#a83c4b}
+body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rgba(115,42,54,.16),transparent 34%),linear-gradient(145deg,#0c1219,#111923 55%,#0c1219);color:#f3f1ec}
+.focus-public-main{padding-bottom:70px}
+.focus-public-hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:38px;min-height:590px;padding:55px 0}
+.focus-kicker{font-size:10px;letter-spacing:.2em;font-weight:800;color:var(--focus-gold);text-transform:uppercase}
+.focus-public-copy h1,.focus-welcome h1{font:600 clamp(44px,6vw,76px)/1.03 'Playfair Display',Georgia,serif;letter-spacing:-.035em;margin:22px 0}
+.focus-public-copy h1 em,.focus-welcome h1 em{color:var(--focus-gold);font-weight:500}
+.focus-public-copy>p,.focus-welcome-copy>p{max-width:600px;color:#c1c9d1;font-size:17px;line-height:1.8}
+.focus-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.focus-motto{font-size:9px;letter-spacing:.22em;color:#aeb7c0;margin-top:40px}
+.focus-public-art{min-height:400px;display:grid;place-items:center;position:relative}
+.focus-public-art img{width:min(78%,390px);max-height:440px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 25px 55px rgba(0,0,0,.55))}
+.focus-art-glow{position:absolute;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(202,164,94,.18),rgba(155,48,64,.10) 44%,transparent 72%);filter:blur(12px)}
+.focus-public-section{padding:55px 0;border-top:1px solid var(--focus-line)}
+.focus-section-heading{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:24px}
+.focus-section-heading h2,.focus-overview h2,.focus-panel h2,.focus-public-bottom h2{font:600 30px 'Playfair Display',Georgia,serif;margin:9px 0}
+.focus-section-heading>p{max-width:420px;color:var(--focus-muted);line-height:1.7}
+.focus-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.focus-feature,.focus-panel{background:linear-gradient(145deg,rgba(30,41,54,.96),rgba(18,26,36,.96));border:1px solid var(--focus-line);border-radius:18px;padding:27px;box-shadow:0 18px 40px rgba(0,0,0,.16)}
+.focus-feature-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(212,177,107,.12);color:var(--focus-gold);font-size:24px;margin-bottom:23px}
+.focus-feature h3{font:600 23px 'Playfair Display',Georgia,serif;margin:11px 0}
+.focus-feature p{color:var(--focus-muted);line-height:1.7;min-height:82px}
+.focus-feature>a,.focus-text-link{color:var(--focus-gold);font-weight:700;text-decoration:none;font-size:13px}
+.focus-public-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:34px;border:1px solid var(--focus-line);border-radius:18px;background:linear-gradient(110deg,rgba(132,42,56,.18),rgba(212,177,107,.08))}
+.focus-public-bottom p{color:var(--focus-muted);margin-bottom:0}
+.focus-dashboard{padding-bottom:60px}
+.focus-welcome{display:grid;grid-template-columns:1fr 310px;align-items:center;gap:30px;padding:55px 0 36px}
+.focus-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#78c99a;margin-right:8px;box-shadow:0 0 12px #78c99a}
+.focus-date-panel{padding:27px;border:1px solid var(--focus-line);border-radius:18px;background:linear-gradient(145deg,rgba(38,49,61,.9),rgba(18,25,34,.9));display:flex;flex-direction:column;gap:12px}
+.focus-date-panel>strong{font:600 48px 'Playfair Display',Georgia,serif;color:var(--focus-gold)}
+.focus-date-panel>span:not(.focus-kicker){color:#d3d9df}
+.focus-date-rule{height:1px;background:var(--focus-line);margin:7px 0}
+.focus-date-panel small{font-size:9px;letter-spacing:.2em;color:var(--focus-muted)}
+.focus-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.focus-shortcut{display:flex;align-items:center;gap:15px;padding:19px;border:1px solid var(--focus-line);border-radius:16px;background:var(--focus-panel);text-decoration:none;color:#f3f1ec;transition:transform .2s,border-color .2s}
+.focus-shortcut:hover{transform:translateY(-3px);border-color:rgba(212,177,107,.55)}
+.focus-shortcut-icon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;background:rgba(212,177,107,.12);color:var(--focus-gold);font-size:24px}
+.focus-shortcut>span:nth-child(2){display:flex;flex-direction:column;gap:5px;min-width:0}
+.focus-shortcut small{font-size:9px;letter-spacing:.13em;color:var(--focus-gold)}
+.focus-shortcut strong{font:600 20px 'Playfair Display',Georgia,serif}
+.focus-shortcut em{font-size:11px;color:var(--focus-muted);font-style:normal;line-height:1.4}
+.focus-shortcut>b{margin-left:auto;color:var(--focus-gold)}
+.focus-overview{padding:42px 0 24px}
+.focus-overview .focus-section-heading{align-items:center}
+.focus-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.focus-stats article{display:grid;grid-template-columns:38px 1fr;column-gap:10px;align-items:center;padding:17px;border-radius:14px;border:1px solid var(--focus-line);background:rgba(25,34,45,.86)}
+.focus-stats article>span{grid-row:span 2;color:var(--focus-gold);font-size:23px}
+.focus-stats strong{font-size:24px}.focus-stats small{color:var(--focus-muted);font-size:11px}
+.focus-two-column{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.focus-panel h2{font-size:24px;margin-bottom:20px}
+.focus-panel .record{border-bottom:1px solid var(--focus-line);padding:12px 0}
+.focus-panel .record:last-child{border-bottom:0}
+.focus-panel .record p{color:var(--focus-muted)}
+.focus-text-link{display:inline-block;margin-top:15px}
+.focus-more{margin-top:18px;border:1px solid var(--focus-line);border-radius:15px;background:rgba(20,28,38,.8);padding:18px 22px}
+.focus-more summary{cursor:pointer;font-weight:700;color:#e9e4d9}
+.focus-more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.focus-more-grid a{display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:10px;background:rgba(255,255,255,.035);color:#dbe0e5;text-decoration:none;font-size:12px}
+.focus-more-grid a span{color:var(--focus-gold)}
+.focus-mobile-nav{display:none}
+@media(max-width:850px){.focus-public-hero{min-height:unset;grid-template-columns:1fr;padding:45px 0}.focus-public-art{min-height:240px}.focus-public-art img{width:220px}.focus-feature-grid,.focus-shortcuts{grid-template-columns:1fr}.focus-feature p{min-height:0}.focus-welcome{grid-template-columns:1fr 250px}.focus-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.focus-section-heading,.focus-public-bottom{align-items:flex-start;flex-direction:column}.focus-welcome{grid-template-columns:1fr;padding-top:35px}.focus-date-panel{max-width:none}.focus-two-column{grid-template-columns:1fr}.focus-more-grid{grid-template-columns:1fr 1fr}.focus-nav{display:none}.focus-mobile-nav{display:flex}.focus-shortcut{padding:15px}.focus-shortcut em{font-size:10px}.focus-public-copy h1,.focus-welcome h1{font-size:46px}.focus-public-bottom{padding:25px}.focus-public-art{min-height:200px}.focus-stats article{padding:13px}.top-actions .status{display:none}}
+@media(max-width:390px){.focus-more-grid{grid-template-columns:1fr}.focus-shortcut-icon{width:40px;height:40px;flex-basis:40px}}
