@@ -138,6 +138,7 @@ const box=$("#recent-news");if(box)box.innerHTML=newsError?'<div class="notice e
 }
 async function loadModulePage(moduleId){
 if(moduleId==="search"){loadUniversalSearch();return}
+if(moduleId==="shoutouts"){await renderVideoShoutouts();return}
 if(moduleId==="chores"){await renderMyChores();return}
 const def=window.RIEHLE_MODULES?.[moduleId];if(!def)return;
 state.module=def;
@@ -362,6 +363,76 @@ form.reset();status.textContent="Saved successfully.";status.className="table-no
 await refresh();return card
 }
 
+
+async function renderVideoShoutouts(){
+ const area=$("#module-area");if(!area)return;
+ area.innerHTML='<section class="card shoutout-intro"><div class="eyebrow">FAMILY MOMENTS · 30 SECONDS OR LESS</div><h2>Short Video Shoutouts</h2><p>Send a quick hello, birthday wish, congratulations, thank-you or little update. Every active family member can watch and share videos in this private family space.</p><div class="notice">Videos are limited to 30 seconds and 25 MB. Only signed-in family members can view them. Please get permission before recording someone else.</div></section><section class="card"><div class="eyebrow">MAKE SOMEONE'S DAY</div><h2>Share a shoutout</h2><form id="shoutout-form" class="form-grid"><div class="field"><label for="shoutout-title">Shoutout title *</label><input id="shoutout-title" name="title" maxlength="80" placeholder="Happy birthday!" required></div><div class="field"><label for="shoutout-video">Choose or record a video *</label><input id="shoutout-video" name="video" type="file" accept="video/mp4,video/webm,video/quicktime" capture="user" required><small class="table-note">MP4, WebM or MOV · maximum 25 MB · 30 seconds</small></div><div class="field full"><label for="shoutout-message">A short message (optional)</label><textarea id="shoutout-message" name="message" maxlength="280" placeholder="Add a few words to go with your video…"></textarea></div><div class="field full"><div id="shoutout-preview" class="shoutout-preview"></div><button class="button primary" type="submit">Share with the family</button><p id="shoutout-status" class="table-note" role="status"></p></div></form></section><section class="card"><div class="toolbar"><div><div class="eyebrow">FROM THE FAMILY</div><h2>Family shoutouts</h2></div><button class="button small" id="shoutout-refresh" type="button">Refresh</button></div><div id="shoutout-feed" class="shoutout-grid"><div class="empty">Loading family shoutouts…</div></div></section>';
+ const form=$("#shoutout-form"),fileInput=$("#shoutout-video"),preview=$("#shoutout-preview"),status=$("#shoutout-status"),feed=$("#shoutout-feed");
+ const maxBytes=25*1024*1024,maxDuration=30;
+ let selectedFile=null,objectUrl=null;
+ const clearPreview=()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;preview.innerHTML="";};
+ fileInput.addEventListener("change",async()=>{
+  clearPreview();selectedFile=fileInput.files?.[0]||null;if(!selectedFile)return;
+  const allowed=["video/mp4","video/webm","video/quicktime"];
+  if(!allowed.includes(selectedFile.type)){fileInput.value="";selectedFile=null;status.textContent="Choose an MP4, WebM or MOV video.";status.className="table-note error";return}
+  if(selectedFile.size>maxBytes){fileInput.value="";selectedFile=null;status.textContent="This video is larger than 25 MB.";status.className="table-note error";return}
+  objectUrl=URL.createObjectURL(selectedFile);
+  const video=document.createElement("video");video.src=objectUrl;video.controls=true;video.preload="metadata";video.playsInline=true;video.className="shoutout-preview-video";
+  preview.append(video);
+  video.addEventListener("loadedmetadata",()=>{
+   if(!Number.isFinite(video.duration)||video.duration<=0){status.textContent="Unable to read this video's duration.";status.className="table-note error";return}
+   if(video.duration>maxDuration){fileInput.value="";selectedFile=null;clearPreview();status.textContent="Keep shoutout videos to 30 seconds or less.";status.className="table-note error";return}
+   status.textContent="Video ready · "+Math.ceil(video.duration)+" seconds · "+(selectedFile.size/1024/1024).toFixed(1)+" MB";status.className="table-note success";
+  });
+  video.addEventListener("error",()=>{status.textContent="This video could not be previewed. Try another file.";status.className="table-note error"});
+ });
+ async function refresh(){
+  feed.innerHTML='<div class="empty">Loading family shoutouts…</div>';
+  const {data,error}=await client.from("family_video_shoutouts").select("id,sender_id,title,message,media_path,duration_seconds,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(60);
+  if(error){feed.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return}
+  const members=await client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active");
+  const names=new Map((members.data||[]).map(m=>[m.user_id,m.display_name]));
+  const cards=await Promise.all((data||[]).map(async row=>{
+   let media="";try{const {data:signed,error}=await client.storage.from("family-memories").createSignedUrl(row.media_path,3600);if(error)throw error;media='<video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(signed.signedUrl)+'"></video>'}catch(e){media='<div class="notice error">Video temporarily unavailable.</div>'}
+   const canDelete=row.sender_id===state.user.id||["owner","admin"].includes(String(state.role||"").toLowerCase());
+   return '<article class="shoutout-card" data-shoutout-id="'+esc(row.id)+'"><div class="shoutout-video-wrap">'+media+'</div><div class="shoutout-copy"><div class="eyebrow">'+esc(names.get(row.sender_id)||"Family member")+' · '+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title)+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'<small class="table-note">'+Number(row.duration_seconds)+' seconds</small>'+(canDelete?'<div class="record-actions"><button class="button small danger" type="button" data-delete-shoutout="'+esc(row.id)+'" data-path="'+esc(row.media_path)+'">Delete</button></div>':'')+'</div></article>';
+  }));
+  feed.innerHTML=cards.join("")||'<div class="empty">No shoutouts yet. Share the first hello!</div>';
+  feed.querySelectorAll("[data-delete-shoutout]").forEach(btn=>btn.addEventListener("click",async()=>{
+   if(!confirm("Delete this shoutout and its video?"))return;
+   btn.disabled=true;
+   const {error}=await client.from("family_video_shoutouts").delete().eq("id",btn.dataset.deleteShoutout).eq("family_id",state.family.id);
+   if(error){toast(error.message,true);btn.disabled=false;return}
+   const removed=await client.storage.from("family-memories").remove([btn.dataset.path]);
+   if(removed.error)console.warn("Shoutout video cleanup failed:",removed.error);
+   toast("Shoutout deleted.");await refresh();
+  }));
+ }
+ $("#shoutout-refresh").addEventListener("click",refresh);
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const title=$("#shoutout-title").value.trim(),message=$("#shoutout-message").value.trim(),file=selectedFile;
+  if(!title||!file){status.textContent="Add a title and choose a video.";status.className="table-note error";return}
+  if(file.size>maxBytes){status.textContent="This video is larger than 25 MB.";status.className="table-note error";return}
+  const submit=form.querySelector('[type="submit"]');submit.disabled=true;status.textContent="Checking video…";status.className="table-note";
+  try{
+   const probe=document.createElement("video"),probeUrl=URL.createObjectURL(file);
+   const duration=await new Promise((resolve,reject)=>{probe.preload="metadata";probe.onloadedmetadata=()=>resolve(probe.duration);probe.onerror=()=>reject(new Error("The selected video could not be read."));probe.src=probeUrl});
+   URL.revokeObjectURL(probeUrl);
+   if(!Number.isFinite(duration)||duration<=0||duration>maxDuration)throw new Error("Shoutout videos must be 30 seconds or less.");
+   const ext=file.type==="video/webm"?"webm":file.type==="video/quicktime"?"mov":"mp4";
+   const path=state.family.id+"/"+state.user.id+"/shoutouts/"+crypto.randomUUID()+"."+ext;
+   status.textContent="Uploading your video…";
+   const {error:uploadError}=await client.storage.from("family-memories").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
+   if(uploadError)throw uploadError;
+   const {error:insertError}=await client.from("family_video_shoutouts").insert({family_id:state.family.id,sender_id:state.user.id,title,message,media_path:path,duration_seconds:Math.ceil(duration),file_size_bytes:file.size,mime_type:file.type});
+   if(insertError){await client.storage.from("family-memories").remove([path]);throw insertError}
+   form.reset();selectedFile=null;clearPreview();status.textContent="Your shoutout is now in the family feed.";status.className="table-note success";toast("Shoutout shared with the family.");await refresh();
+  }catch(err){status.textContent=err.message||"Unable to upload shoutout.";status.className="table-note error";toast(status.textContent,true)}
+  finally{submit.disabled=false}
+ });
+ await refresh();
+}
+
 async function renderAdminPanel(){
  const area=$("#admin-area");if(!area)return;
  area.innerHTML='<section class="card"><div class="eyebrow">PRIVATE FAMILY CONTROL</div><h2>Administration</h2><p>Manage family access and review household activity. Database row-level security remains the authority for every change.</p><div class="focus-shortcuts"><article class="focus-shortcut"><span><small>FAMILY</small><strong id="admin-member-count">—</strong><em>Active members</em></span></article><article class="focus-shortcut"><span><small>HOUSEHOLD</small><strong id="admin-chore-count">—</strong><em>Active chores</em></span></article></div></section><section class="card"><div class="eyebrow">ACCESS DIRECTORY</div><h2>Family members</h2><div id="admin-members" class="record-list"><div class="empty">Loading members…</div></div></section><section class="card"><div class="eyebrow">INVITATIONS</div><h2>Invite a family member</h2><p>Only the family owner can create invitations.</p><form id="admin-invite-form" class="form-grid"><div class="field"><label>Display name *</label><input name="display_name" required maxlength="80"></div><div class="field"><label>Role</label><select name="role"><option value="adult">Adult</option><option value="relative">Family member</option></select></div><div class="field full"><button class="button primary" type="submit">Create invitation</button></div></form><div id="admin-invite-result" class="table-note" role="status"></div></section><section class="card"><div class="eyebrow">FAMILY SETTINGS</div><h2>Family name</h2><form id="admin-family-form" class="form-grid"><div class="field"><label>Display name</label><input name="name" required maxlength="100" value="'+esc(state.family.name)+'"></div><div class="field"><button class="button primary" type="submit">Save family name</button></div></form><p id="admin-family-status" class="table-note" role="status"></p></section>';
@@ -419,9 +490,9 @@ async function renderAdminPanel(){
 function installGlobalNavigation(){
  const inPages=location.pathname.includes("/pages/");
  const href=target=>target.startsWith("pages/")?(inPages?"./"+target.slice(6):"./"+target):(inPages?"../"+target:"./"+target);
- const primary=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chore checklist"],["pages/planner.html","◷","Daily planner"],["pages/journal.html","✎","Personal journal"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))primary.push(["pages/admin.html","⚙","Admin"]);
+ const primary=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chore checklist"],["pages/planner.html","◷","Daily planner"],["pages/journal.html","✎","Personal journal"],["pages/shoutouts.html","▶","Video shoutouts"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))primary.push(["pages/admin.html","⚙","Admin"]);
  const nav=$(".site-nav");if(nav){nav.innerHTML='<div class="shell site-nav-inner">'+primary.map(x=>'<a href="'+href(x[0])+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';const current=location.pathname.split("/").pop();nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href").split("/").pop()===current)a.setAttribute("aria-current","page")})}
- const mobile=$(".mobile-nav");if(mobile){const mobileItems=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chores"],["pages/planner.html","◷","Planner"],["pages/journal.html","✎","Journal"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))mobileItems.push(["pages/admin.html","⚙","Admin"]);mobile.innerHTML=mobileItems.map(x=>'<a href="'+href(x[0])+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("")}
+ const mobile=$(".mobile-nav");if(mobile){const mobileItems=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chores"],["pages/planner.html","◷","Planner"],["pages/journal.html","✎","Journal"],["pages/shoutouts.html","▶","Shoutouts"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))mobileItems.push(["pages/admin.html","⚙","Admin"]);mobile.innerHTML=mobileItems.map(x=>'<a href="'+href(x[0])+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("")}
  const top=$(".top-actions");if(top&&!$("#live-clock")){const c=document.createElement("span");c.className="status";c.id="live-clock";c.textContent="--:--";top.insertBefore(c,top.firstChild)}
  if(!$('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href=inPages?"../manifest.webmanifest":"./manifest.webmanifest";document.head.append(l)}
  if("serviceWorker" in navigator)navigator.serviceWorker.register(inPages?"../sw.js":"./sw.js").catch(()=>{});
