@@ -125,7 +125,7 @@ async function loadHomeShoutouts(){
  try{
   const {data,error}=await client.auth.getSession();if(error)throw error;
   const token=data.session?.access_token;if(!token)throw new Error("Your family session has expired.");
-  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-shoutouts",{method:"POST",headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"list"})});
+  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-shoutouts",{method:"POST",headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"list",familyId:state.family.id})});
   const result=await response.json();if(!response.ok||result.error)throw new Error(result.error||"Unable to load family videos.");
   const rows=(result.shoutouts||[]).filter(row=>row.status==="approved");
   host.innerHTML=rows.slice(0,4).map(row=>'<article class="shoutout-card"><div class="shoutout-video-wrap">'+(row.media_url?'<video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video>':'<div class="empty">Video preview unavailable.</div>')+'</div><div class="shoutout-copy"><div class="eyebrow">'+esc(row.sender_name||"Family member")+' · '+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title||"Family shoutout")+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'</div></article>').join("")||'<div class="empty">No approved family videos yet. Record a hello or celebration and it will appear here after review.</div>';
@@ -387,7 +387,7 @@ async function renderVideoShoutouts(){
  const api=async(action,payload={})=>{
   const {data,error}=await client.auth.getSession();if(error)throw error;
   const token=data.session?.access_token;if(!token)throw new Error("Your family session expired. Please sign in again.");
-  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-shoutouts",{method:"POST",headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action,...payload})});
+  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-shoutouts",{method:"POST",headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action,familyId:state.family.id,...payload})});
   let result={};try{result=await response.json()}catch(_){}
   if(!response.ok||result.error)throw new Error(result.error||"The shoutout service could not complete this request.");
   return result;
