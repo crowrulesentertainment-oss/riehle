@@ -379,9 +379,9 @@ await refresh();return card
 
 async function renderVideoShoutouts(){
  const area=$("#module-area");if(!area)return;
- area.innerHTML='<section class="card shoutout-intro"><div class="eyebrow">FAMILY MOMENTS · RECORD OR UPLOAD</div><h2>Short Video Shoutouts</h2><p>Record a quick hello, birthday wish, congratulations, thank-you or little update using your phone camera or computer webcam. You can also choose an existing video.</p><div class="notice">Videos are limited to 30 seconds and 100 MB. Your video is saved privately in the CrowRules Supabase bucket <strong>riehle-family-shoutouts</strong>. Family videos are reviewed before appearing to everyone.</div></section><section class="card shoutout-recorder"><div class="eyebrow">RECORD A VIDEO</div><h2>Use your camera</h2><div class="shoutout-camera-stage"><video id="shoutout-camera-preview" autoplay muted playsinline></video><div id="shoutout-camera-placeholder" class="shoutout-camera-placeholder"><span>◎</span><strong>Camera ready when you are</strong><small>Allow camera and microphone access when your browser asks.</small></div></div><div class="shoutout-recorder-controls"><button class="button primary" id="shoutout-start-recording" type="button">Start recording</button><button class="button danger" id="shoutout-stop-recording" type="button" disabled>Stop recording</button><button class="button ghost" id="shoutout-switch-camera" type="button">Switch camera</button><span id="shoutout-recording-time" class="status">00:00 / 00:30</span></div><p id="shoutout-camera-status" class="table-note" role="status">On a phone, this opens the front-facing camera first. On a computer, it uses your webcam.</p><div id="shoutout-recorded-preview" class="shoutout-preview"></div></section><section class="card"><div class="eyebrow">SHARE WITH YOUR FAMILY</div><h2>Prepare your shoutout</h2><form id="shoutout-form" class="form-grid"><div class="field"><label for="shoutout-title">Shoutout title *</label><input id="shoutout-title" name="title" maxlength="100" placeholder="Happy birthday!" required></div><div class="field"><label for="shoutout-recipient">Who is this for?</label><select id="shoutout-recipient" name="recipient"></select></div><div class="field full"><label for="shoutout-message">A short message (optional)</label><textarea id="shoutout-message" name="message" maxlength="3000" placeholder="Add a few words to go with your video…"></textarea></div><div class="field full"><label for="shoutout-video-file">Or choose an existing video</label><input id="shoutout-video-file" name="video" type="file" accept="video/mp4,video/webm,video/quicktime" capture="user"><small class="table-note">MP4, WebM or MOV · maximum 100 MB · 30 seconds</small><div id="shoutout-file-name" class="table-note">No file selected yet.</div></div><div class="field full"><button class="button primary" type="submit" id="shoutout-submit">Upload and share</button><p id="shoutout-status" class="table-note" role="status"></p></div></form></section><section class="card"><div class="toolbar"><div><div class="eyebrow">FROM THE FAMILY</div><h2>Family shoutouts</h2></div><button class="button small" id="shoutout-refresh" type="button">Refresh</button></div><div id="shoutout-feed" class="shoutout-grid"><div class="empty">Loading family shoutouts…</div></div></section>';
+ area.innerHTML='<section class="card shoutout-intro"><div class="eyebrow">FAMILY MOMENTS · RECORD OR UPLOAD</div><h2>Short Video Shoutouts</h2><p>Record a quick hello, birthday wish, congratulations, thank-you or little update using your phone camera or computer webcam. You can also choose an existing video.</p><div class="notice">Videos are limited to 2 minutes and 250 MB. Your video is saved privately in the CrowRules Supabase bucket <strong>riehle-family-shoutouts</strong>. Family videos are reviewed before appearing to everyone.</div></section><section class="card shoutout-recorder"><div class="eyebrow">RECORD A VIDEO</div><h2>Use your camera</h2><div class="shoutout-camera-stage"><video id="shoutout-camera-preview" autoplay muted playsinline></video><div id="shoutout-camera-placeholder" class="shoutout-camera-placeholder"><span>◎</span><strong>Camera ready when you are</strong><small>Allow camera and microphone access when your browser asks.</small></div></div><div class="shoutout-recorder-controls"><button class="button primary" id="shoutout-start-recording" type="button">Start recording</button><button class="button danger" id="shoutout-stop-recording" type="button" disabled>Stop recording</button><button class="button ghost" id="shoutout-switch-camera" type="button">Switch camera</button><span id="shoutout-recording-time" class="status">00:00 / 02:00</span></div><p id="shoutout-camera-status" class="table-note" role="status">On a phone, this opens the front-facing camera first. On a computer, it uses your webcam.</p><div id="shoutout-recorded-preview" class="shoutout-preview"></div></section><section class="card"><div class="eyebrow">SHARE WITH YOUR FAMILY</div><h2>Prepare your shoutout</h2><form id="shoutout-form" class="form-grid"><div class="field"><label for="shoutout-title">Shoutout title *</label><input id="shoutout-title" name="title" maxlength="100" placeholder="Happy birthday!" required></div><div class="field"><label for="shoutout-recipient">Who is this for?</label><select id="shoutout-recipient" name="recipient"></select></div><div class="field full"><label for="shoutout-message">A short message (optional)</label><textarea id="shoutout-message" name="message" maxlength="3000" placeholder="Add a few words to go with your video…"></textarea></div><div class="field full"><label for="shoutout-video-file">Or choose an existing video</label><input id="shoutout-video-file" name="video" type="file" accept="video/mp4,video/webm,video/quicktime" capture="user"><small class="table-note">MP4, WebM or MOV · maximum 100 MB · 30 seconds</small><div id="shoutout-file-name" class="table-note">No file selected yet.</div></div><div class="field full"><button class="button primary" type="submit" id="shoutout-submit">Upload and share</button><p id="shoutout-status" class="table-note" role="status"></p></div></form></section><section class="card"><div class="toolbar"><div><div class="eyebrow">FROM THE FAMILY</div><h2>Family shoutouts</h2></div><button class="button small" id="shoutout-refresh" type="button">Refresh</button></div><div id="shoutout-feed" class="shoutout-grid"><div class="empty">Loading family shoutouts…</div></div></section>';
  const form=$("#shoutout-form"),fileInput=$("#shoutout-video-file"),preview=$("#shoutout-recorded-preview"),status=$("#shoutout-status"),feed=$("#shoutout-feed"),camera=$("#shoutout-camera-preview"),placeholder=$("#shoutout-camera-placeholder"),cameraStatus=$("#shoutout-camera-status"),startButton=$("#shoutout-start-recording"),stopButton=$("#shoutout-stop-recording"),switchButton=$("#shoutout-switch-camera"),timeLabel=$("#shoutout-recording-time");
- const maxBytes=100*1024*1024,maxDuration=30;
+ const maxBytes=250*1024*1024,maxDuration=120;
  let selectedFile=null,recordedBlob=null,objectUrl=null,cameraStream=null,recorder=null,recordedChunks=[],recordingStarted=0,recordingTimer=null,cameraFacing="user",cameraBusy=false;
  const isAdmin=["owner","admin"].includes(String(state.role||"").toLowerCase());
  const api=async(action,payload={})=>{
@@ -405,13 +405,13 @@ async function renderVideoShoutouts(){
   stopCamera();
   cameraStream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}}});
   camera.srcObject=cameraStream;placeholder.classList.add("hidden");await camera.play().catch(()=>{});
-  cameraStatus.textContent="Camera and microphone connected. Keep your video under 30 seconds.";
+  cameraStatus.textContent="Camera and microphone connected. Keep your video under 2 minutes.";
  }
  const chooseMime=()=>{
   const options=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm"];
   return options.find(type=>window.MediaRecorder?.isTypeSupported?.(type))||"";
  };
- const formatTime=seconds=>"00:"+String(Math.max(0,Math.min(30,seconds))).padStart(2,"0");
+ const formatTime=seconds=>{const total=Math.max(0,Math.min(maxDuration,seconds));return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0")};
  function finishRecording(){
   if(recordingTimer)clearTimeout(recordingTimer);recordingTimer=null;
   stopButton.disabled=true;startButton.disabled=false;switchButton.disabled=false;
@@ -419,7 +419,7 @@ async function renderVideoShoutouts(){
   const rawType=recorder?.mimeType||recordedChunks[0]?.type||"video/webm";
   const type=rawType.split(";")[0].toLowerCase();
   recordedBlob=new Blob(recordedChunks,{type});recordedChunks=[];
-  if(recordedBlob.size>maxBytes){recordedBlob=null;cameraStatus.textContent="That recording is larger than 100 MB. Please record a shorter or lower-resolution video.";cameraStatus.className="table-note error";stopCamera();return}
+  if(recordedBlob.size>maxBytes){recordedBlob=null;cameraStatus.textContent="That recording is larger than 250 MB. Please record a shorter or lower-resolution video.";cameraStatus.className="table-note error";stopCamera();return}
   const ext=type.includes("mp4")?"mp4":"webm";
   selectedFile=new File([recordedBlob],"family-shoutout-"+Date.now()+"."+ext,{type});
   if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(recordedBlob);
@@ -439,10 +439,10 @@ async function renderVideoShoutouts(){
    const mimeType=chooseMime();recorder=new MediaRecorder(cameraStream,mimeType?{mimeType}:undefined);recordedChunks=[];
    recorder.ondataavailable=event=>{if(event.data?.size)recordedChunks.push(event.data)};
    recorder.onerror=event=>{cameraStatus.textContent=event.error?.message||"The recording stopped unexpectedly.";cameraStatus.className="table-note error";};
-   recorder.onstop=finishRecording;recordingStarted=Date.now();timeLabel.textContent="00:00 / 00:30";recorder.start(250);stopButton.disabled=false;switchButton.disabled=false;
-   cameraStatus.textContent="Recording… select Stop recording when finished. It will stop automatically at 30 seconds.";
+   recorder.onstop=finishRecording;recordingStarted=Date.now();timeLabel.textContent="00:00 / 02:00";recorder.start(250);stopButton.disabled=false;switchButton.disabled=false;
+   cameraStatus.textContent="Recording… select Stop recording when finished. It will stop automatically at 2 minutes.";
    recordingTimer=setTimeout(()=>stopRecording(),maxDuration*1000);
-   const update=()=>{if(recorder?.state==="recording"){const elapsed=Math.min(30,Math.floor((Date.now()-recordingStarted)/1000));timeLabel.textContent=formatTime(elapsed)+" / 00:30";if(elapsed<30)requestAnimationFrame(update)}};
+   const update=()=>{if(recorder?.state==="recording"){const elapsed=Math.min(30,Math.floor((Date.now()-recordingStarted)/1000));timeLabel.textContent=formatTime(elapsed)+" / 02:00";if(elapsed<30)requestAnimationFrame(update)}};
    requestAnimationFrame(update);
   }catch(error){cameraStatus.textContent=error.message||"Unable to start the camera.";cameraStatus.className="table-note error";startButton.disabled=false;switchButton.disabled=false;stopCamera();}
   finally{cameraBusy=false;}
@@ -458,7 +458,7 @@ async function renderVideoShoutouts(){
   const file=fileInput.files?.[0]||null;
   if(!file){if(!recordedBlob)$("#shoutout-file-name").textContent="No file selected yet.";return}
   if(!["video/mp4","video/webm","video/quicktime"].includes(file.type)){fileInput.value="";cameraStatus.textContent="Choose an MP4, WebM or MOV video.";cameraStatus.className="table-note error";return}
-  if(file.size>maxBytes){fileInput.value="";cameraStatus.textContent="This video is larger than 100 MB.";cameraStatus.className="table-note error";return}
+  if(file.size>maxBytes){fileInput.value="";cameraStatus.textContent="This video is larger than 250 MB.";cameraStatus.className="table-note error";return}
   if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);selectedFile=file;recordedBlob=null;
   const video=document.createElement("video");video.src=objectUrl;video.controls=true;video.playsInline=true;video.className="shoutout-preview-video";preview.innerHTML="";preview.append(video);
   $("#shoutout-file-name").textContent=file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB";
@@ -496,13 +496,13 @@ async function renderVideoShoutouts(){
   const title=$("#shoutout-title").value.trim(),message=$("#shoutout-message").value.trim();
   const file=fileInput.files?.[0]||selectedFile;
   if(!title||!file){status.textContent="Add a title and record or choose a video.";status.className="table-note error";return}
-  if(file.size>maxBytes){status.textContent="This video is larger than 100 MB.";status.className="table-note error";return}
+  if(file.size>maxBytes){status.textContent="This video is larger than 250 MB.";status.className="table-note error";return}
   const submit=$("#shoutout-submit");submit.disabled=true;status.textContent="Checking your video…";status.className="table-note";
   try{
    const probe=document.createElement("video"),probeUrl=URL.createObjectURL(file);
    const duration=await new Promise((resolve,reject)=>{probe.preload="metadata";probe.onloadedmetadata=()=>resolve(probe.duration);probe.onerror=()=>reject(new Error("This video could not be read by the browser."));probe.src=probeUrl});
    URL.revokeObjectURL(probeUrl);
-   if(!Number.isFinite(duration)||duration<=0||duration>maxDuration)throw new Error("Shoutout videos must be 30 seconds or less.");
+   if(!Number.isFinite(duration)||duration<=0||duration>maxDuration)throw new Error("Shoutout videos must be 2 minutes or less.");
    const recipientValue=recipient.value,visibility=recipientValue==="__family__"?"family":"recipient",recipientMemberId=recipientValue==="__family__"?state.member.id:recipientValue;
    const ext=file.type==="video/mp4"?"mp4":file.type==="video/quicktime"?"mov":"webm";
    status.textContent="Preparing a secure upload…";
@@ -510,7 +510,7 @@ async function renderVideoShoutouts(){
    status.textContent="Uploading to your private family shoutouts folder…";
    await uploadTus(created.path,created.token,file);
    status.textContent="Finishing upload…";await api("finalize_upload",{id:created.id});
-   form.reset();clearRecordedPreview();timeLabel.textContent="00:00 / 00:30";cameraStatus.textContent="Your shoutout was uploaded and is awaiting family review.";cameraStatus.className="table-note success";toast("Video saved to the family shoutouts bucket.");await refresh();
+   form.reset();clearRecordedPreview();timeLabel.textContent="00:00 / 02:00";cameraStatus.textContent="Your shoutout was uploaded and is awaiting family review.";cameraStatus.className="table-note success";toast("Video saved to the family shoutouts bucket.");await refresh();
   }catch(error){status.textContent=error.message||"Unable to upload this shoutout.";status.className="table-note error";toast(status.textContent,true)}
   finally{submit.disabled=false}
  });
