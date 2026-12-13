@@ -94,7 +94,7 @@ state.families=(data||[]).map(r=>({member:r,family:r.families})).filter(x=>x.fam
 if(!state.families.length){if($("#no-family"))$("#no-family").classList.remove("hidden");return}
 const saved=localStorage.getItem("riehle-family-v2");
 const chosen=state.families.find(x=>x.family.id===saved)||state.families[0];
-state.member=chosen.member;state.family=chosen.family;state.role=chosen.member.role;
+state.member=chosen.member;state.family={...chosen.family,id:chosen.member.family_id};state.role=chosen.member.role;
 installGlobalNavigation();
 localStorage.setItem("riehle-family-v2",state.family.id);
 if($("#member-name"))$("#member-name").textContent=state.member.display_name;
