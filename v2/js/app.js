@@ -403,7 +403,8 @@ async function renderVideoShoutouts(){
   if(recordingTimer)clearTimeout(recordingTimer);recordingTimer=null;
   stopButton.disabled=true;startButton.disabled=false;switchButton.disabled=false;
   if(!recordedChunks.length){stopCamera();return}
-  const type=recorder?.mimeType||recordedChunks[0]?.type||"video/webm";
+  const rawType=recorder?.mimeType||recordedChunks[0]?.type||"video/webm";
+  const type=rawType.split(";")[0].toLowerCase();
   recordedBlob=new Blob(recordedChunks,{type});recordedChunks=[];
   if(recordedBlob.size>maxBytes){recordedBlob=null;cameraStatus.textContent="That recording is larger than 100 MB. Please record a shorter or lower-resolution video.";cameraStatus.className="table-note error";stopCamera();return}
   const ext=type.includes("mp4")?"mp4":"webm";
