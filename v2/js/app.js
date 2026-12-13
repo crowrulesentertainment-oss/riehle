@@ -49,7 +49,7 @@ async function familyMediaRequest(action,payload={}){
  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-media",{
   method:"POST",
   headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+accessToken},
-  body:JSON.stringify({action,...payload})
+  body:JSON.stringify({action,familyId:state.family.id,...payload})
  });
  let result={};try{result=await response.json()}catch(_){}
  if(!response.ok||result.error)throw new Error(result.error||"The family media service could not complete this request.");
