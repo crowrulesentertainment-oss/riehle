@@ -2,86 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1118">
-<meta name="description" content="Riehle Family 3.0 — a private family home for planning, connection, memories and legacy.">
-<title>Riehle Family 3.0 | Family Command Center</title>
-<link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#10151b"><meta name="description" content="Your private family chore checklist, daily planner and personal journal.">
+<title>Riehle Family | Daily Life</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css">
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
 <script src="../config.js"></script><script defer src="./js/modules.js"></script><script defer src="./js/app.js"></script>
 </head>
-<body data-protected="true" data-version="3.0">
+<body class="focus-hub" data-protected="true" data-version="4.0">
 <header class="topbar"><div class="shell topbar-inner">
-<a class="brand" href="./hub.html"><img src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER · VERSION 3.0</small></span></a>
-<div class="top-actions"><span class="status" id="family-name">Private family space</span><span class="status" id="member-name"></span><span class="status" id="live-clock">--:--</span>
-<select id="theme-select" class="theme-select" aria-label="Choose family theme"><option value="auto">Automatic seasonal</option><option value="pnw">Pacific Northwest</option><option value="tacoma">Futuristic Tacoma</option></select>
-<button class="button small" id="sign-out" type="button">Sign out</button></div>
+<a class="brand" href="./hub.html"><img src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER · DAILY LIFE</small></span></a>
+<div class="top-actions"><span class="status" id="family-name">Private family space</span><span class="status" id="member-name"></span><span class="status" id="live-clock"></span><select id="theme-select" class="theme-select" aria-label="Choose family theme"><option value="auto">Automatic seasonal</option><option value="pnw">Pacific Northwest</option><option value="tacoma">Futuristic Tacoma</option><option value="raven">Cinematic Ravens</option></select><button class="button small" id="sign-out" type="button">Sign out</button></div>
 </div></header>
-<nav class="site-nav" aria-label="Main navigation"><div class="shell site-nav-inner"><a href="hub.html">⌂ Home</a><a href="pages/family.html">♧ Family</a><a href="pages/calendar.html">▦ Calendar</a><a href="pages/household.html">⌂ Household</a><a href="pages/planner.html">◷ Planner</a><a href="pages/goals.html">✧ Goals</a><a href="pages/memories.html">♡ Archive</a><a href="pages/heritage.html">⌘ Heritage</a><a href="pages/communication.html">✉ Connect</a><a href="pages/admin.html">⚙ Admin</a></div></nav>
-<main class="shell v3-home">
-<section class="v3-hero">
-<div class="v3-hero-overlay"></div><div class="v3-hero-content">
-<div class="v3-kicker"><span class="v3-live-dot"></span> YOUR PRIVATE FAMILY NETWORK <span class="v3-version">3.0</span></div>
-<h1>Welcome <em>home.</em></h1>
-<p>One connected place for the life we share, the stories we keep, and the future we’re building together.</p>
-<div class="v3-hero-actions"><a class="button primary" href="./pages/planner.html">Open today’s planner <span aria-hidden="true">→</span></a><a class="button ghost" href="./pages/heritage.html">Explore our heritage</a></div>
-<div class="v3-hero-foot"><span>OUR PEOPLE</span><i>·</i><span>OUR STORIES</span><i>·</i><span>OUR HISTORY</span><i>·</i><span>OUR LEGACY</span></div>
-</div><div class="v3-hero-aside"><span class="v3-aside-label">PACIFIC NORTHWEST</span><strong>Together is<br>our greatest<br>tradition.</strong><span class="v3-aside-line"></span><small>RIEHLE FAMILY · WASHINGTON</small></div>
+<nav class="site-nav focus-nav" aria-label="Main navigation"><div class="shell site-nav-inner">
+<a href="./hub.html" aria-current="page">⌂ Home</a><a href="./pages/chores.html">✓ Chore checklist</a><a href="./pages/planner.html">◷ My planner</a><a href="./pages/journal.html">✎ My journal</a><a href="./pages/calendar.html">▦ Family calendar</a><a href="./pages/goals.html">✧ Goals & rewards</a><a href="./pages/family.html">♧ Family</a><a href="./pages/admin.html">⚙ Admin</a>
+</div></nav>
+<main class="shell focus-dashboard" id="dashboard-root">
+<section class="focus-welcome">
+<div class="focus-welcome-copy"><div class="focus-kicker"><span class="focus-dot"></span> YOUR PRIVATE FAMILY WORKSPACE</div><h1>Welcome back,<br><em id="welcome-member">family.</em></h1><p>Take care of today, one step at a time. Your chores, plans and personal space are right here.</p><div class="focus-actions"><a class="button primary" href="./pages/chores.html">View today's chores →</a><a class="button ghost" href="./pages/planner.html">Plan my day</a></div></div>
+<div class="focus-date-panel"><span class="focus-kicker">TODAY · PACIFIC TIME</span><strong id="focus-clock">—:—</strong><span id="focus-date">Your day starts here</span><div class="focus-date-rule"></div><small>STRONGER TOGETHER</small></div>
 </section>
-<section class="v3-section v3-weather-grid">
-<div class="v3-weather-card card"><div><div class="eyebrow">LIVE IN TACOMA</div><h2>Today at home</h2><div id="weather-summary" class="weather-main">Loading local weather…</div><div id="weather-details" class="weather-meta">Tacoma, Washington · Pacific Time</div><div id="weather-forecast" class="weather-forecast"></div></div>
-<div class="v3-clock"><div class="eyebrow">PACIFIC TIME</div><strong id="clock-large">--:--</strong><span id="today-date"></span></div></div>
+<section class="focus-shortcuts">
+<a class="focus-shortcut focus-shortcut-chore" href="./pages/chores.html"><span class="focus-shortcut-icon">✓</span><span><small>SHARED FAMILY ROUTINES</small><strong>Chore Checklist</strong><em>See assignments and mark tasks complete</em></span><b>→</b></a>
+<a class="focus-shortcut focus-shortcut-planner" href="./pages/planner.html"><span class="focus-shortcut-icon">◷</span><span><small>PERSONAL ORGANIZATION</small><strong>Daily Planner</strong><em>Keep your tasks, reminders and week in view</em></span><b>→</b></a>
+<a class="focus-shortcut focus-shortcut-journal" href="./pages/journal.html"><span class="focus-shortcut-icon">✎</span><span><small>PRIVATE BY DEFAULT</small><strong>Personal Journal</strong><em>Write, reflect and keep your own record</em></span><b>→</b></a>
 </section>
-<section class="v3-section">
-<div class="v3-section-heading"><div><div class="eyebrow">THE FAMILY AT A GLANCE</div><h2>Our family snapshot</h2><p>Live totals from your family records.</p></div><button class="button small v3-refresh" type="button" onclick="window.RiehleV2?.refreshDashboard?.()">↻ Refresh data</button></div>
-<div class="v3-stats">
-<article class="v3-stat"><span class="v3-stat-icon">♧</span><strong id="stat-members">…</strong><span>Active family members</span></article>
-<article class="v3-stat"><span class="v3-stat-icon">▦</span><strong id="stat-events">…</strong><span>Upcoming events</span></article>
-<article class="v3-stat"><span class="v3-stat-icon">✧</span><strong id="stat-goals">…</strong><span>Goals in progress</span></article>
-<article class="v3-stat"><span class="v3-stat-icon">♡</span><strong id="stat-memories">…</strong><span>Saved memories</span></article>
+<section class="focus-overview">
+<div class="focus-section-heading"><div><div class="focus-kicker">THE FAMILY AT A GLANCE</div><h2>Our shared life</h2></div><button class="button small" type="button" onclick="window.RiehleV2?.refreshDashboard?.()">↻ Refresh</button></div>
+<div class="focus-stats">
+<article><span>♧</span><strong id="stat-members">—</strong><small>Family members</small></article>
+<article><span>▦</span><strong id="stat-events">—</strong><small>Upcoming events</small></article>
+<article><span>✧</span><strong id="stat-goals">—</strong><small>Goals in progress</small></article>
+<article><span>♡</span><strong id="stat-memories">—</strong><small>Family memories</small></article>
 </div>
 </section>
-<section class="v3-section">
-<div class="v3-section-heading"><div><div class="eyebrow">YOUR FAMILY TOOLKIT</div><h2>Life, organized together</h2><p>Choose a space and pick up where the family left off.</p></div></div>
-<div class="v3-launch-grid">
-<a class="v3-launch-card v3-launch-feature" href="./pages/family.html"><span class="v3-launch-icon">♧</span><span class="v3-launch-label">PEOPLE</span><h3>Our Family</h3><p>Member profiles, relationships and family directory.</p><span class="v3-launch-link">Explore family →</span></a>
-<a class="v3-launch-card" href="./pages/calendar.html"><span class="v3-launch-icon">▦</span><span class="v3-launch-label">TIME TOGETHER</span><h3>Family Calendar</h3><p>Events, birthdays, traditions and celebrations.</p><span class="v3-launch-link">Open calendar →</span></a>
-<a class="v3-launch-card" href="./pages/household.html"><span class="v3-launch-icon">⌂</span><span class="v3-launch-label">EVERYDAY LIFE</span><h3>Household</h3><p>Daily chores, home care and shared responsibilities.</p><span class="v3-launch-link">Open household →</span></a>
-<a class="v3-launch-card" href="./pages/planner.html"><span class="v3-launch-icon">◷</span><span class="v3-launch-label">GET ORGANIZED</span><h3>Daily & Weekly Planner</h3><p>Personal schedules, reminders and weekly planning.</p><span class="v3-launch-link">Plan the week →</span></a>
-<a class="v3-launch-card" href="./pages/meals.html"><span class="v3-launch-icon">♨</span><span class="v3-launch-label">AT THE TABLE</span><h3>Meal Planner</h3><p>Plan the menu and who is cooking each night.</p><span class="v3-launch-link">Plan meals →</span></a>
-<a class="v3-launch-card" href="./pages/groceries.html"><span class="v3-launch-icon">🛒</span><span class="v3-launch-label">SHOPPING</span><h3>Grocery Center</h3><p>Shared shopping list and household supplies.</p><span class="v3-launch-link">Open groceries →</span></a>
-<a class="v3-launch-card" href="./pages/goals.html"><span class="v3-launch-icon">✧</span><span class="v3-launch-label">GROW TOGETHER</span><h3>Goals & Rewards</h3><p>Achievements, family goals and milestones.</p><span class="v3-launch-link">See goals →</span></a>
-<a class="v3-launch-card" href="./pages/resolutions.html"><span class="v3-launch-icon">✦</span><span class="v3-launch-label">LOOK AHEAD</span><h3>2027 Resolutions</h3><p>Annual intentions, future plans and dreams.</p><span class="v3-launch-link">Set intentions →</span></a>
-<a class="v3-launch-card" href="./pages/journal.html"><span class="v3-launch-icon">✎</span><span class="v3-launch-label">PERSONAL SPACE</span><h3>Personal Journal</h3><p>Private reflections and meaningful stories.</p><span class="v3-launch-link">Write a journal →</span></a>
-<a class="v3-launch-card" href="./pages/memories.html"><span class="v3-launch-icon">♡</span><span class="v3-launch-label">PRESERVE</span><h3>Memories & Archive</h3><p>Albums, photographs, videos and family stories.</p><span class="v3-launch-link">Visit archive →</span></a>
-<a class="v3-launch-card" href="./pages/heritage.html"><span class="v3-launch-icon">⌘</span><span class="v3-launch-label">OUR ROOTS</span><h3>Family Heritage</h3><p>Family tree, ancestors, historical records and maps.</p><span class="v3-launch-link">Explore heritage →</span></a>
-<a class="v3-launch-card" href="./pages/oral-history.html"><span class="v3-launch-icon">◉</span><span class="v3-launch-label">VOICES</span><h3>Oral History Studio</h3><p>Record interviews and preserve family voices.</p><span class="v3-launch-link">Open studio →</span></a>
-<a class="v3-launch-card" href="./pages/museum.html"><span class="v3-launch-icon">▣</span><span class="v3-launch-label">LEGACY</span><h3>Digital Family Museum</h3><p>Curated exhibits and family history collections.</p><span class="v3-launch-link">Visit museum →</span></a>
-<a class="v3-launch-card" href="./pages/communication.html"><span class="v3-launch-icon">✉</span><span class="v3-launch-label">STAY CONNECTED</span><h3>Family Connect</h3><p>Announcements, private messages and shared notes.</p><span class="v3-launch-link">Open connections →</span></a>
-<a class="v3-launch-card" href="./pages/education.html"><span class="v3-launch-icon">▤</span><span class="v3-launch-label">LEARNING</span><h3>School & Education</h3><p>Learning goals, courses, skills and resources.</p><span class="v3-launch-link">Open learning →</span></a>
-<a class="v3-launch-card" href="./pages/crowrules.html"><span class="v3-launch-icon">◈</span><span class="v3-launch-label">CREATIVE WORK</span><h3>CrowRules Workspace</h3><p>Projects, production plans and company milestones.</p><span class="v3-launch-link">Open workspace →</span></a>
-<a class="v3-launch-card" href="./pages/travel.html"><span class="v3-launch-icon">⌖</span><span class="v3-launch-label">ADVENTURE</span><h3>Travel & Recreation</h3><p>Trips, outings, activities and family challenges.</p><span class="v3-launch-link">Plan an adventure →</span></a>
-<a class="v3-launch-card" href="./pages/pets.html"><span class="v3-launch-icon">♧</span><span class="v3-launch-label">PET FAMILY</span><h3>Pets & Animal Care</h3><p>Pet profiles, care routines and health records.</p><span class="v3-launch-link">Open pet care →</span></a>
-<a class="v3-launch-card" href="./pages/finances.html"><span class="v3-launch-icon">＄</span><span class="v3-launch-label">ADULT ACCESS</span><h3>Family Finances</h3><p>Private household budgets, bills and shared costs.</p><span class="v3-launch-link">Open finances →</span></a>
-<a class="v3-launch-card" href="./pages/emergency.html"><span class="v3-launch-icon">✚</span><span class="v3-launch-label">BE PREPARED</span><h3>Emergency Center</h3><p>Household plans, contacts and preparedness supplies.</p><span class="v3-launch-link">Review readiness →</span></a>
-<a class="v3-launch-card" href="./pages/health.html"><span class="v3-launch-icon">＋</span><span class="v3-launch-label">CARE</span><h3>Care & Wellness</h3><p>Family care coordination and wellness planning.</p><span class="v3-launch-link">Open care center →</span></a>
-<a class="v3-launch-card" href="./pages/vehicles.html"><span class="v3-launch-icon">▤</span><span class="v3-launch-label">TRANSPORTATION</span><h3>Vehicle Center</h3><p>Vehicle records, maintenance and service logs.</p><span class="v3-launch-link">Open vehicles →</span></a>
-<a class="v3-launch-card" href="./pages/community.html"><span class="v3-launch-icon">❖</span><span class="v3-launch-label">GIVE BACK</span><h3>Community & Giving</h3><p>Volunteer projects, contributions and family impact.</p><span class="v3-launch-link">Explore giving →</span></a>
-<a class="v3-launch-card" href="./pages/time-weather.html"><span class="v3-launch-icon">☼</span><span class="v3-launch-label">LOCAL CONDITIONS</span><h3>Time & Weather</h3><p>Pacific clock and Tacoma forecast.</p><span class="v3-launch-link">Check weather →</span></a>
-<a class="v3-launch-card" href="./pages/search.html"><span class="v3-launch-icon">⌕</span><span class="v3-launch-label">FIND ANYTHING</span><h3>Search Everything</h3><p>Find family people, records, stories and memories.</p><span class="v3-launch-link">Search family →</span></a>
-<a class="v3-launch-card" href="./pages/admin.html"><span class="v3-launch-icon">⚙</span><span class="v3-launch-label">OWNER & ADMINS</span><h3>Administration</h3><p>Membership, invitations and family settings.</p><span class="v3-launch-link">Manage family →</span></a>
-</div></section>
-<section class="v3-section v3-feed-grid">
-<div><div class="v3-section-heading"><div><div class="eyebrow">FAMILY BULLETIN</div><h2>Latest announcements</h2></div><a class="v3-text-link" href="./pages/communication.html">Family Connect →</a></div><div class="card v3-feed" id="recent-news"><div class="empty">Loading family updates…</div></div></div>
-<div><div class="v3-section-heading"><div><div class="eyebrow">RECENT MOMENTS</div><h2>Family activity</h2></div></div><div class="card v3-feed" id="recent-activity"><div class="empty">Loading family activity…</div></div></div>
+<section class="focus-two-column">
+<article class="focus-panel"><div class="focus-kicker">WHAT'S HAPPENING</div><h2>Family announcements</h2><div id="recent-news" class="record-list"><div class="empty">Loading family updates…</div></div><a class="focus-text-link" href="./pages/communication.html">Open family connections →</a></article>
+<article class="focus-panel"><div class="focus-kicker">RECENT ACTIVITY</div><h2>Our family activity</h2><div id="recent-activity" class="record-list"><div class="empty">Loading recent activity…</div></div></article>
 </section>
-<section class="v3-section v3-invite-section">
-<div><div class="eyebrow">GROW OUR FAMILY CIRCLE</div><h2>Invite a relative</h2><p>Bring another family member into the private family space with a secure, one-time invitation.</p></div>
-<div class="card"><form id="invite-form" class="form-grid"><div class="field"><label for="invite-display-name">Relative’s display name</label><input id="invite-display-name" type="text" minlength="2" maxlength="80" required placeholder="Enter their name"></div><div class="field"><label for="invite-role">Membership role</label><select id="invite-role"><option value="relative">Family member</option><option value="member">Member</option><option value="adult">Adult member</option></select></div><div class="field full"><button class="button primary" type="submit">Create private invitation</button></div></form><div id="invite-result" class="table-note"></div></div>
+<section class="focus-more">
+<details><summary>More family tools and spaces</summary><div class="focus-more-grid">
+<a href="./pages/calendar.html">Family calendar <span>→</span></a><a href="./pages/household.html">Household & cleaning <span>→</span></a><a href="./pages/meals.html">Weekly meal planner <span>→</span></a><a href="./pages/groceries.html">Grocery list <span>→</span></a><a href="./pages/goals.html">Goals & rewards <span>→</span></a><a href="./pages/resolutions.html">Personal resolutions <span>→</span></a><a href="./pages/family.html">Family directory <span>→</span></a><a href="./pages/communication.html">Messages & shared notes <span>→</span></a><a href="./pages/memories.html">Memories & media archive <span>→</span></a><a href="./pages/heritage.html">Family heritage <span>→</span></a><a href="./pages/admin.html">Family administration <span>→</span></a><a href="./pages/emergency.html">Emergency center <span>→</span></a>
+</div></details>
 </section>
-<div id="no-family" class="card hidden"><h2>Create your family space</h2><form id="create-family-form" class="form-grid"><div class="field"><label for="new-family-name">Family name</label><input id="new-family-name" required value="Riehle Family"></div><div class="field"><label for="new-display-name">Your display name</label><input id="new-display-name" required></div><div class="field full"><button class="button primary">Create family space</button></div></form></div>
 </main>
-<footer class="footer"><div class="shell">Riehle Family 3.0 · Stronger Together · <a href="../hub.html">Family Home</a></div></footer>
-<nav class="mobile-nav" aria-label="Mobile navigation"><a href="hub.html"><span>⌂</span>Home</a><a href="pages/family.html"><span>♧</span>Family</a><a href="pages/calendar.html"><span>▦</span>Calendar</a><a href="pages/household.html"><span>⌂</span>Chores</a><a href="pages/memories.html"><span>♡</span>Archive</a></nav>
-<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<footer class="footer"><div class="shell">Riehle Family · Stronger Together · Private family space</div></footer>
+<nav class="mobile-nav focus-mobile-nav"><a href="./hub.html"><span>⌂</span>Home</a><a href="./pages/chores.html"><span>✓</span>Chores</a><a href="./pages/planner.html"><span>◷</span>Planner</a><a href="./pages/journal.html"><span>✎</span>Journal</a><a href="./pages/calendar.html"><span>▦</span>Calendar</a><a href="./pages/family.html"><span>♧</span>Family</a></nav>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+(()=>{const clock=document.getElementById("focus-clock"),date=document.getElementById("focus-date"),large=document.getElementById("live-clock");function tick(){const d=new Date();if(clock)clock.textContent=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});if(date)date.textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});if(large)large.textContent=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});}tick();setInterval(tick,30000);const member=document.getElementById("member-name");const welcome=document.getElementById("welcome-member");const observer=new MutationObserver(()=>{if(member&&welcome&&member.textContent.trim())welcome.textContent=member.textContent.trim();});if(member)observer.observe(member,{childList:true,subtree:true,characterData:true});})();
+</script>
 </body></html>
