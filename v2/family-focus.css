@@ -62,3 +62,32 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 @media(max-width:850px){.focus-public-hero{min-height:unset;grid-template-columns:1fr;padding:45px 0}.focus-public-art{min-height:240px}.focus-public-art img{width:220px}.focus-feature-grid,.focus-shortcuts{grid-template-columns:1fr}.focus-feature p{min-height:0}.focus-welcome{grid-template-columns:1fr 250px}.focus-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.focus-section-heading,.focus-public-bottom{align-items:flex-start;flex-direction:column}.focus-welcome{grid-template-columns:1fr;padding-top:35px}.focus-date-panel{max-width:none}.focus-two-column{grid-template-columns:1fr}.focus-more-grid{grid-template-columns:1fr 1fr}.focus-nav{display:none}.focus-mobile-nav{display:flex}.focus-shortcut{padding:15px}.focus-shortcut em{font-size:10px}.focus-public-copy h1,.focus-welcome h1{font-size:46px}.focus-public-bottom{padding:25px}.focus-public-art{min-height:200px}.focus-stats article{padding:13px}.top-actions .status{display:none}}
 @media(max-width:390px){.focus-more-grid{grid-template-columns:1fr}.focus-shortcut-icon{width:40px;height:40px;flex-basis:40px}}
+
+.focus-module-main{padding-bottom:55px}
+.focus-module-hero{display:grid;grid-template-columns:1fr 290px;gap:25px;align-items:center;padding:42px 0 30px}
+.focus-module-hero h1{font:600 clamp(36px,5vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:13px 0}
+.focus-module-hero>div>p{max-width:720px;color:#c1c9d1;line-height:1.75}
+.focus-module-hero>aside{padding:22px;border:1px solid var(--focus-line);border-radius:15px;background:linear-gradient(145deg,rgba(37,48,60,.9),rgba(18,25,34,.9));display:flex;flex-direction:column;gap:9px}
+.focus-module-hero>aside strong{font:600 21px 'Playfair Display',Georgia,serif;color:var(--focus-gold)}
+.focus-module-hero>aside span{font-size:12px;line-height:1.65;color:var(--focus-muted)}
+.focus-module-content{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.focus-module-content #module-area{min-width:0}
+.focus-module-content #module-area>.card,.focus-module-content #module-area .card{background:linear-gradient(145deg,rgba(30,41,54,.96),rgba(18,26,36,.96));border:1px solid var(--focus-line);border-radius:16px;color:#f3f1ec}
+.focus-module-content #module-area h2,.focus-module-content #module-area h3{color:#f3f1ec}
+.focus-module-content #module-area p,.focus-module-content #module-area .table-note{color:var(--focus-muted)}
+.focus-module-side{display:grid;gap:14px}
+.focus-module-side .focus-panel{padding:21px}
+.focus-module-side h2{font:600 21px 'Playfair Display',Georgia,serif;margin:10px 0}
+.focus-module-side p{font-size:12px;line-height:1.65;color:var(--focus-muted)}
+.focus-side-links{display:grid;gap:8px;margin-top:16px}
+.focus-side-links a{padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.04);text-decoration:none;color:#e5e7e9;font-size:12px}
+.focus-side-links a:hover{background:rgba(212,177,107,.12);color:var(--focus-gold)}
+.focus-module .site-nav-inner a[aria-current="page"]{color:var(--focus-gold)}
+.focus-module .module-area,.focus-module #module-area{color:#f3f1ec}
+.focus-module #module-area input,.focus-module #module-area select,.focus-module #module-area textarea{color:#f3f1ec;background:#111923;border-color:var(--focus-line)}
+.focus-module #module-area .record{border-color:var(--focus-line)}
+.focus-module #module-area .daily-chore-row{background:rgba(255,255,255,.035);border:1px solid var(--focus-line);border-radius:10px;padding:13px;margin:8px 0}
+.focus-module #module-area .daily-chore-row small{color:var(--focus-muted)}
+.focus-module #module-area .daily-chore-row.is-done{opacity:.72}
+@media(max-width:850px){.focus-module-hero{grid-template-columns:1fr}.focus-module-hero>aside{max-width:none}.focus-module-content{grid-template-columns:1fr}.focus-module-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.focus-module-hero{padding:30px 0 20px}.focus-module-hero h1{font-size:38px}.focus-module-side{grid-template-columns:1fr}.focus-module .focus-nav{display:none}}
