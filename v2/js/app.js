@@ -102,6 +102,7 @@ if($("#family-name"))$("#family-name").textContent=state.family.name;
 if($("#family-switcher"))renderFamilySwitcher();
 
 if(document.body.dataset.module){const allowedModules=["chores","planner","journal","shoutouts","admin"];if(!allowedModules.includes(document.body.dataset.module)){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}if(document.body.dataset.module==="admin"){if(!["owner","admin"].includes(String(state.role||"").toLowerCase())){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}await renderAdminPanel()}else{try{await loadModulePage(document.body.dataset.module)}catch(moduleError){const area=$("#module-area");if(area)area.innerHTML='<section class="card"><h2>Unable to load this section</h2><p class="notice error">'+esc(moduleError?.message||"An unexpected error occurred while opening this section.")+'</p><button class="button small" type="button" id="retry-module-load">Try again</button></section>';$("#retry-module-load")?.addEventListener("click",()=>loadModulePage(document.body.dataset.module).catch(err=>toast(err.message,true)));console.error("Family module initialization failed:",moduleError);}}}
+if($("#home-shoutouts"))loadHomeShoutouts();
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
 if($("#save-family-name"))$("#save-family-name").addEventListener("click",saveFamilyName);
@@ -118,6 +119,18 @@ async function createFamily(e){e.preventDefault();const name=$("#new-family-name
 async function createInvite(e){e.preventDefault();if(state.role!=="owner"){toast("Only the family owner can invite members.",true);return}try{const {data,error}=await client.rpc("create_family_name_invitation",{p_family_id:state.family.id,p_display_name:$("#invite-display-name").value.trim(),p_role:$("#invite-role").value});if(error)throw error;const url=location.origin+location.pathname.replace(/hub\.html$/,"login.html")+"#invite="+data;$("#invite-result").innerHTML='<p class="success">Invitation created. Send this private link to the relative:</p><input readonly value="'+esc(url)+'"><button class="button small" id="copy-invite">Copy invitation link</button>';$("#copy-invite").addEventListener("click",()=>navigator.clipboard.writeText(url));toast("Invitation created.")}catch(err){toast(err.message,true)}}
 async function saveFamilyName(){if(!["owner","admin"].includes(state.role)){toast("Administrator access required.",true);return}const name=$("#family-name-edit").value.trim();if(!name)return;const {error}=await client.from("families").update({name}).eq("id",state.family.id);if(error)toast(error.message,true);else{toast("Family name updated.");$("#family-name").textContent=name}}
 function renderFamilySwitcher(){const s=$("#family-switcher");s.innerHTML=state.families.map(x=>'<option value="'+esc(x.family.id)+'">'+esc(x.family.name)+'</option>').join("");s.value=state.family.id;s.addEventListener("change",()=>{localStorage.setItem("riehle-family-v2",s.value);location.reload()})}
+async function loadHomeShoutouts(){
+ const host=$("#home-shoutouts");if(!host||!state.family||!state.user)return;
+ host.innerHTML='<div class="empty">Loading family videos…</div>';
+ try{
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  const token=data.session?.access_token;if(!token)throw new Error("Your family session has expired.");
+  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-shoutouts",{method:"POST",headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"list"})});
+  const result=await response.json();if(!response.ok||result.error)throw new Error(result.error||"Unable to load family videos.");
+  const rows=(result.shoutouts||[]).filter(row=>row.status==="approved");
+  host.innerHTML=rows.slice(0,4).map(row=>'<article class="shoutout-card"><div class="shoutout-video-wrap">'+(row.media_url?'<video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video>':'<div class="empty">Video preview unavailable.</div>')+'</div><div class="shoutout-copy"><div class="eyebrow">'+esc(row.sender_name||"Family member")+' · '+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title||"Family shoutout")+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'</div></article>').join("")||'<div class="empty">No approved family videos yet. Record a hello or celebration and it will appear here after review.</div>';
+ }catch(error){host.innerHTML='<div class="notice error">'+esc(error.message||"Family videos are temporarily unavailable.")+'</div>'}
+}
 async function loadDashboard(){
 const now=new Date().toISOString();
 const specs=[
