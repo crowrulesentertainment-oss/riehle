@@ -366,71 +366,142 @@ await refresh();return card
 
 async function renderVideoShoutouts(){
  const area=$("#module-area");if(!area)return;
- area.innerHTML='<section class="card shoutout-intro"><div class="eyebrow">FAMILY MOMENTS · 30 SECONDS OR LESS</div><h2>Short Video Shoutouts</h2><p>Send a quick hello, birthday wish, congratulations, thank-you or little update. Every active family member can watch and share videos in this private family space.</p><div class="notice">Videos are limited to 30 seconds and 25 MB. Only signed-in family members can view them. Please get permission before recording someone else.</div></section><section class="card"><div class="eyebrow">MAKE SOMEONE&#39;S DAY</div><h2>Share a shoutout</h2><form id="shoutout-form" class="form-grid"><div class="field"><label for="shoutout-title">Shoutout title *</label><input id="shoutout-title" name="title" maxlength="80" placeholder="Happy birthday!" required></div><div class="field"><label for="shoutout-video">Choose or record a video *</label><input id="shoutout-video" name="video" type="file" accept="video/mp4,video/webm,video/quicktime" capture="user" required><small class="table-note">MP4, WebM or MOV · maximum 25 MB · 30 seconds</small></div><div class="field full"><label for="shoutout-message">A short message (optional)</label><textarea id="shoutout-message" name="message" maxlength="280" placeholder="Add a few words to go with your video…"></textarea></div><div class="field full"><div id="shoutout-preview" class="shoutout-preview"></div><button class="button primary" type="submit">Share with the family</button><p id="shoutout-status" class="table-note" role="status"></p></div></form></section><section class="card"><div class="toolbar"><div><div class="eyebrow">FROM THE FAMILY</div><h2>Family shoutouts</h2></div><button class="button small" id="shoutout-refresh" type="button">Refresh</button></div><div id="shoutout-feed" class="shoutout-grid"><div class="empty">Loading family shoutouts…</div></div></section>';
- const form=$("#shoutout-form"),fileInput=$("#shoutout-video"),preview=$("#shoutout-preview"),status=$("#shoutout-status"),feed=$("#shoutout-feed");
- const maxBytes=25*1024*1024,maxDuration=30;
- let selectedFile=null,objectUrl=null;
- const clearPreview=()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;preview.innerHTML="";};
- fileInput.addEventListener("change",async()=>{
-  clearPreview();selectedFile=fileInput.files?.[0]||null;if(!selectedFile)return;
-  const allowed=["video/mp4","video/webm","video/quicktime"];
-  if(!allowed.includes(selectedFile.type)){fileInput.value="";selectedFile=null;status.textContent="Choose an MP4, WebM or MOV video.";status.className="table-note error";return}
-  if(selectedFile.size>maxBytes){fileInput.value="";selectedFile=null;status.textContent="This video is larger than 25 MB.";status.className="table-note error";return}
-  objectUrl=URL.createObjectURL(selectedFile);
-  const video=document.createElement("video");video.src=objectUrl;video.controls=true;video.preload="metadata";video.playsInline=true;video.className="shoutout-preview-video";
-  preview.append(video);
-  video.addEventListener("loadedmetadata",()=>{
-   if(!Number.isFinite(video.duration)||video.duration<=0){status.textContent="Unable to read this video's duration.";status.className="table-note error";return}
-   if(video.duration>maxDuration){fileInput.value="";selectedFile=null;clearPreview();status.textContent="Keep shoutout videos to 30 seconds or less.";status.className="table-note error";return}
-   status.textContent="Video ready · "+Math.ceil(video.duration)+" seconds · "+(selectedFile.size/1024/1024).toFixed(1)+" MB";status.className="table-note success";
-  });
-  video.addEventListener("error",()=>{status.textContent="This video could not be previewed. Try another file.";status.className="table-note error"});
+ area.innerHTML='<section class="card shoutout-intro"><div class="eyebrow">FAMILY MOMENTS · RECORD OR UPLOAD</div><h2>Short Video Shoutouts</h2><p>Record a quick hello, birthday wish, congratulations, thank-you or little update using your phone camera or computer webcam. You can also choose an existing video.</p><div class="notice">Videos are limited to 30 seconds and 100 MB. Your video is saved privately in the CrowRules Supabase bucket <strong>riehle-family-shoutouts</strong>. Family videos are reviewed before appearing to everyone.</div></section><section class="card shoutout-recorder"><div class="eyebrow">RECORD A VIDEO</div><h2>Use your camera</h2><div class="shoutout-camera-stage"><video id="shoutout-camera-preview" autoplay muted playsinline></video><div id="shoutout-camera-placeholder" class="shoutout-camera-placeholder"><span>◎</span><strong>Camera ready when you are</strong><small>Allow camera and microphone access when your browser asks.</small></div></div><div class="shoutout-recorder-controls"><button class="button primary" id="shoutout-start-recording" type="button">Start recording</button><button class="button danger" id="shoutout-stop-recording" type="button" disabled>Stop recording</button><button class="button ghost" id="shoutout-switch-camera" type="button">Switch camera</button><span id="shoutout-recording-time" class="status">00:00 / 00:30</span></div><p id="shoutout-camera-status" class="table-note" role="status">On a phone, this opens the front-facing camera first. On a computer, it uses your webcam.</p><div id="shoutout-recorded-preview" class="shoutout-preview"></div></section><section class="card"><div class="eyebrow">SHARE WITH YOUR FAMILY</div><h2>Prepare your shoutout</h2><form id="shoutout-form" class="form-grid"><div class="field"><label for="shoutout-title">Shoutout title *</label><input id="shoutout-title" name="title" maxlength="100" placeholder="Happy birthday!" required></div><div class="field"><label for="shoutout-recipient">Who is this for?</label><select id="shoutout-recipient" name="recipient"></select></div><div class="field full"><label for="shoutout-message">A short message (optional)</label><textarea id="shoutout-message" name="message" maxlength="3000" placeholder="Add a few words to go with your video…"></textarea></div><div class="field full"><label for="shoutout-video-file">Or choose an existing video</label><input id="shoutout-video-file" name="video" type="file" accept="video/mp4,video/webm,video/quicktime" capture="user"><small class="table-note">MP4, WebM or MOV · maximum 100 MB · 30 seconds</small><div id="shoutout-file-name" class="table-note">No file selected yet.</div></div><div class="field full"><button class="button primary" type="submit" id="shoutout-submit">Upload and share</button><p id="shoutout-status" class="table-note" role="status"></p></div></form></section><section class="card"><div class="toolbar"><div><div class="eyebrow">FROM THE FAMILY</div><h2>Family shoutouts</h2></div><button class="button small" id="shoutout-refresh" type="button">Refresh</button></div><div id="shoutout-feed" class="shoutout-grid"><div class="empty">Loading family shoutouts…</div></div></section>';
+ const form=$("#shoutout-form"),fileInput=$("#shoutout-video-file"),preview=$("#shoutout-recorded-preview"),status=$("#shoutout-status"),feed=$("#shoutout-feed"),camera=$("#shoutout-camera-preview"),placeholder=$("#shoutout-camera-placeholder"),cameraStatus=$("#shoutout-camera-status"),startButton=$("#shoutout-start-recording"),stopButton=$("#shoutout-stop-recording"),switchButton=$("#shoutout-switch-camera"),timeLabel=$("#shoutout-recording-time");
+ const maxBytes=100*1024*1024,maxDuration=30;
+ let selectedFile=null,recordedBlob=null,objectUrl=null,cameraStream=null,recorder=null,recordedChunks=[],recordingStarted=0,recordingTimer=null,cameraFacing="user",cameraBusy=false;
+ const isAdmin=["owner","admin"].includes(String(state.role||"").toLowerCase());
+ const api=async(action,payload={})=>{
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  const token=data.session?.access_token;if(!token)throw new Error("Your family session expired. Please sign in again.");
+  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-shoutouts",{method:"POST",headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action,...payload})});
+  let result={};try{result=await response.json()}catch(_){}
+  if(!response.ok||result.error)throw new Error(result.error||"The shoutout service could not complete this request.");
+  return result;
+ };
+ const clearRecordedPreview=()=>{
+  if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;preview.innerHTML="";recordedBlob=null;selectedFile=null;fileInput.value="";$("#shoutout-file-name").textContent="No file selected yet.";
+ };
+ const stopCamera=()=>{
+  if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;}
+  camera.srcObject=null;placeholder.classList.remove("hidden");
+ };
+ const cleanup=()=>{if(recordingTimer)clearTimeout(recordingTimer);if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch(_){}}stopCamera();};
+ async function openCamera(){
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("This browser cannot access a camera. Choose a video file below instead.");
+  stopCamera();
+  cameraStream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}}});
+  camera.srcObject=cameraStream;placeholder.classList.add("hidden");await camera.play().catch(()=>{});
+  cameraStatus.textContent="Camera and microphone connected. Keep your video under 30 seconds.";
+ }
+ const chooseMime=()=>{
+  const options=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm"];
+  return options.find(type=>window.MediaRecorder?.isTypeSupported?.(type))||"";
+ };
+ const formatTime=seconds=>"00:"+String(Math.max(0,Math.min(30,seconds))).padStart(2,"0");
+ function finishRecording(){
+  if(recordingTimer)clearTimeout(recordingTimer);recordingTimer=null;
+  stopButton.disabled=true;startButton.disabled=false;switchButton.disabled=false;
+  if(!recordedChunks.length){stopCamera();return}
+  const type=recorder?.mimeType||recordedChunks[0]?.type||"video/webm";
+  recordedBlob=new Blob(recordedChunks,{type});recordedChunks=[];
+  if(recordedBlob.size>maxBytes){recordedBlob=null;cameraStatus.textContent="That recording is larger than 100 MB. Please record a shorter or lower-resolution video.";cameraStatus.className="table-note error";stopCamera();return}
+  const ext=type.includes("mp4")?"mp4":"webm";
+  selectedFile=new File([recordedBlob],"family-shoutout-"+Date.now()+"."+ext,{type});
+  if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(recordedBlob);
+  const video=document.createElement("video");video.src=objectUrl;video.controls=true;video.playsInline=true;video.className="shoutout-preview-video";preview.innerHTML="";preview.append(video);
+  $("#shoutout-file-name").textContent="Recorded video ready · "+(recordedBlob.size/1024/1024).toFixed(1)+" MB";
+  cameraStatus.textContent="Recording ready. Add a title and share it with your family.";cameraStatus.className="table-note success";stopCamera();
+ }
+ async function stopRecording(){
+  if(recordingTimer)clearTimeout(recordingTimer);recordingTimer=null;
+  if(recorder&&recorder.state!=="inactive")recorder.stop();
+ }
+ startButton.addEventListener("click",async()=>{
+  if(cameraBusy)return;cameraBusy=true;startButton.disabled=true;switchButton.disabled=true;cameraStatus.textContent="Requesting camera and microphone permission…";cameraStatus.className="table-note";
+  try{
+   if(!window.MediaRecorder)throw new Error("This browser does not support in-page video recording. Use the video chooser below to record with your phone camera.");
+   await openCamera();
+   const mimeType=chooseMime();recorder=new MediaRecorder(cameraStream,mimeType?{mimeType}:undefined);recordedChunks=[];
+   recorder.ondataavailable=event=>{if(event.data?.size)recordedChunks.push(event.data)};
+   recorder.onerror=event=>{cameraStatus.textContent=event.error?.message||"The recording stopped unexpectedly.";cameraStatus.className="table-note error";};
+   recorder.onstop=finishRecording;recordingStarted=Date.now();timeLabel.textContent="00:00 / 00:30";recorder.start(250);stopButton.disabled=false;switchButton.disabled=false;
+   cameraStatus.textContent="Recording… select Stop recording when finished. It will stop automatically at 30 seconds.";
+   recordingTimer=setTimeout(()=>stopRecording(),maxDuration*1000);
+   const update=()=>{if(recorder?.state==="recording"){const elapsed=Math.min(30,Math.floor((Date.now()-recordingStarted)/1000));timeLabel.textContent=formatTime(elapsed)+" / 00:30";if(elapsed<30)requestAnimationFrame(update)}};
+   requestAnimationFrame(update);
+  }catch(error){cameraStatus.textContent=error.message||"Unable to start the camera.";cameraStatus.className="table-note error";startButton.disabled=false;switchButton.disabled=false;stopCamera();}
+  finally{cameraBusy=false;}
  });
+ stopButton.addEventListener("click",stopRecording);
+ switchButton.addEventListener("click",async()=>{
+  if(recorder&&recorder.state==="recording")return;
+  cameraFacing=cameraFacing==="user"?"environment":"user";
+  if(cameraStream){try{await openCamera()}catch(error){cameraStatus.textContent=error.message;cameraStatus.className="table-note error"}}
+  else cameraStatus.textContent="Next camera start will use the "+(cameraFacing==="user"?"front":"rear")+" camera.";
+ });
+ fileInput.addEventListener("change",()=>{
+  const file=fileInput.files?.[0]||null;
+  if(!file){if(!recordedBlob)$("#shoutout-file-name").textContent="No file selected yet.";return}
+  if(!["video/mp4","video/webm","video/quicktime"].includes(file.type)){fileInput.value="";cameraStatus.textContent="Choose an MP4, WebM or MOV video.";cameraStatus.className="table-note error";return}
+  if(file.size>maxBytes){fileInput.value="";cameraStatus.textContent="This video is larger than 100 MB.";cameraStatus.className="table-note error";return}
+  if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);selectedFile=file;recordedBlob=null;
+  const video=document.createElement("video");video.src=objectUrl;video.controls=true;video.playsInline=true;video.className="shoutout-preview-video";preview.innerHTML="";preview.append(video);
+  $("#shoutout-file-name").textContent=file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB";
+ });
+ const membersResult=await client.from("family_members").select("id,display_name").eq("family_id",state.family.id).eq("status","active").order("display_name");
+ if(membersResult.error)throw membersResult.error;
+ const recipient=$("#shoutout-recipient");
+ recipient.innerHTML='<option value="__family__">Everyone in the family</option>'+(membersResult.data||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.display_name)+'</option>').join("");
+ const currentMember=(membersResult.data||[]).find(m=>m.id===state.member.id);
+ if(currentMember)recipient.value="__family__";
+ async function uploadTus(path,token,file){
+  const tus=await loadTusLibrary();
+  return new Promise((resolve,reject)=>{
+   const upload=new tus.Upload(file,{endpoint:"https://cevylpnoexugwgygvtgu.storage.supabase.co/storage/v1/upload/resumable",retryDelays:[0,3000,5000,10000,20000],headers:{"x-signature":token,"apikey":CROW_RULES_MEDIA_KEY},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,metadata:{bucketName:"riehle-family-shoutouts",objectName:path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},onError:reject,onSuccess:()=>resolve(),onProgress:(uploaded,total)=>{if(total)status.textContent="Uploading… "+Math.round(uploaded/total*100)+"%"}});
+   upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject);
+  });
+ }
  async function refresh(){
   feed.innerHTML='<div class="empty">Loading family shoutouts…</div>';
-  const {data,error}=await client.from("family_video_shoutouts").select("id,sender_id,title,message,media_path,duration_seconds,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(60);
-  if(error){feed.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return}
-  const members=await client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active");
-  const names=new Map((members.data||[]).map(m=>[m.user_id,m.display_name]));
-  const cards=await Promise.all((data||[]).map(async row=>{
-   let media="";try{const {data:signed,error}=await client.storage.from("family-memories").createSignedUrl(row.media_path,3600);if(error)throw error;media='<video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(signed.signedUrl)+'"></video>'}catch(e){media='<div class="notice error">Video temporarily unavailable.</div>'}
-   const canDelete=row.sender_id===state.user.id||["owner","admin"].includes(String(state.role||"").toLowerCase());
-   return '<article class="shoutout-card" data-shoutout-id="'+esc(row.id)+'"><div class="shoutout-video-wrap">'+media+'</div><div class="shoutout-copy"><div class="eyebrow">'+esc(names.get(row.sender_id)||"Family member")+' · '+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title)+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'<small class="table-note">'+Number(row.duration_seconds)+' seconds</small>'+(canDelete?'<div class="record-actions"><button class="button small danger" type="button" data-delete-shoutout="'+esc(row.id)+'" data-path="'+esc(row.media_path)+'">Delete</button></div>':'')+'</div></article>';
-  }));
-  feed.innerHTML=cards.join("")||'<div class="empty">No shoutouts yet. Share the first hello!</div>';
-  feed.querySelectorAll("[data-delete-shoutout]").forEach(btn=>btn.addEventListener("click",async()=>{
-   if(!confirm("Delete this shoutout and its video?"))return;
-   btn.disabled=true;
-   const {error}=await client.from("family_video_shoutouts").delete().eq("id",btn.dataset.deleteShoutout).eq("family_id",state.family.id);
-   if(error){toast(error.message,true);btn.disabled=false;return}
-   const removed=await client.storage.from("family-memories").remove([btn.dataset.path]);
-   if(removed.error)console.warn("Shoutout video cleanup failed:",removed.error);
-   toast("Shoutout deleted.");await refresh();
-  }));
+  try{
+   const result=await api("list"),rows=result.shoutouts||[];
+   feed.innerHTML=rows.map(row=>{
+    const canModerate=isAdmin&&row.status==="pending";
+    const video=row.media_url?'<video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video>':'<div class="empty">Video preview unavailable.</div>';
+    const statusLabel=row.status==="pending"?"Awaiting review":row.status==="rejected"?"Not approved":"Approved";
+    return '<article class="shoutout-card"><div class="shoutout-video-wrap">'+video+'</div><div class="shoutout-copy"><div class="eyebrow">'+esc(row.sender_name||"Family member")+' · '+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title)+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'<small class="table-note">'+esc(statusLabel)+(row.visibility==="recipient"?" · Private to recipient":" · Family")+'</small>'+(canModerate?'<div class="record-actions"><button class="button small" type="button" data-shoutout-review="'+esc(row.id)+'" data-status="approved">Approve</button><button class="button small danger" type="button" data-shoutout-review="'+esc(row.id)+'" data-status="rejected">Reject</button></div>':'')+(isAdmin?'<div class="record-actions"><button class="button small danger" type="button" data-shoutout-delete="'+esc(row.id)+'">Delete</button></div>':'')+'</div></article>';
+   }).join("")||'<div class="empty">No shoutouts yet. Record the first family hello!</div>';
+   feed.querySelectorAll("[data-shoutout-review]").forEach(btn=>btn.addEventListener("click",async()=>{btn.disabled=true;try{const row=rows.find(x=>x.id===btn.dataset.shoutoutReview);await api("admin_update",{id:btn.dataset.shoutoutReview,status:btn.dataset.status,title:row?.title||"Family shoutout",message:row?.message||""});await refresh()}catch(error){toast(error.message,true);btn.disabled=false}}));
+   feed.querySelectorAll("[data-shoutout-delete]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("Permanently delete this shoutout and its video?"))return;btn.disabled=true;try{await api("admin_delete",{id:btn.dataset.shoutoutDelete});toast("Shoutout deleted.");await refresh()}catch(error){toast(error.message,true);btn.disabled=false}}));
+  }catch(error){feed.innerHTML='<div class="notice error">'+esc(error.message||"Unable to load shoutouts.")+'</div>'}
  }
  $("#shoutout-refresh").addEventListener("click",refresh);
- form.addEventListener("submit",async e=>{
-  e.preventDefault();const title=$("#shoutout-title").value.trim(),message=$("#shoutout-message").value.trim(),file=selectedFile;
-  if(!title||!file){status.textContent="Add a title and choose a video.";status.className="table-note error";return}
-  if(file.size>maxBytes){status.textContent="This video is larger than 25 MB.";status.className="table-note error";return}
-  const submit=form.querySelector('[type="submit"]');submit.disabled=true;status.textContent="Checking video…";status.className="table-note";
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const title=$("#shoutout-title").value.trim(),message=$("#shoutout-message").value.trim();
+  const file=fileInput.files?.[0]||selectedFile;
+  if(!title||!file){status.textContent="Add a title and record or choose a video.";status.className="table-note error";return}
+  if(file.size>maxBytes){status.textContent="This video is larger than 100 MB.";status.className="table-note error";return}
+  const submit=$("#shoutout-submit");submit.disabled=true;status.textContent="Checking your video…";status.className="table-note";
   try{
    const probe=document.createElement("video"),probeUrl=URL.createObjectURL(file);
-   const duration=await new Promise((resolve,reject)=>{probe.preload="metadata";probe.onloadedmetadata=()=>resolve(probe.duration);probe.onerror=()=>reject(new Error("The selected video could not be read."));probe.src=probeUrl});
+   const duration=await new Promise((resolve,reject)=>{probe.preload="metadata";probe.onloadedmetadata=()=>resolve(probe.duration);probe.onerror=()=>reject(new Error("This video could not be read by the browser."));probe.src=probeUrl});
    URL.revokeObjectURL(probeUrl);
    if(!Number.isFinite(duration)||duration<=0||duration>maxDuration)throw new Error("Shoutout videos must be 30 seconds or less.");
-   const ext=file.type==="video/webm"?"webm":file.type==="video/quicktime"?"mov":"mp4";
-   const path=state.family.id+"/"+state.user.id+"/shoutouts/"+crypto.randomUUID()+"."+ext;
-   status.textContent="Uploading your video…";
-   const {error:uploadError}=await client.storage.from("family-memories").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
-   if(uploadError)throw uploadError;
-   const {error:insertError}=await client.from("family_video_shoutouts").insert({family_id:state.family.id,sender_id:state.user.id,title,message,media_path:path,duration_seconds:Math.ceil(duration),file_size_bytes:file.size,mime_type:file.type});
-   if(insertError){await client.storage.from("family-memories").remove([path]);throw insertError}
-   form.reset();selectedFile=null;clearPreview();status.textContent="Your shoutout is now in the family feed.";status.className="table-note success";toast("Shoutout shared with the family.");await refresh();
-  }catch(err){status.textContent=err.message||"Unable to upload shoutout.";status.className="table-note error";toast(status.textContent,true)}
+   const recipientValue=recipient.value,visibility=recipientValue==="__family__"?"family":"recipient",recipientMemberId=recipientValue==="__family__"?state.member.id:recipientValue;
+   const ext=file.type==="video/mp4"?"mp4":file.type==="video/quicktime"?"mov":"webm";
+   status.textContent="Preparing a secure upload…";
+   const created=await api("create_upload",{format:"video",title,message,recipientMemberId,visibility,fileName:file.name||("family-shoutout."+ext),mimeType:file.type||"video/webm",fileSize:file.size});
+   status.textContent="Uploading to your private family shoutouts folder…";
+   await uploadTus(created.path,created.token,file);
+   status.textContent="Finishing upload…";await api("finalize_upload",{id:created.id});
+   form.reset();clearRecordedPreview();timeLabel.textContent="00:00 / 00:30";cameraStatus.textContent="Your shoutout was uploaded and is awaiting family review.";cameraStatus.className="table-note success";toast("Video saved to the family shoutouts bucket.");await refresh();
+  }catch(error){status.textContent=error.message||"Unable to upload this shoutout.";status.className="table-note error";toast(status.textContent,true)}
   finally{submit.disabled=false}
  });
  await refresh();
+ window.addEventListener("pagehide",cleanup,{once:true});
 }
 
 async function renderAdminPanel(){
