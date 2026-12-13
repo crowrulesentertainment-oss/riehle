@@ -101,7 +101,7 @@ if($("#member-name"))$("#member-name").textContent=state.member.display_name;
 if($("#family-name"))$("#family-name").textContent=state.family.name;
 if($("#family-switcher"))renderFamilySwitcher();
 
-if(document.body.dataset.module){const allowedModules=["chores","planner","journal","admin"];if(!allowedModules.includes(document.body.dataset.module)){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}if(document.body.dataset.module==="admin"){if(!["owner","admin"].includes(String(state.role||"").toLowerCase())){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}await renderAdminPanel()}else loadModulePage(document.body.dataset.module)}
+if(document.body.dataset.module){const allowedModules=["chores","planner","journal","shoutouts","admin"];if(!allowedModules.includes(document.body.dataset.module)){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}if(document.body.dataset.module==="admin"){if(!["owner","admin"].includes(String(state.role||"").toLowerCase())){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}await renderAdminPanel()}else loadModulePage(document.body.dataset.module)}
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
 if($("#save-family-name"))$("#save-family-name").addEventListener("click",saveFamilyName);
