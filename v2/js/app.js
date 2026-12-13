@@ -463,11 +463,19 @@ async function renderVideoShoutouts(){
   const video=document.createElement("video");video.src=objectUrl;video.controls=true;video.playsInline=true;video.className="shoutout-preview-video";preview.innerHTML="";preview.append(video);
   $("#shoutout-file-name").textContent=file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB";
  });
- const membersResult=await client.from("family_members").select("id,display_name").eq("family_id",state.family.id).eq("status","active").order("display_name");
- if(membersResult.error)throw membersResult.error;
+ let membersResult={data:[],error:null};
+ try{
+  membersResult=await client.from("family_members").select("id,display_name").eq("family_id",state.family.id).eq("status","active").order("display_name");
+  if(membersResult.error)throw membersResult.error;
+ }catch(memberLoadError){
+  console.warn("Shoutout recipient list unavailable; keeping the recorder usable:",memberLoadError);
+  cameraStatus.textContent="The camera recorder is ready. The recipient list could not load; you can still record and share with yourself.";
+  cameraStatus.className="table-note";
+ }
  const recipient=$("#shoutout-recipient");
- recipient.innerHTML='<option value="__family__">Everyone in the family</option>'+(membersResult.data||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.display_name)+'</option>').join("");
- const currentMember=(membersResult.data||[]).find(m=>m.id===state.member.id);
+ const recipientRows=membersResult.data||[];
+ recipient.innerHTML='<option value="__family__">Everyone in the family</option>'+(recipientRows.length?recipientRows.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.display_name)+'</option>').join(""):'<option value="'+esc(state.member.id)+'">'+esc(state.member.display_name||"Myself")+'</option>');
+ const currentMember=recipientRows.find(m=>m.id===state.member.id);
  if(currentMember)recipient.value="__family__";
  async function uploadTus(path,token,file){
   const tus=await loadTusLibrary();
