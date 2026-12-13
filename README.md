@@ -167,3 +167,8 @@ Adds multigenerational ancestor profiles with dates, places, generation/branch l
 ## Household planner improvements
 
 The daily chore board uses date-specific completion rows in `family_chore_completions`; checking a task records who completed it and when, and unchecking removes that day's completion without deleting the chore. The weekly dinner planner stores the cook in `family_meal_plans.cook_user_id`, linked to an active family member. Tacoma weather uses Open-Meteo with Fahrenheit temperatures, mph wind, timeout handling and a manual retry. The heritage tree visualizes parent/child generations and spouse pairs from the existing `family_ancestors` and `family_ancestor_relationships` tables; relationships are explicitly entered and are not inferred from names.
+
+
+## Phase 29 — Private Family Video Shoutouts
+
+Adds a family-only short-video feed for greetings, birthday wishes, congratulations and everyday updates. Active family members can upload MP4, WebM or MOV videos up to 30 seconds and 25 MB, add a title and optional short message, and watch videos using time-limited signed URLs. Media is stored in the existing private `family-memories` bucket under family/member-scoped paths. Row Level Security limits feed visibility to active family members; creators can delete their own posts and family owners/admins can moderate posts. Browser camera capture depends on device support; file selection is available on supported devices.
