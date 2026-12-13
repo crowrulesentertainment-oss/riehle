@@ -17,3 +17,6 @@ create policy "Active family members view video shoutouts" on public.family_vide
 create policy "Members publish their own video shoutouts" on public.family_video_shoutouts for insert to authenticated with check (sender_id = (select auth.uid()) and private.is_family_member(family_id) and exists (select 1 from public.family_members m where m.family_id = family_video_shoutouts.family_id and m.user_id = (select auth.uid()) and m.status = 'active'));
 create policy "Authors and family admins delete video shoutouts" on public.family_video_shoutouts for delete to authenticated using (private.is_family_member(family_id) and (sender_id = (select auth.uid()) or private.has_family_role(family_id, array['owner','admin']::text[])));
 create index if not exists family_video_shoutouts_feed_idx on public.family_video_shoutouts(family_id, created_at desc);
+
+-- Uploaders can remove their own shoutout videos; existing family admin policy remains intact.
+create policy "Members delete own shoutout videos" on storage.objects for delete to authenticated using (bucket_id = 'family-memories' and (storage.foldername(name))[3] = 'shoutouts' and (storage.foldername(name))[2] = (select auth.uid())::text and private.is_family_member(((storage.foldername(name))[1])::uuid));
