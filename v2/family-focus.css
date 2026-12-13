@@ -95,3 +95,16 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 /* Family short video shoutouts */
 .shoutout-intro{margin-bottom:18px}.shoutout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}.shoutout-card{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--panel);min-width:0}.shoutout-video-wrap{background:#05080b;aspect-ratio:16/9}.shoutout-video{display:block;width:100%;height:100%;max-height:380px;object-fit:contain}.shoutout-copy{padding:15px}.shoutout-copy h3{margin:7px 0;font:600 19px 'Playfair Display',serif}.shoutout-copy p{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.shoutout-preview{max-width:420px}.shoutout-preview-video{display:block;width:100%;max-height:260px;border-radius:12px;background:#05080b;margin:8px 0}.shoutout-card .record-actions{margin-top:10px}
 @media(max-width:720px){.shoutout-grid{grid-template-columns:1fr}}
+
+
+/* Mobile and webcam shoutout recorder */
+.shoutout-camera-stage{position:relative;max-width:760px;aspect-ratio:16/9;background:#05080b;border:1px solid var(--focus-line);border-radius:14px;overflow:hidden;margin:12px 0}
+.shoutout-camera-stage video{display:block;width:100%;height:100%;object-fit:contain;background:#05080b}
+.shoutout-camera-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#f3f1ec;padding:20px}
+.shoutout-camera-placeholder span{font-size:42px;color:var(--focus-gold)}
+.shoutout-camera-placeholder small{color:var(--focus-muted)}
+.shoutout-recorder-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
+.shoutout-recorder-controls .status{font-variant-numeric:tabular-nums}
+.shoutout-recorder .shoutout-preview{max-width:760px}
+.shoutout-recorder .shoutout-preview-video{max-height:420px;width:100%;background:#05080b;border-radius:12px}
+@media(max-width:600px){.shoutout-recorder-controls{display:grid;grid-template-columns:1fr 1fr}.shoutout-recorder-controls .status{grid-column:1/-1}.shoutout-camera-stage{width:100%;aspect-ratio:3/4}.shoutout-camera-stage video{object-fit:cover}}
