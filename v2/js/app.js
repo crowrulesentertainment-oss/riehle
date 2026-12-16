@@ -424,8 +424,22 @@ async function renderVideoShoutouts(){
   let path=null,objectUploaded=false;
   try{
    const probe=document.createElement("video"),probeUrl=URL.createObjectURL(file);
-   const duration=await new Promise((resolve,reject)=>{probe.preload="metadata";probe.onloadedmetadata=()=>resolve(probe.duration);probe.onerror=()=>reject(new Error("This video could not be read by the browser."));probe.src=probeUrl});URL.revokeObjectURL(probeUrl);
-   if(!Number.isFinite(duration)||duration<=0||duration>maxDuration)throw new Error("Shoutout videos must be 2 minutes or less.");
+   let duration;
+   try{
+    duration=await new Promise((resolve,reject)=>{
+     let settled=false;
+     const finish=(value)=>{if(settled)return;settled=true;clearTimeout(timer);probe.onloadedmetadata=null;probe.ondurationchange=null;probe.onerror=null;resolve(value)};
+     const timer=setTimeout(()=>reject(new Error("The browser could not determine this video's length. Please try exporting it as MP4 or choose another video.")),12000);
+     const readDuration=()=>{
+      if(Number.isFinite(probe.duration)&&probe.duration>0){finish(probe.duration);return}
+      try{if(probe.seekable?.length){const end=probe.seekable.end(probe.seekable.length-1);if(Number.isFinite(end)&&end>0){finish(end);return}}}catch(_){}
+     };
+     probe.preload="metadata";probe.onloadedmetadata=()=>{readDuration();if(!settled&&!Number.isFinite(probe.duration)){try{probe.currentTime=Number.MAX_SAFE_INTEGER}catch(_){}}};probe.ondurationchange=readDuration;probe.onerror=()=>{if(!settled){settled=true;clearTimeout(timer);reject(new Error("This video could not be read by the browser."))}};probe.src=probeUrl;probe.load();
+    });
+   }finally{URL.revokeObjectURL(probeUrl);probe.removeAttribute("src");probe.load()}
+   // MediaRecorder can add a tiny container-timestamp overrun to an exact two-minute clip.
+   if(!Number.isFinite(duration)||duration<=0||duration>maxDuration+1)throw new Error("Shoutout videos must be 2 minutes or less. This video is "+(Number.isFinite(duration)?Math.ceil(duration)+" seconds":"an unreadable length")+".");
+   duration=Math.min(maxDuration,duration);
    const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;const token=sessionData.session?.access_token;if(!token)throw new Error("Your family session expired. Please sign in again.");
    const ext=file.type==="video/mp4"?"mp4":file.type==="video/quicktime"?"mov":"webm";
    path=state.family.id+"/"+state.user.id+"/"+crypto.randomUUID()+"."+ext;
