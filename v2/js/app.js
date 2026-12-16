@@ -49,7 +49,7 @@ async function familyMediaRequest(action,payload={}){
  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-media",{
   method:"POST",
   headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+accessToken},
-  body:JSON.stringify({action,familyId:state.family.id,...payload})
+  body:JSON.stringify({action,family_id:state.family.id,...payload})
  });
  let result={};try{result=await response.json()}catch(_){}
  if(!response.ok||result.error)throw new Error(result.error||"The family media service could not complete this request.");
@@ -125,7 +125,7 @@ async function loadHomeShoutouts(){
  try{
   const {data:rows,error}=await client.from("family_video_shoutouts").select("id,title,message,media_path,created_at,status").eq("family_id",state.family.id).eq("status","approved").order("created_at",{ascending:false}).limit(4);
   if(error)throw error;
-  const cards=await Promise.all((rows||[]).map(async row=>{const {data,error}=await client.storage.from("family-shoutouts").createSignedUrl(row.media_path,3600);if(error)throw error;return {...row,media_url:data.signedUrl}}));
+  const cards=await Promise.all((rows||[]).map(async row=>({...row,media_url:await familyMediaUrl(row.media_path,"family-shoutouts")})));
   host.innerHTML=cards.map(row=>'<article class="shoutout-card"><div class="shoutout-video-wrap"><video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video></div><div class="shoutout-copy"><div class="eyebrow">'+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title||"Family shoutout")+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'</div></article>').join("")||'<div class="empty">No approved family videos yet. Record a hello or celebration and it will appear here after review.</div>';
  }catch(error){host.innerHTML='<div class="notice error">'+esc(error.message||"Family videos are temporarily unavailable.")+'</div>'}
 }
@@ -407,10 +407,10 @@ async function renderVideoShoutouts(){
   try{
    const {data:rows,error}=await client.from("family_video_shoutouts").select("id,family_id,sender_id,title,message,media_path,duration_seconds,file_size_bytes,mime_type,status,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(60);
    if(error)throw error;
-   const cards=await Promise.all((rows||[]).map(async row=>{let mediaUrl="";try{const signed=await client.storage.from(bucket).createSignedUrl(row.media_path,3600);if(signed.error)throw signed.error;mediaUrl=signed.data.signedUrl}catch(e){console.warn("Could not sign shoutout video",row.id,e)}return {...row,media_url:mediaUrl}}));
+   const cards=await Promise.all((rows||[]).map(async row=>{let mediaUrl="";try{mediaUrl=await familyMediaUrl(row.media_path,bucket)}catch(e){console.warn("Could not sign shoutout video",row.id,e)}return {...row,media_url:mediaUrl}}));
    feed.innerHTML=cards.map(row=>{const canModerate=isAdmin&&row.status==="pending";const video=row.media_url?'<video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video>':'<div class="empty">Video preview unavailable.</div>';const label=row.status==="pending"?"Awaiting review":row.status==="rejected"?"Not approved":"Approved";return '<article class="shoutout-card"><div class="shoutout-video-wrap">'+video+'</div><div class="shoutout-copy"><div class="eyebrow">'+esc(state.member.display_name||"Family member")+' · '+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title)+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'<small class="table-note">'+esc(label)+'</small>'+(canModerate?'<div class="record-actions"><button class="button small" type="button" data-shoutout-review="'+esc(row.id)+'" data-status="approved">Approve</button><button class="button small danger" type="button" data-shoutout-review="'+esc(row.id)+'" data-status="rejected">Reject</button></div>':'')+((isAdmin||row.sender_id===state.user.id)?'<div class="record-actions"><button class="button small danger" type="button" data-shoutout-delete="'+esc(row.id)+'">Delete</button></div>':'')+'</div></article>'}).join("")||'<div class="empty">No shoutouts yet. Record the first family hello!</div>';
    feed.querySelectorAll("[data-shoutout-review]").forEach(btn=>btn.addEventListener("click",async()=>{btn.disabled=true;try{const {error}=await client.from("family_video_shoutouts").update({status:btn.dataset.status}).eq("id",btn.dataset.shoutoutReview).eq("family_id",state.family.id);if(error)throw error;toast(btn.dataset.status==="approved"?"Shoutout approved.":"Shoutout rejected.");await refresh()}catch(e){toast(e.message,true);btn.disabled=false}}));
-   feed.querySelectorAll("[data-shoutout-delete]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("Permanently delete this shoutout and its video?"))return;btn.disabled=true;try{const row=cards.find(x=>x.id===btn.dataset.shoutoutDelete);const {error}=await client.from("family_video_shoutouts").delete().eq("id",btn.dataset.shoutoutDelete).eq("family_id",state.family.id);if(error)throw error;const removed=await client.storage.from(bucket).remove([row.media_path]);if(removed.error)console.warn("Video object cleanup needs admin attention:",removed.error);toast("Shoutout deleted.");await refresh()}catch(e){toast(e.message,true);btn.disabled=false}}));
+   feed.querySelectorAll("[data-shoutout-delete]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("Permanently delete this shoutout and its video?"))return;btn.disabled=true;try{const row=cards.find(x=>x.id===btn.dataset.shoutoutDelete);const {error}=await client.from("family_video_shoutouts").delete().eq("id",btn.dataset.shoutoutDelete).eq("family_id",state.family.id);if(error)throw error;try{await removeFamilyMediaPath(row.media_path,bucket)}catch(cleanupError){console.warn("Video object cleanup needs admin attention:",cleanupError)}toast("Shoutout deleted.");await refresh()}catch(e){toast(e.message,true);btn.disabled=false}}));
   }catch(error){feed.innerHTML='<div class="notice error">'+esc(error.message||"Unable to load shoutouts.")+'</div>'}
  };
  $("#shoutout-refresh").addEventListener("click",refresh);
@@ -442,15 +442,17 @@ async function renderVideoShoutouts(){
    duration=Math.min(maxDuration,duration);
    const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;const token=sessionData.session?.access_token;if(!token)throw new Error("Your family session expired. Please sign in again.");
    const ext=file.type==="video/mp4"?"mp4":file.type==="video/quicktime"?"mov":"webm";
-   path=state.family.id+"/"+state.user.id+"/"+crypto.randomUUID()+"."+ext;
-   status.textContent="Uploading securely… 0%";
-   const tus=await loadTusLibrary();
-   await new Promise((resolve,reject)=>{const upload=new tus.Upload(file,{endpoint:cfg.supabaseUrl.replace(".supabase.co",".storage.supabase.co")+"/storage/v1/upload/resumable",retryDelays:[0,3000,5000,10000,20000],headers:{Authorization:"Bearer "+token,apikey:cfg.supabasePublishableKey},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,metadata:{bucketName:bucket,objectName:path,contentType:file.type,cacheControl:"3600"},onError:reject,onProgress:(uploaded,total)=>{if(total)status.textContent="Uploading securely… "+Math.round(uploaded/total*100)+"%"},onSuccess:resolve});upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject)});
+   status.textContent="Preparing secure CrowRules storage…";
+   const uploadTicket=await familyMediaRequest("create-upload",{family_id:state.family.id,filename:file.name||("family-shoutout."+ext),content_type:file.type});
+   if(!uploadTicket?.path||!uploadTicket?.token)throw new Error("The secure CrowRules upload could not be prepared.");
+   path=uploadTicket.path;
+   status.textContent="Uploading to CrowRules Entertainment… 0%";
+   await uploadCrowRulesFile(path,uploadTicket.token,file);
    objectUploaded=true;status.textContent="Saving shoutout details…";
    const {error:insertError}=await client.from("family_video_shoutouts").insert({family_id:state.family.id,sender_id:state.user.id,title,message,media_path:path,duration_seconds:Math.max(1,Math.ceil(duration)),file_size_bytes:file.size,mime_type:file.type,status:"pending"});
    if(insertError)throw insertError;
    form.reset();clearRecordedPreview();timeLabel.textContent="00:00 / 02:00";cameraStatus.textContent="Your shoutout was uploaded and is awaiting family review.";cameraStatus.className="table-note success";status.textContent="Upload complete. Your shoutout is awaiting family review.";status.className="table-note success";toast("Video saved to the private family archive.");await refresh();
-  }catch(error){if(objectUploaded&&path){const cleanupResult=await client.storage.from(bucket).remove([path]);if(cleanupResult.error)console.warn("Could not clean up incomplete shoutout object:",cleanupResult.error)}status.textContent=error.message||"Unable to upload this shoutout.";status.className="table-note error";toast(status.textContent,true)}
+  }catch(error){if(objectUploaded&&path){try{await removeFamilyMediaPath(path,bucket)}catch(cleanupError){console.warn("Could not clean up incomplete shoutout object:",cleanupError)}}status.textContent=error.message||"Unable to upload this shoutout.";status.className="table-note error";toast(status.textContent,true)}
   finally{submit.disabled=false}
  });
  await refresh();window.addEventListener("pagehide",cleanup,{once:true});
