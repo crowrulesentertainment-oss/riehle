@@ -19,25 +19,29 @@ function loadTusLibrary(){
  });
  return tusLibraryPromise;
 }
-async function uploadCrowRulesFile(path,token,file){
- const tus=await loadTusLibrary();
+async function uploadCrowRulesFile(path,token,file,onProgress){
+ const encodedPath=path.split("/").map(part=>encodeURIComponent(part)).join("/");
+ const endpoint="https://cevylpnoexugwgygvtgu.storage.supabase.co/storage/v1/object/upload/sign/riehle-family-media/"+encodedPath+"?token="+encodeURIComponent(token);
  return new Promise((resolve,reject)=>{
-  const upload=new tus.Upload(file,{
-   endpoint:"https://cevylpnoexugwgygvtgu.storage.supabase.co/storage/v1/upload/resumable",
-   retryDelays:[0,3000,5000,10000,20000],
-   headers:{"x-signature":token,"apikey":CROW_RULES_MEDIA_KEY},
-   uploadDataDuringCreation:true,
-   removeFingerprintOnSuccess:true,
-   chunkSize:6*1024*1024,
-   metadata:{bucketName:"riehle-family-media",objectName:path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},
-   onError:error=>reject(error),
-   onSuccess:()=>resolve({url:upload.url}),
-   onProgress:(uploaded,total)=>{if(total)console.debug("Family media upload:",Math.round(uploaded/total*100)+"%")}
-  });
-  upload.findPreviousUploads().then(previous=>{
-   if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
-   upload.start();
-  }).catch(reject);
+  const body=new FormData();
+  body.append("cacheControl","3600");
+  body.append("",file,file.name||"family-shoutout");
+  const request=new XMLHttpRequest();
+  request.open("PUT",endpoint,true);
+  request.setRequestHeader("apikey",CROW_RULES_MEDIA_KEY);
+  request.setRequestHeader("x-upsert","false");
+  request.upload.onprogress=event=>{
+   if(event.lengthComputable&&typeof onProgress==="function")onProgress(event.loaded,event.total);
+  };
+  request.onload=()=>{
+   if(request.status>=200&&request.status<300){resolve({status:request.status});return}
+   let detail=request.responseText||"";
+   try{const parsed=JSON.parse(detail);detail=parsed.message||parsed.error||detail}catch(_){}
+   reject(new Error("CrowRules Storage upload failed ("+request.status+"): "+detail));
+  };
+  request.onerror=()=>reject(new Error("Network error while uploading the video to CrowRules Storage."));
+  request.onabort=()=>reject(new Error("The video upload was cancelled."));
+  request.send(body);
  });
 }
 
@@ -447,7 +451,7 @@ async function renderVideoShoutouts(){
    if(!uploadTicket?.path||!uploadTicket?.token)throw new Error("The secure CrowRules upload could not be prepared.");
    path=uploadTicket.path;
    status.textContent="Uploading to CrowRules Entertainment… 0%";
-   await uploadCrowRulesFile(path,uploadTicket.token,file);
+   await uploadCrowRulesFile(path,uploadTicket.token,file,(uploaded,total)=>{if(total)status.textContent="Uploading to CrowRules Entertainment… "+Math.round(uploaded/total*100)+"%"});
    objectUploaded=true;status.textContent="Saving shoutout details…";
    const {error:insertError}=await client.from("family_video_shoutouts").insert({family_id:state.family.id,sender_id:state.user.id,title,message,media_path:path,duration_seconds:Math.max(1,Math.ceil(duration)),file_size_bytes:file.size,mime_type:file.type,status:"pending"});
    if(insertError)throw insertError;
