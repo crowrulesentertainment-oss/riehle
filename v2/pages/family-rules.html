@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151b">
+<meta name="description" content="The Riehle Family Code: shared values, house rules, privacy and safety guidelines.">
+<title>Riehle Family | Family Code & Rules</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/riehle-favicon.svg">
+<link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../family-focus.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
+<script src="../../config.js"></script><script defer src="../js/modules.js"></script><script defer src="../js/app.js?v=20261215-13"></script>
+<style>
+.rules-intro{padding:clamp(26px,5vw,54px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(115deg,#101b17f2,#101b17c9),var(--hero) center/cover;margin:28px 0 22px;box-shadow:var(--shadow)}
+.rules-intro h1{font:600 clamp(36px,5vw,58px)/1.08 'Playfair Display',serif;margin:10px 0}.rules-intro h1 em{color:var(--gold);font-style:normal}.rules-intro p{color:var(--muted);max-width:780px;font-size:16px}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 28px}
+.rule-card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:22px;backdrop-filter:blur(12px)}
+.rule-card .rule-number{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;color:var(--gold);font-weight:800;margin-bottom:10px}
+.rule-card h2{font:600 23px 'Playfair Display',serif;margin:0 0 8px}.rule-card p{color:var(--muted);margin:0 0 10px}.rule-card ul{padding-left:19px;margin:0;color:var(--ink)}.rule-card li{padding:4px 0}
+.rules-promise{border:1px solid var(--line);border-radius:18px;padding:24px;background:linear-gradient(135deg,#263426aa,#111a16ee);margin:24px 0 40px}
+.rules-promise h2{font:600 27px 'Playfair Display',serif;margin:0 0 8px}.rules-promise p{color:var(--muted);margin:0}
+@media(max-width:760px){.rules-grid{grid-template-columns:1fr}.rules-intro{margin-top:18px}}
+</style>
+</head>
+<body class="focus-hub focus-module" data-protected="true">
+<header class="topbar"><div class="shell topbar-inner">
+<a class="brand" href="../hub.html"><img src="../../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER · FAMILY CONNECTION</small></span></a>
+<div class="top-actions"><span class="status" id="family-name">Private family space</span><span class="status" id="member-name"></span><select id="theme-select" class="theme-select" aria-label="Choose family theme"><option value="auto">Automatic seasonal</option><option value="pnw">Pacific Northwest</option><option value="tacoma">Futuristic Tacoma</option><option value="raven">Cinematic Ravens</option></select><button class="button small" id="sign-out" type="button">Sign out</button></div>
+</div></header>
+<nav class="site-nav focus-nav" aria-label="Main navigation"><div class="shell site-nav-inner">
+<a href="../hub.html">⌂ Home</a><a href="./chores.html">✓ Chores</a><a href="./planner.html">◷ Planner</a><a href="./journal.html">✎ Journal</a><a href="./shoutouts.html">▶ Shoutouts</a><a href="./family-rules.html" class="active" aria-current="page">⚖ Family Code</a>
+</div></nav>
+<main class="shell focus-module-main">
+<section class="rules-intro"><div class="focus-kicker">OUR HOME · OUR VALUES · OUR PROMISE</div><h1>The Riehle Family<br><em>Code & Rules</em></h1><p>Our family is a team. These shared expectations help everyone feel respected, safe, included and appreciated. We lead with kindness, communicate honestly and work together.</p><div class="focus-motto">STRONGER TOGETHER · ALWAYS FAMILY</div></section>
+<div class="focus-section-heading"><div><div class="focus-kicker">THE WAY WE TREAT EACH OTHER</div><h2>Our family code</h2></div><p>These guidelines apply to everyone in the family, online and at home. Adults are responsible for setting a good example.</p></div>
+<section class="rules-grid" aria-label="Family rules">
+<article class="rule-card"><span class="rule-number">01</span><h2>Respect comes first</h2><p>Every person deserves to be treated with dignity.</p><ul><li>Speak to one another without insults, threats or name-calling.</li><li>Listen when someone is talking; disagree without being cruel.</li><li>Respect personal space, belongings, boundaries and differences.</li><li>No bullying, intimidation, harassment or deliberate humiliation.</li></ul></article>
+<article class="rule-card"><span class="rule-number">02</span><h2>Communicate honestly</h2><p>Problems are easier to solve when we talk about them.</p><ul><li>Tell the truth and take responsibility for mistakes.</li><li>Ask for help when something feels difficult or unfair.</li><li>Use calm words; take a break when emotions run high.</li><li>Apologize sincerely and make a reasonable effort to repair harm.</li></ul></article>
+<article class="rule-card"><span class="rule-number">03</span><h2>Everyone contributes</h2><p>Our home works best when the work is shared fairly.</p><ul><li>Complete chores and agreed responsibilities to the best of your ability.</li><li>Ask before changing another person's task or belongings.</li><li>Keep shared spaces reasonably clean and safe.</li><li>Offer help when someone is overwhelmed; ask for help when you need it.</li></ul></article>
+<article class="rule-card"><span class="rule-number">04</span><h2>Privacy matters</h2><p>Trust means respecting what belongs to someone else.</p><ul><li>Knock and wait before entering a private room when practical.</li><li>Do not read another person's journal, messages or personal files without permission.</li><li>Do not share passwords, private conversations or personal information.</li><li>Ask before borrowing, posting or sharing someone else's property or image.</li></ul></article>
+<article class="rule-card"><span class="rule-number">05</span><h2>Use technology responsibly</h2><p>Our digital family space should be safe and welcoming.</p><ul><li>Use your own account; never sign in as another family member.</li><li>Keep passwords private and sign out on shared or public devices.</li><li>Post kind, appropriate content in family spaces.</li><li>Never upload or share a photo or video of someone without their permission.</li><li>Tell a trusted family adult if something online makes you uncomfortable.</li></ul></article>
+<article class="rule-card"><span class="rule-number">06</span><h2>Keep each other safe</h2><p>Safety is more important than winning an argument or finishing a task.</p><ul><li>No physical violence, threats, dangerous pranks or unsafe handling of items.</li><li>Follow reasonable household safety instructions.</li><li>Do not pressure anyone to do something that feels unsafe.</li><li>If someone is in immediate danger, get help from a trusted adult or emergency services.</li></ul></article>
+<article class="rule-card"><span class="rule-number">07</span><h2>Be fair with money and rewards</h2><p>Family rewards should be clear, consistent and earned fairly.</p><ul><li>Agree on expectations before a reward or payout is earned.</li><li>Keep chore completion and reward records honest.</li><li>Ask before using money or items that belong to someone else.</li><li>Discuss disagreements respectfully; no one should use money to threaten or control another person.</li></ul></article>
+<article class="rule-card"><span class="rule-number">08</span><h2>Celebrate and include</h2><p>Every family member matters, and small moments count.</p><ul><li>Celebrate effort, progress, birthdays and milestones.</li><li>Make room for different interests, abilities, needs and opinions.</li><li>Do not exclude someone to punish, embarrass or control them.</li><li>Show appreciation and notice the good things others do.</li></ul></article>
+</section>
+<section class="rules-promise"><div class="focus-kicker">WHEN SOMETHING GOES WRONG</div><h2>We solve problems as a family.</h2><p>When a rule is broken, the first goal is safety and understanding. We listen to everyone involved, explain what needs to change, and choose a fair, proportionate way to repair the situation. Consequences should be clear and respectful—not frightening, humiliating or harmful. Anyone who feels unsafe can ask a trusted adult for help.</p></section>
+<section class="rules-promise"><div class="focus-kicker">OUR SHARED PROMISE</div><h2>Stronger together.</h2><p>We will try to be kind, honest, responsible and patient. We will respect each other's privacy, make space for one another and keep learning as a family. No one has to be perfect; everyone is expected to try.</p></section>
+</main>
+<footer class="footer"><div class="shell">Riehle Family · Stronger Together · <a href="../hub.html">Family Home</a></div></footer>
+<nav class="mobile-nav focus-mobile-nav"><a href="../hub.html"><span>⌂</span>Home</a><a href="./chores.html"><span>✓</span>Chores</a><a href="./planner.html"><span>◷</span>Planner</a><a href="./journal.html"><span>✎</span>Journal</a><a href="./shoutouts.html"><span>▶</span>Shoutouts</a></nav>
+<div id="toast" class="toast hidden" role="status"></div>
+</body></html>
