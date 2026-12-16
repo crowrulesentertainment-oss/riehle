@@ -26,7 +26,13 @@ async function uploadCrowRulesFile(path,token,file,onProgress){
    endpoint:"https://cevylpnoexugwgygvtgu.storage.supabase.co/storage/v1/upload/resumable",
    retryDelays:[0,3000,5000,10000,20000],
    headers:{"x-signature":token,"apikey":CROW_RULES_MEDIA_KEY},
-   uploadDataDuringCreation:true,
+   // Signed resumable uploads must carry the signature on the initial POST and every follow-up request.
+   onBeforeRequest:req=>{
+    req.setHeader("x-signature",token);
+    req.setHeader("apikey",CROW_RULES_MEDIA_KEY);
+   },
+   // Start a fresh upload URL for this unique object path; tus retries remain resumable in-session.
+   uploadDataDuringCreation:false,
    removeFingerprintOnSuccess:true,
    chunkSize:6*1024*1024,
    metadata:{bucketName:"riehle-family-media",objectName:path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},
@@ -34,10 +40,7 @@ async function uploadCrowRulesFile(path,token,file,onProgress){
    onSuccess:()=>resolve({url:upload.url}),
    onProgress:(uploaded,total)=>{if(total&&typeof onProgress==="function")onProgress(uploaded,total)}
   });
-  upload.findPreviousUploads().then(previous=>{
-   if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
-   upload.start();
-  }).catch(reject);
+  upload.start();
  });
 }
 
@@ -353,7 +356,7 @@ form.addEventListener("submit",async e=>{
 e.preventDefault();const fd=new FormData(form),payload={family_id:state.family.id},uploaded=[];
 try{
 for(const field of feature.fields||[]){
-if(field.type==="file"){const file=fd.get(field.name);if(!file||!file.size)continue;if(field.maxBytes&&file.size>field.maxBytes)throw new Error("The selected file is too large.");const signed=await familyMediaRequest("create-upload",{family_id:state.family.id,filename:file.name,content_type:file.type||"application/octet-stream"});const path=signed.path;if(file.size>50_000_000_000)throw new Error("Files must be 50 GB or smaller.");await uploadCrowRulesFile(path,signed.token,file);uploaded.push({bucket:"riehle-family-media",path,central:true});payload[field.storageField||field.name]=path;if(field.fileNameField)payload[field.fileNameField]=file.name;if(field.mimeField)payload[field.mimeField]=file.type;if(field.sizeField)payload[field.sizeField]=file.size;continue}
+if(field.type==="file"){const file=fd.get(field.name);if(!file||!file.size)continue;if(field.maxBytes&&file.size>field.maxBytes)throw new Error("The selected file is too large.");const signed=await familyMediaRequest("create-upload",{family_id:state.family.id,filename:file.name,content_type:file.type||"application/octet-stream"});const path=signed.path;const maxBytes=Number(signed.maxBytes)||5*1024*1024*1024;if(file.size>maxBytes)throw new Error("Videos must be 5 GB or smaller.");await uploadCrowRulesFile(path,signed.token,file);uploaded.push({bucket:"riehle-family-media",path,central:true});payload[field.storageField||field.name]=path;if(field.fileNameField)payload[field.fileNameField]=file.name;if(field.mimeField)payload[field.mimeField]=file.type;if(field.sizeField)payload[field.sizeField]=file.size;continue}
 if(field.type==="checkbox"){payload[field.name]=fd.has(field.name);continue}
 let value=fd.get(field.name);if(value===null||value==="")continue;if(field.type==="datetime-local")value=new Date(value).toISOString();if(field.type==="number")value=Number(value);payload[field.name]=value;
 }
