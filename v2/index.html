@@ -3,11 +3,21 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10151b">
-<meta name="description" content="A private family space for chores, daily planning, personal journals and family life.">
+<meta name="description" content="A private family space for chores, daily planning, journals, rewards, family memories and more.">
 <title>Riehle Family | Stronger Together</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="../assets/riehle-favicon.svg"><link rel="apple-touch-icon" href="../assets/riehle-favicon.svg"></head>
+<link rel="icon" type="image/svg+xml" href="../assets/riehle-favicon.svg"><link rel="apple-touch-icon" href="../assets/riehle-favicon.svg">
+<style>
+.home-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+.home-link-card{display:flex;flex-direction:column;gap:9px;min-height:150px;padding:22px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+.home-link-card:hover{transform:translateY(-3px);border-color:rgba(210,170,90,.65)}
+.home-link-card .home-link-icon{font-size:1.6rem;color:var(--gold,#d6b36a)}
+.home-link-card strong{font-size:1.05rem}.home-link-card p{margin:0;opacity:.78;line-height:1.5}.home-link-card span:last-child{margin-top:auto;color:var(--gold,#d6b36a);font-weight:700}
+.home-link-section{padding:36px 0}
+.home-admin-note{margin-top:18px;opacity:.75;font-size:.9rem}
+</style>
+</head>
 <body class="focus-public">
 <header class="topbar"><div class="shell topbar-inner">
 <a class="brand" href="./index.html"><img src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest"><span><strong>Riehle Family</strong><small>STRONGER TOGETHER</small></span></a>
@@ -18,19 +28,26 @@
 <div class="focus-public-copy">
 <div class="focus-kicker">ONE FAMILY · EVERY DAY · STRONGER TOGETHER</div>
 <h1>Make every day<br><em>count together.</em></h1>
-<p>A simple private space for three everyday tools: a shared chore checklist, a personal daily planner and a private journal.</p>
-<div class="focus-actions"><a class="button primary" href="./login.html">Enter the Family Hub <span aria-hidden="true">→</span></a><a class="button ghost" href="#how-it-works">Explore the three tools</a></div>
+<p>A private family space for organizing everyday life, celebrating progress, sharing moments and keeping family stories together.</p>
+<div class="focus-actions"><a class="button primary" href="./login.html">Enter the Family Hub <span aria-hidden="true">→</span></a><a class="button ghost" href="#family-links">Explore all family pages</a></div>
 <div class="focus-motto">OUR HOME · OUR ROUTINES · OUR STORIES</div>
 </div>
 <div class="focus-public-art" aria-label="Riehle Family crest"><div class="focus-art-glow"></div><img src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest"></div>
 </section>
-<section id="how-it-works" class="focus-public-section">
-<div class="focus-section-heading"><div><div class="focus-kicker">A PLACE FOR EVERYONE</div><h2>Three everyday essentials</h2></div><p>Each person signs in with their own account. Your planner and journal are personal; the chore checklist is shared.</p></div>
-<div class="focus-feature-grid">
-<article class="focus-feature"><span class="focus-feature-icon">✓</span><div class="focus-kicker">SHARED RESPONSIBILITY</div><h3>Family Chore Checklist</h3><p>See assigned chores, check off completed tasks, build routines and celebrate everyone’s contribution.</p><a href="./login.html">Open family chores →</a></article>
-<article class="focus-feature"><span class="focus-feature-icon">◷</span><div class="focus-kicker">YOUR DAY, YOUR WAY</div><h3>Personal Daily Planner</h3><p>Organize your own tasks, priorities and reminders for today and the week ahead.</p><a href="./login.html">Open your planner →</a></article>
-<article class="focus-feature"><span class="focus-feature-icon">✎</span><div class="focus-kicker">A SPACE THAT'S YOURS</div><h3>Private Personal Journal</h3><p>Write freely and keep your entries private to your own account.</p><a href="./login.html">Open your journal →</a></article>
+<section id="family-links" class="focus-public-section home-link-section">
+<div class="focus-section-heading"><div><div class="focus-kicker">THE FAMILY HUB</div><h2>Everything in one place</h2></div><p>Choose a section below. Sign in with your family account to access private pages and information.</p></div>
+<div class="home-link-grid">
+<a class="home-link-card" href="./hub.html"><span class="home-link-icon">⌂</span><strong>Family Hub Home</strong><p>Your personal dashboard and family overview.</p><span>Open dashboard →</span></a>
+<a class="home-link-card" href="./pages/chores.html"><span class="home-link-icon">✓</span><strong>Chore Checklist</strong><p>View shared tasks, complete chores and build routines.</p><span>Open chores →</span></a>
+<a class="home-link-card" href="./pages/planner.html"><span class="home-link-icon">◷</span><strong>Daily Planner</strong><p>Organize priorities, personal tasks and reminders.</p><span>Open planner →</span></a>
+<a class="home-link-card" href="./pages/journal.html"><span class="home-link-icon">✎</span><strong>Family Journal</strong><p>Keep private entries or choose to share them with family.</p><span>Open journal →</span></a>
+<a class="home-link-card" href="./pages/shoutouts.html"><span class="home-link-icon">▶</span><strong>Video Shoutouts</strong><p>Share birthday wishes, quick hellos and family celebrations.</p><span>Open shoutouts →</span></a>
+<a class="home-link-card" href="./pages/points.html"><span class="home-link-icon">★</span><strong>Point Tracker</strong><p>Follow points earned from chores and family activities.</p><span>View points →</span></a>
+<a class="home-link-card" href="./pages/rewards.html"><span class="home-link-icon">🎁</span><strong>Reward Catalog</strong><p>Explore available rewards and submit a redemption request.</p><span>Browse rewards →</span></a>
+<a class="home-link-card" href="./pages/family-rules.html"><span class="home-link-icon">⚖</span><strong>Family Code</strong><p>Read the shared family values, guidelines and expectations.</p><span>Read the code →</span></a>
+<a class="home-link-card" href="./pages/admin.html"><span class="home-link-icon">⚙</span><strong>Administration</strong><p>Manage family settings, members, points and reward catalog.</p><span>Open admin →</span></a>
 </div>
+<p class="home-admin-note">Administration is restricted to authorized family owners and administrators. All other sections require family sign-in.</p>
 </section>
 <section class="focus-public-bottom"><div><div class="focus-kicker">ROOTED IN FAMILY</div><h2>Stronger together.</h2><p>One private place to organize the everyday and make room for what matters.</p></div><a class="button primary" href="./login.html">Sign in to your family space →</a></section>
 </main>
