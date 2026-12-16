@@ -123,12 +123,10 @@ async function loadHomeShoutouts(){
  const host=$("#home-shoutouts");if(!host||!state.family||!state.user)return;
  host.innerHTML='<div class="empty">Loading family videos…</div>';
  try{
-  const {data,error}=await client.auth.getSession();if(error)throw error;
-  const token=data.session?.access_token;if(!token)throw new Error("Your family session has expired.");
-  const response=await fetch(CROW_RULES_MEDIA_URL+"/functions/v1/riehle-family-shoutouts",{method:"POST",headers:{"Content-Type":"application/json","apikey":CROW_RULES_MEDIA_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"list",familyId:state.family.id})});
-  const result=await response.json();if(!response.ok||result.error)throw new Error(result.error||"Unable to load family videos.");
-  const rows=(result.shoutouts||[]).filter(row=>row.status==="approved");
-  host.innerHTML=rows.slice(0,4).map(row=>'<article class="shoutout-card"><div class="shoutout-video-wrap">'+(row.media_url?'<video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video>':'<div class="empty">Video preview unavailable.</div>')+'</div><div class="shoutout-copy"><div class="eyebrow">'+esc(row.sender_name||"Family member")+' · '+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title||"Family shoutout")+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'</div></article>').join("")||'<div class="empty">No approved family videos yet. Record a hello or celebration and it will appear here after review.</div>';
+  const {data:rows,error}=await client.from("family_video_shoutouts").select("id,title,message,media_path,created_at,status").eq("family_id",state.family.id).eq("status","approved").order("created_at",{ascending:false}).limit(4);
+  if(error)throw error;
+  const cards=await Promise.all((rows||[]).map(async row=>{const {data,error}=await client.storage.from("family-shoutouts").createSignedUrl(row.media_path,3600);if(error)throw error;return {...row,media_url:data.signedUrl}}));
+  host.innerHTML=cards.map(row=>'<article class="shoutout-card"><div class="shoutout-video-wrap"><video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video></div><div class="shoutout-copy"><div class="eyebrow">'+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title||"Family shoutout")+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'</div></article>').join("")||'<div class="empty">No approved family videos yet. Record a hello or celebration and it will appear here after review.</div>';
  }catch(error){host.innerHTML='<div class="notice error">'+esc(error.message||"Family videos are temporarily unavailable.")+'</div>'}
 }
 async function loadDashboard(){
@@ -433,7 +431,7 @@ async function renderVideoShoutouts(){
    path=state.family.id+"/"+state.user.id+"/"+crypto.randomUUID()+"."+ext;
    status.textContent="Uploading securely… 0%";
    const tus=await loadTusLibrary();
-   await new Promise((resolve,reject)=>{const upload=new tus.Upload(file,{endpoint:"https://knmumexvxpesodavpbtf.storage.supabase.co/storage/v1/upload/resumable",retryDelays:[0,3000,5000,10000,20000],headers:{authorization:"Bearer "+token,apikey:cfg.supabasePublishableKey},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,metadata:{bucketName:bucket,objectName:path,contentType:file.type,cacheControl:"3600"},onError:reject,onProgress:(uploaded,total)=>{if(total)status.textContent="Uploading securely… "+Math.round(uploaded/total*100)+"%"},onSuccess:resolve});upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject)});
+   await new Promise((resolve,reject)=>{const upload=new tus.Upload(file,{endpoint:cfg.supabaseUrl.replace(".supabase.co",".storage.supabase.co")+"/storage/v1/upload/resumable",retryDelays:[0,3000,5000,10000,20000],headers:{Authorization:"Bearer "+token,apikey:cfg.supabasePublishableKey},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,metadata:{bucketName:bucket,objectName:path,contentType:file.type,cacheControl:"3600"},onError:reject,onProgress:(uploaded,total)=>{if(total)status.textContent="Uploading securely… "+Math.round(uploaded/total*100)+"%"},onSuccess:resolve});upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject)});
    objectUploaded=true;status.textContent="Saving shoutout details…";
    const {error:insertError}=await client.from("family_video_shoutouts").insert({family_id:state.family.id,sender_id:state.user.id,title,message,media_path:path,duration_seconds:Math.max(1,Math.ceil(duration)),file_size_bytes:file.size,mime_type:file.type,status:"pending"});
    if(insertError)throw insertError;
