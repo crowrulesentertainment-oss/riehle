@@ -7,41 +7,16 @@ const state={user:null,family:null,member:null,role:null,families:[],module:null
 const CROW_RULES_MEDIA_URL="https://cevylpnoexugwgygvtgu.supabase.co";
 const CROW_RULES_MEDIA_KEY="sb_publishable_AdfM5y6RqvF3tbvEVzDZSg_JuGTQLD-";
 const crowRulesMediaClient=window.supabase.createClient(CROW_RULES_MEDIA_URL,CROW_RULES_MEDIA_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-let tusLibraryPromise=null;
-function loadTusLibrary(){
- if(window.tus?.Upload)return Promise.resolve(window.tus);
- if(!tusLibraryPromise)tusLibraryPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement("script");
-  script.src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js";
-  script.onload=()=>window.tus?.Upload?resolve(window.tus):reject(new Error("Resumable upload library did not initialize."));
-  script.onerror=()=>reject(new Error("Unable to load the large-file upload library."));
-  document.head.appendChild(script);
- });
- return tusLibraryPromise;
-}
 async function uploadCrowRulesFile(path,token,file,onProgress){
- const tus=await loadTusLibrary();
- return new Promise((resolve,reject)=>{
-  const upload=new tus.Upload(file,{
-   endpoint:"https://cevylpnoexugwgygvtgu.storage.supabase.co/storage/v1/upload/resumable",
-   retryDelays:[0,3000,5000,10000,20000],
-   headers:{"x-signature":token,"apikey":CROW_RULES_MEDIA_KEY},
-   // Signed resumable uploads must carry the signature on the initial POST and every follow-up request.
-   onBeforeRequest:req=>{
-    req.setHeader("x-signature",token);
-    req.setHeader("apikey",CROW_RULES_MEDIA_KEY);
-   },
-   // Start a fresh upload URL for this unique object path; tus retries remain resumable in-session.
-   uploadDataDuringCreation:false,
-   removeFingerprintOnSuccess:true,
-   chunkSize:6*1024*1024,
-   metadata:{bucketName:"riehle-family-media",objectName:path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},
-   onError:error=>reject(error),
-   onSuccess:()=>resolve({url:upload.url}),
-   onProgress:(uploaded,total)=>{if(total&&typeof onProgress==="function")onProgress(uploaded,total)}
-  });
-  upload.start();
- });
+ // Use Supabase's signed standard-upload endpoint. The signed token is sent
+ // in the URL by the SDK (not as a TUS x-signature header), avoiding the
+ // Invalid Compact JWS failure on the resumable endpoint.
+ const {data,error}=await crowRulesMediaClient.storage
+  .from("riehle-family-media")
+  .uploadToSignedUrl(path,token,file,{contentType:file.type||"application/octet-stream",upsert:false});
+ if(error)throw new Error(error.message||"CrowRules Storage rejected the video upload.");
+ if(typeof onProgress==="function")onProgress(file.size,file.size);
+ return data;
 }
 
 async function familyMediaRequest(action,payload={}){
