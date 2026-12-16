@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10151b"><meta name="description" content="Your private family chore checklist, daily planner and personal journal.">
 <title>Riehle Family | Daily Life</title>
-<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css">
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css"><style>.home-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}.home-link-card{display:flex;flex-direction:column;gap:8px;min-height:130px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none}.home-link-card:hover{border-color:#c9a45c}.home-link-icon{font-size:1.5rem;color:#c9a45c}.home-link-card p{margin:0;opacity:.78}.home-link-card span:last-child{margin-top:auto;color:#c9a45c;font-weight:700}</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
 <script src="../config.js"></script><script defer src="./js/modules.js"></script><script defer src="./js/app.js?v=20261215-6"></script>
@@ -22,6 +22,18 @@
 <a class="focus-shortcut focus-shortcut-planner" href="./pages/planner.html"><span class="focus-shortcut-icon">◷</span><span><small>PERSONAL ORGANIZATION</small><strong>Daily Planner</strong><em>Keep your priorities and reminders in view</em></span><b>→</b></a>
 <a class="focus-shortcut focus-shortcut-journal" href="./pages/journal.html"><span class="focus-shortcut-icon">✎</span><span><small>PRIVATE BY DEFAULT</small><strong>Personal Journal</strong><em>Write, reflect and keep your own record</em></span><b>→</b></a>
 <a class="focus-shortcut focus-shortcut-journal" href="./pages/shoutouts.html"><span class="focus-shortcut-icon">▶</span><span><small>FAMILY CONNECTION</small><strong>Video Shoutouts</strong><em>Share a quick hello, wish or celebration</em></span><b>→</b></a></section></main>
+<section class="focus-public-section home-link-section" id="all-family-pages">
+<div class="focus-section-heading"><div><div class="focus-kicker">QUICK ACCESS</div><h2>All family pages</h2></div><p>Every family tool and section is collected here for easy access.</p></div>
+<div class="home-link-grid">
+<a class="home-link-card" href="./pages/chores.html"><span class="home-link-icon">✓</span><strong>Chore Checklist</strong><p>Shared tasks and completion tracking.</p><span>Open chores →</span></a>
+<a class="home-link-card" href="./pages/planner.html"><span class="home-link-icon">◷</span><strong>Daily Planner</strong><p>Personal priorities, tasks and reminders.</p><span>Open planner →</span></a>
+<a class="home-link-card" href="./pages/journal.html"><span class="home-link-icon">✎</span><strong>Family Journal</strong><p>Private writing or entries shared with family.</p><span>Open journal →</span></a>
+<a class="home-link-card" href="./pages/shoutouts.html"><span class="home-link-icon">▶</span><strong>Video Shoutouts</strong><p>Family messages and celebrations.</p><span>Open shoutouts →</span></a>
+<a class="home-link-card" href="./pages/points.html"><span class="home-link-icon">★</span><strong>Point Tracker</strong><p>See points earned and family balances.</p><span>View points →</span></a>
+<a class="home-link-card" href="./pages/rewards.html"><span class="home-link-icon">🎁</span><strong>Reward Catalog</strong><p>Browse rewards and request redemptions.</p><span>Browse rewards →</span></a>
+<a class="home-link-card" href="./pages/family-rules.html"><span class="home-link-icon">⚖</span><strong>Family Code</strong><p>Shared family values and guidelines.</p><span>Read the code →</span></a>
+<a class="home-link-card" href="./pages/admin.html"><span class="home-link-icon">⚙</span><strong>Administration</strong><p>Manage family members, settings and rewards. Admin access required.</p><span>Open admin →</span></a>
+</div></section>
 <section class="focus-public-section home-shoutouts-section"><div class="focus-section-heading"><div><div class="focus-kicker">FAMILY MOMENTS</div><h2>Video Shoutouts</h2></div><p>Birthday wishes, quick hellos and little celebrations from the people who matter.</p></div><div id="home-shoutouts" class="shoutout-grid"><div class="empty">Loading family videos…</div></div><div class="focus-actions"><a class="button primary" href="./pages/shoutouts.html">Record or share a video →</a></div></section>
 <footer class="footer"><div class="shell">Riehle Family · Stronger Together · Private family space</div></footer>
 <nav class="mobile-nav focus-mobile-nav"><a href="./hub.html"><span>⌂</span>Home</a><a href="./pages/chores.html"><span>✓</span>Chores</a><a href="./pages/planner.html"><span>◷</span>Planner</a><a href="./pages/journal.html"><span>✎</span>Journal</a><a href="./pages/shoutouts.html"><span>▶</span>Shoutouts</a></nav>
