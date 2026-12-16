@@ -4,7 +4,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10151b"><meta name="description" content="Your private family chore checklist, daily planner and personal journal.">
 <title>Riehle Family | Daily Life</title>
-<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css"><style>.home-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}.home-link-card{display:flex;flex-direction:column;gap:8px;min-height:130px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none}.home-link-card:hover{border-color:#c9a45c}.home-link-icon{font-size:1.5rem;color:#c9a45c}.home-link-card p{margin:0;opacity:.78}.home-link-card span:last-child{margin-top:auto;color:#c9a45c;font-weight:700}</style>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css"><style>.home-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}.home-link-card{display:flex;flex-direction:column;gap:8px;min-height:130px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none}.home-link-card:hover{border-color:#c9a45c}.home-link-icon{font-size:1.5rem;color:#c9a45c}.home-link-card p{margin:0;opacity:.78}.home-link-card span:last-child{margin-top:auto;color:#c9a45c;font-weight:700}
+/* Signed-in dashboard hero banner */
+.focus-dashboard{max-width:1240px}
+.focus-welcome{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:center;gap:36px;min-height:360px;margin:30px auto 42px;padding:52px clamp(26px,5vw,64px);border:1px solid rgba(207,177,111,.36);border-radius:28px;background:radial-gradient(ellipse at 82% 48%,rgba(174,133,66,.2),transparent 34%),linear-gradient(112deg,#101d1b 0%,#1b3028 48%,#17231f 100%);box-shadow:0 28px 70px rgba(0,0,0,.28)}
+.focus-welcome:before,.focus-welcome:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(213,184,121,.18);border-radius:50%;aspect-ratio:1}
+.focus-welcome:before{width:480px;right:6%;top:50%;transform:translateY(-50%);box-shadow:0 0 0 28px rgba(213,184,121,.025),0 0 0 58px rgba(213,184,121,.02)}
+.focus-welcome:after{width:360px;right:10%;top:50%;transform:translateY(-50%)}
+.focus-welcome-copy{position:relative;z-index:1}
+.focus-welcome .focus-kicker{color:#e0c78f}
+.focus-welcome h1{font-size:clamp(43px,5.5vw,70px);line-height:1.04;margin:19px 0 16px;color:#fffaf0}
+.focus-welcome h1 em{color:#e1c17d}
+.focus-welcome-copy>p{max-width:560px;color:rgba(247,244,233,.82);font-size:16px;line-height:1.75}
+.focus-welcome .focus-dot{background:#d7bd80;box-shadow:0 0 14px rgba(215,189,128,.8)}
+.focus-welcome .button.primary{background:linear-gradient(135deg,#d9bd80,#b18a4d);color:#172019;border:0}
+.focus-welcome .button.ghost{border-color:rgba(239,224,187,.38);color:#fff7e7;background:rgba(255,255,255,.055)}
+.focus-date-panel{position:relative;z-index:1;min-height:210px;justify-content:center;padding:30px;border:1px solid rgba(239,224,187,.25);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.055));backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.focus-date-panel>strong{font-size:clamp(42px,5vw,58px);color:#f0d99f}
+.focus-date-panel>span:not(.focus-kicker){color:#fff8e9}
+.focus-date-panel small{color:rgba(255,245,220,.65)}
+.focus-date-rule{background:rgba(239,224,187,.25)}
+@media(max-width:760px){.focus-welcome{grid-template-columns:1fr;gap:22px;margin:18px auto 30px;padding:34px 25px;min-height:unset}.focus-date-panel{min-height:unset}.focus-welcome:before{width:320px;right:-90px}.focus-welcome:after{width:240px;right:-45px}}
+</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
 <script src="../config.js"></script><script defer src="./js/modules.js"></script><script defer src="./js/app.js?v=20261215-6"></script>
@@ -16,7 +37,7 @@
 </div></header>
 <nav class="site-nav focus-nav" aria-label="Main navigation"><div class="shell site-nav-inner"><a href="./hub.html">⌂ Home</a><a href="./pages/chores.html">✓ Chore checklist</a><a href="./pages/planner.html">◷ Daily planner</a><a href="./pages/journal.html">✎ Personal journal</a><a href="./pages/shoutouts.html">▶ Video shoutouts</a><a href="./pages/family-rules.html">⚖ Family Code</a></div></nav>
 <main class="shell focus-dashboard" id="dashboard-root">
-<section class="focus-welcome"><div class="focus-welcome-copy"><div class="focus-kicker"><span class="focus-dot"></span> YOUR PRIVATE DAILY SPACE</div><h1>Welcome back,<br><em id="welcome-member">friend.</em></h1><p>Keep today manageable. Your three everyday tools are ready when you are.</p><div class="focus-actions"><a class="button primary" href="./pages/chores.html">Open chore checklist →</a><a class="button ghost" href="./pages/planner.html">Plan my day</a></div></div><div class="focus-date-panel"><span class="focus-kicker">TODAY · PACIFIC TIME</span><strong id="focus-clock">—:—</strong><span id="focus-date">Your day starts here</span><div class="focus-date-rule"></div><small>STRONGER TOGETHER</small></div></section>
+<section class="focus-welcome"><div class="focus-welcome-copy"><div class="focus-kicker"><span class="focus-dot"></span> YOUR FAMILY · YOUR HOME · YOUR DAY</div><h1>Welcome home,<br><em id="welcome-member">friend.</em></h1><p>One family. One home. Everything organized. Make room for what matters, share the everyday work, and keep your family moving forward together.</p><div class="focus-motto">HOME IS A TEAM EFFORT · STRONGER TOGETHER</div><div class="focus-actions"><a class="button primary" href="./pages/chores.html">Open chore checklist →</a><a class="button ghost" href="./pages/planner.html">Plan my day</a></div></div><div class="focus-date-panel"><span class="focus-kicker">TODAY · PACIFIC TIME</span><strong id="focus-clock">—:—</strong><span id="focus-date">Your day starts here</span><div class="focus-date-rule"></div><small>STRONGER TOGETHER</small></div></section>
 </main>
 <section class="focus-public-section home-link-section" id="all-family-pages">
 <div class="focus-section-heading"><div><div class="focus-kicker">QUICK ACCESS</div><h2>All family pages</h2></div><p>Every family tool and section is collected here for easy access.</p></div>
