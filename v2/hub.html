@@ -47,6 +47,31 @@
 @media(max-width:900px){.focus-welcome{grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:25px;padding-left:5vw;padding-right:5vw}.focus-welcome h1{font-size:clamp(46px,6vw,68px)}}
 @media(max-width:760px){.focus-welcome{grid-template-columns:1fr;gap:28px;width:100vw;min-height:calc(100svh - 150px);margin:0 0 32px calc(50% - 50vw);padding:42px 24px 34px}.focus-welcome h1{font-size:clamp(48px,12vw,68px);margin:20px 0 16px}.focus-welcome-copy>p{font-size:15px;line-height:1.7}.focus-date-panel{min-height:unset;padding:26px 28px}.focus-date-panel>strong{font-size:clamp(72px,17vw,94px)}.focus-welcome:after{width:300px;right:-145px;top:18%;transform:none}.focus-welcome:before{opacity:.12}.focus-motto{font-size:9px;letter-spacing:.13em}.focus-actions{margin-top:24px}}
 @media(prefers-reduced-motion:no-preference){.focus-welcome-copy,.focus-date-panel{animation:heroRise .7s ease both}.focus-date-panel{animation-delay:.12s}@keyframes heroRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Separate clock and weather cards */
+.focus-info-stack{position:relative;z-index:1;display:grid;gap:14px;width:100%;max-width:430px;justify-self:end}
+.focus-clock-card,.focus-weather-card{position:relative;overflow:hidden;border:1px solid rgba(239,224,187,.25);border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.035));backdrop-filter:blur(18px);box-shadow:0 22px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.09)}
+.focus-clock-card{display:flex;flex-direction:column;gap:11px;padding:clamp(24px,3vw,34px) 30px 20px}
+.focus-clock-card:before,.focus-weather-card:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;background:linear-gradient(#ad2b43,#d9bb7d)}
+.focus-clock-card>.focus-kicker{font-size:10px;letter-spacing:.18em;color:#e3c987}
+.focus-clock-card>strong{font-size:clamp(76px,8vw,108px);line-height:.94;letter-spacing:-.075em;color:#f0d99f;font-variant-numeric:tabular-nums;text-shadow:0 8px 32px rgba(0,0,0,.2)}
+.focus-clock-card>#focus-date{color:#fff8e9;font-size:14px;letter-spacing:.025em}
+.focus-clock-footer{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:13px;border-top:1px solid rgba(239,224,187,.18);font-size:9px;font-weight:800;letter-spacing:.16em;color:rgba(255,245,220,.65)}
+.focus-live-dot{width:7px;height:7px;border-radius:50%;background:#8fca91;box-shadow:0 0 10px #8fca91}
+.focus-clock-zone{margin-left:auto;color:#e1c17d}
+.focus-weather-card{padding:20px 25px 16px 28px}
+.focus-weather-heading{display:flex;align-items:center;gap:13px}
+.focus-weather-icon{font-size:35px;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))}
+.focus-weather-heading>div{display:flex;flex-direction:column;gap:4px}
+.focus-weather-overline{font-size:9px;letter-spacing:.17em;color:#e3c987;font-weight:800}
+.focus-weather-label{font-size:13px;color:rgba(255,248,233,.84)}
+.focus-weather-reading{display:flex;align-items:flex-start;gap:4px;margin:8px 0 0}
+.focus-weather-reading strong{font-size:48px;line-height:1;font-weight:800;letter-spacing:-.06em;color:#fff8e9;font-variant-numeric:tabular-nums}
+.focus-weather-reading>span{font-size:13px;color:#e1c17d;margin-top:5px}
+.focus-weather-meta{font-size:10px;color:rgba(255,245,220,.6);letter-spacing:.06em;margin-top:7px}
+.focus-weather-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:11px;border-top:1px solid rgba(239,224,187,.16);font-size:8px;font-weight:800;letter-spacing:.12em;color:rgba(255,245,220,.48)}
+@media(max-width:900px){.focus-info-stack{max-width:370px}.focus-clock-card>strong{font-size:clamp(70px,8vw,92px)}}
+@media(max-width:760px){.focus-info-stack{max-width:none;justify-self:stretch;grid-template-columns:minmax(0,1fr);gap:12px}.focus-clock-card{padding:23px 25px 17px}.focus-clock-card>strong{font-size:clamp(74px,17vw,94px)}.focus-weather-card{padding:18px 22px 15px 25px}.focus-weather-reading strong{font-size:43px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
@@ -59,7 +84,20 @@
 </div></header>
 <nav class="site-nav focus-nav" aria-label="Main navigation"><div class="shell site-nav-inner"><a href="./hub.html">⌂ Home</a><a href="./pages/chores.html">✓ Chore checklist</a><a href="./pages/planner.html">◷ Daily planner</a><a href="./pages/journal.html">✎ Personal journal</a><a href="./pages/shoutouts.html">▶ Video shoutouts</a><a href="./pages/family-rules.html">⚖ Family Code</a></div></nav>
 <main class="shell focus-dashboard" id="dashboard-root">
-<section class="focus-welcome"><div class="focus-welcome-copy"><div class="focus-kicker"><span class="focus-dot"></span> YOUR FAMILY · YOUR HOME · YOUR DAY</div><h1>Welcome home,<br><em id="welcome-member">friend.</em></h1><p>One family. One home. Everything organized. Make room for what matters, share the everyday work, and keep your family moving forward together.</p><div class="focus-motto">HOME IS A TEAM EFFORT · STRONGER TOGETHER</div><div class="focus-actions"><a class="button primary" href="./pages/chores.html">Open chore checklist →</a><a class="button ghost" href="./pages/planner.html">Plan my day</a></div></div><div class="focus-date-panel"><span class="focus-kicker">TODAY · PACIFIC TIME</span><strong id="focus-clock">—:—</strong><span id="focus-date">Your day starts here</span><div class="focus-date-rule"></div><div class="focus-weather"><div class="focus-weather-icon" id="weather-icon">☁</div><div><span class="focus-weather-temp" id="weather-temp">--°</span><span class="focus-weather-label" id="weather-label">Loading Tacoma weather…</span></div></div><div class="focus-weather-meta" id="weather-meta">Tacoma, Washington</div><small>STRONGER TOGETHER</small></div></section>
+<section class="focus-welcome"><div class="focus-welcome-copy"><div class="focus-kicker"><span class="focus-dot"></span> YOUR FAMILY · YOUR HOME · YOUR DAY</div><h1>Welcome home,<br><em id="welcome-member">friend.</em></h1><p>One family. One home. Everything organized. Make room for what matters, share the everyday work, and keep your family moving forward together.</p><div class="focus-motto">HOME IS A TEAM EFFORT · STRONGER TOGETHER</div><div class="focus-actions"><a class="button primary" href="./pages/chores.html">Open chore checklist →</a><a class="button ghost" href="./pages/planner.html">Plan my day</a></div></div><div class="focus-info-stack">
+<div class="focus-clock-card">
+<span class="focus-kicker">YOUR LOCAL TIME · PACIFIC</span>
+<strong id="focus-clock">—:—</strong>
+<span id="focus-date">Your day starts here</span>
+<div class="focus-clock-footer"><span class="focus-live-dot"></span> LIVE CLOCK <span class="focus-clock-zone">TACOMA · WA</span></div>
+</div>
+<div class="focus-weather-card">
+<div class="focus-weather-heading"><span class="focus-weather-icon" id="weather-icon">☁</span><div><span class="focus-weather-overline">CURRENT CONDITIONS</span><span class="focus-weather-label" id="weather-label">Loading Tacoma weather…</span></div></div>
+<div class="focus-weather-reading"><strong id="weather-temp">--°</strong><span>°F</span></div>
+<div class="focus-weather-meta" id="weather-meta">Tacoma, Washington</div>
+<div class="focus-weather-bottom"><span>LOCAL WEATHER</span><span>UPDATED AUTOMATICALLY</span></div>
+</div>
+</div></section>
 </main>
 <section class="focus-public-section home-link-section" id="all-family-pages">
 <div class="focus-section-heading"><div><div class="focus-kicker">QUICK ACCESS</div><h2>All family pages</h2></div><p>Every family tool and section is collected here for easy access.</p></div>
