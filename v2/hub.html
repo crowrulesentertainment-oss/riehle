@@ -6,8 +6,8 @@
 <title>Riehle Family | Daily Life</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css"><style>.home-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}.home-link-card{display:flex;flex-direction:column;gap:8px;min-height:130px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none}.home-link-card:hover{border-color:#c9a45c}.home-link-icon{font-size:1.5rem;color:#c9a45c}.home-link-card p{margin:0;opacity:.78}.home-link-card span:last-child{margin-top:auto;color:#c9a45c;font-weight:700}
 /* Signed-in dashboard hero banner */
-.focus-dashboard{max-width:none;width:100%;padding-left:0;padding-right:0}
-.focus-welcome{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:center;gap:36px;width:100%;min-height:390px;margin:0 auto 42px;padding:58px max(6vw,28px);border:0;border-bottom:1px solid rgba(207,177,111,.36);border-radius:0;background:radial-gradient(ellipse at 82% 48%,rgba(174,133,66,.2),transparent 34%),linear-gradient(112deg,#101d1b 0%,#1b3028 48%,#17231f 100%);box-shadow:0 28px 70px rgba(0,0,0,.28)}
+.focus-dashboard{max-width:none;width:100%;padding:0 0 60px}
+.focus-welcome{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:center;gap:36px;width:100vw;min-height:calc(100vh - 125px);min-height:calc(100svh - 125px);margin:0 0 42px calc(50% - 50vw);padding:clamp(42px,7vh,90px) max(7vw,30px);border:0;border-bottom:1px solid rgba(207,177,111,.36);border-radius:0;background:radial-gradient(ellipse at 82% 48%,rgba(174,133,66,.2),transparent 34%),linear-gradient(112deg,#101d1b 0%,#1b3028 48%,#17231f 100%);box-shadow:inset 0 0 90px rgba(0,0,0,.16)}
 .focus-welcome:before,.focus-welcome:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(213,184,121,.18);border-radius:50%;aspect-ratio:1}
 .focus-welcome:before{width:480px;right:6%;top:50%;transform:translateY(-50%);box-shadow:0 0 0 28px rgba(213,184,121,.025),0 0 0 58px rgba(213,184,121,.02)}
 .focus-welcome:after{width:360px;right:10%;top:50%;transform:translateY(-50%)}
@@ -24,7 +24,7 @@
 .focus-date-panel>span:not(.focus-kicker){color:#fff8e9}
 .focus-date-panel small{color:rgba(255,245,220,.65)}
 .focus-date-rule{background:rgba(239,224,187,.25)}
-@media(max-width:760px){.focus-welcome{grid-template-columns:1fr;gap:22px;margin:0 auto 30px;padding:38px 24px;min-height:unset}.focus-date-panel{min-height:unset}.focus-welcome:before{width:320px;right:-90px}.focus-welcome:after{width:240px;right:-45px}}
+@media(max-width:760px){.focus-welcome{grid-template-columns:1fr;gap:22px;width:100vw;min-height:calc(100svh - 150px);margin:0 0 30px calc(50% - 50vw);padding:34px 24px}.focus-date-panel{min-height:unset}.focus-welcome:before{width:320px;right:-90px}.focus-welcome:after{width:240px;right:-45px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
