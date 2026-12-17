@@ -173,10 +173,10 @@ function choreOccursOn(chore,dateString){
   case "one_time":return days===0;
   case "daily":return true;
   case "weekdays":return target.getUTCDay()>=1&&target.getUTCDay()<=5;
-  case "weekends":return target.getUTCDay()===0||target.getUTCDay()===6;
+  case "weekends":return (target.getUTCDay()===0||target.getUTCDay()===6);
   case "weekly":return days%7===0;
   case "biweekly":return days%14===0;
-  case "monthly":return td===scheduledMonthDay;
+  case "monthly":return td===1;
   case "bimonthly":return monthOffset>=0&&monthOffset%2===0&&td===scheduledMonthDay;
   case "quarterly":return monthOffset>=0&&monthOffset%3===0&&td===scheduledMonthDay;
   case "yearly":{
