@@ -192,50 +192,63 @@ function choreRecurrenceLabel(value){
 }
 async function renderDailyChores(){
 const area=$("#module-area");if(!area)return;
-const card=document.createElement("section");card.className="card";card.innerHTML='<div class="eyebrow">TODAY · HOUSEHOLD ROUTINE</div><h2>Daily chore checklist</h2><p>Check off each task when it is finished. Daily completion history is kept by date.</p><div id="daily-chore-progress" class="table-note"></div><div id="daily-chore-list" class="record-list"><div class="empty">Loading today’s chores…</div></div>';
+const card=document.createElement("section");card.className="card";card.innerHTML='<div class="eyebrow">TODAY · HOUSEHOLD ROUTINE</div><h2>Daily chore checklist</h2><p>Choose the family member who completed each chore. Completion history is saved by date.</p><div id="daily-chore-progress" class="table-note"></div><div id="daily-chore-list" class="record-list"><div class="empty">Loading today’s chores…</div></div>';
 area.prepend(card);
-const list=card.querySelector("#daily-chore-list"),progress=card.querySelector("#daily-chore-progress");
-const today=familyDateString();
+const list=card.querySelector("#daily-chore-list"),progress=card.querySelector("#daily-chore-progress"),today=familyDateString();
 const [chores,done,members]=await Promise.all([
 client.from("family_chores").select("*").eq("family_id",state.family.id).eq("is_active",true).order("category").order("title"),
 client.from("family_chore_completions").select("chore_id,completed_by,created_at").eq("family_id",state.family.id).eq("completion_date",today),
 client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active")
 ]);
 if(chores.error||done.error||members.error){list.innerHTML='<div class="notice error">'+esc((chores.error||done.error||members.error).message)+'</div>';return}
-const completed=new Map((done.data||[]).map(x=>[x.chore_id,x])),names=new Map((members.data||[]).map(x=>[x.user_id,x.display_name]));
-const rows=(chores.data||[]).filter(x=>choreOccursOn(x,today)),render=()=>{
+const completed=new Map((done.data||[]).map(x=>[x.chore_id,x])),memberRows=members.data||[],names=new Map(memberRows.map(x=>[x.user_id,x.display_name]));
+const canRecordForOthers=["owner","admin","adult"].includes(String(state.role||"").toLowerCase());
+const rows=(chores.data||[]).filter(x=>choreOccursOn(x,today));
+const render=()=>{
 const count=rows.filter(x=>completed.has(x.id)).length;progress.textContent=count+" of "+rows.length+" chores completed today";
-list.innerHTML=rows.map(x=>{const isDone=completed.has(x.id),assignee=names.get(x.assigned_to)||"Anyone";return '<label class="daily-chore-row '+(isDone?"is-done":"")+'"><input type="checkbox" data-chore-id="'+esc(x.id)+'" '+(isDone?"checked":"")+'><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.category||"General")+' · '+esc(assignee)+(" · "+choreRecurrenceLabel(x.recurrence))+'</small></span><span class="chore-state">'+(isDone?"Completed":"To do")+'</span></label>'}).join("")||'<div class="empty">No chores scheduled for today yet. Add a chore in the Chores & cleaning section above.</div>';
-list.querySelectorAll("[data-chore-id]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.choreId;input.disabled=true;try{if(input.checked){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:today,completed_by:state.user.id});if(error)throw error;completed.set(id,{completed_by:state.user.id})}else{const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",today);if(error)throw error;completed.delete(id)}render()}catch(e){input.checked=!input.checked;toast(e.message,true);input.disabled=false}}))
-};window.__refreshDailyChores=render;render();
+list.innerHTML=rows.map(x=>{const completion=completed.get(x.id),selected=completion?.completed_by||"",options=memberRows.filter(m=>canRecordForOthers||m.user_id===state.user.id).map(m=>'<option value="'+esc(m.user_id)+'" '+(selected===m.user_id?"selected":"")+'>'+esc(m.display_name)+'</option>').join("");return '<article class="record daily-chore-row '+(completion?"is-done":"")+'"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.category||"General")+' · '+esc(names.get(x.assigned_to)||"Anyone")+' · '+esc(choreRecurrenceLabel(x.recurrence))+'</p></div><label class="chore-complete-control"><span>Who did it?</span><select data-chore-completer="'+esc(x.id)+'"><option value="">Not completed</option>'+options+'</select></label></article>'}).join("")||'<div class="empty">No chores scheduled for today yet. Add a chore in the Chores & cleaning section above.</div>';
+list.querySelectorAll("[data-chore-completer]").forEach(select=>select.addEventListener("change",async()=>{
+const id=select.dataset.choreCompleter,chosen=select.value,previous=completed.get(id);select.disabled=true;
+try{
+if(chosen=== (previous?.completed_by||""))return;
+if(previous){const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",today);if(error)throw error;completed.delete(id)}
+if(chosen){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:today,completed_by:chosen});if(error)throw error;completed.set(id,{completed_by:chosen})}
+toast(chosen?"Chore completion saved.":"Chore marked not completed.");render();
+}catch(e){toast(e.message,true);select.value=previous?.completed_by||"";select.disabled=false}
+}));
+};
+window.__refreshDailyChores=render;render();
 }
 
 async function renderMyChores(){
 const area=$("#module-area");if(!area)return;
-area.innerHTML='<section class="card chore-dashboard"><div class="eyebrow">YOUR HOUSEHOLD RESPONSIBILITIES</div><h2>My chores</h2><p>See chores assigned to you and shared household tasks. Chore creation, editing and administration are managed by family administrators.</p><div id="my-chore-summary" class="tree-overview"><div><strong>—</strong><span>Assigned to me</span></div><div><strong>—</strong><span>Completed today</span></div><div><strong>—</strong><span>Still to do</span></div></div><div class="toolbar chore-toolbar"><label for="my-chore-date">Showing date</label><input id="my-chore-date" type="date"><button class="button small" id="my-chore-today" type="button">Today</button></div><div id="my-chore-list" class="record-list"><div class="empty">Loading your chores…</div></div><p class="table-note">Adult family members can add and assign chores from this checklist.</p></section>';
-const list=$("#my-chore-list"),dateInput=$("#my-chore-date"),summary=$("#my-chore-summary");
-const localDate=()=>familyDateString();
+area.innerHTML='<section class="card chore-dashboard"><div class="eyebrow">YOUR HOUSEHOLD RESPONSIBILITIES</div><h2>My chores</h2><p>See chores assigned to you and shared household tasks. Choose who completed each chore from the dropdown.</p><div id="my-chore-summary" class="tree-overview"><div><strong>—</strong><span>Assigned to me</span></div><div><strong>—</strong><span>Completed today</span></div><div><strong>—</strong><span>Still to do</span></div></div><div class="toolbar chore-toolbar"><label for="my-chore-date">Showing date</label><input id="my-chore-date" type="date"><button class="button small" id="my-chore-today" type="button">Today</button></div><div id="my-chore-list" class="record-list"><div class="empty">Loading your chores…</div></div><p class="table-note">Family members can record their own chore completions. Adults and administrators can select another household member.</p></section>';
+const list=$("#my-chore-list"),dateInput=$("#my-chore-date"),summary=$("#my-chore-summary"),localDate=()=>familyDateString();
 dateInput.value=localDate();
 const [chores,members]=await Promise.all([
 client.from("family_chores").select("*").eq("family_id",state.family.id).eq("is_active",true).order("due_date").order("title"),
 client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active")
 ]);
 if(chores.error||members.error){list.innerHTML='<div class="notice error">'+esc((chores.error||members.error).message)+'</div>';return}
-const names=new Map((members.data||[]).map(m=>[m.user_id,m.display_name]));
-
+const memberRows=members.data||[],names=new Map(memberRows.map(m=>[m.user_id,m.display_name])),canRecordForOthers=["owner","admin","adult"].includes(String(state.role||"").toLowerCase());
 async function render(){
-const date=dateInput.value||localDate();
-const rows=(chores.data||[]).filter(c=>(!c.assigned_to||c.assigned_to===state.user.id)&&choreOccursOn(c,date));
+const date=dateInput.value||localDate(),rows=(chores.data||[]).filter(c=>(!c.assigned_to||c.assigned_to===state.user.id)&&choreOccursOn(c,date));
 const {data:done,error}=await client.from("family_chore_completions").select("chore_id,completed_by,created_at").eq("family_id",state.family.id).eq("completion_date",date);
 if(error){list.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return}
-const completed=new Map((done||[]).map(x=>[x.chore_id,x]));
-const mine=rows.filter(c=>c.assigned_to===state.user.id).length,doneCount=rows.filter(c=>completed.has(c.id)).length;
+const completed=new Map((done||[]).map(x=>[x.chore_id,x])),mine=rows.filter(c=>c.assigned_to===state.user.id).length,doneCount=rows.filter(c=>completed.has(c.id)).length;
 summary.innerHTML='<div><strong>'+mine+'</strong><span>Assigned to me</span></div><div><strong>'+doneCount+'</strong><span>Completed today</span></div><div><strong>'+(rows.length-doneCount)+'</strong><span>Still to do</span></div>';
-list.innerHTML=rows.map(c=>{const completion=completed.get(c.id),isDone=!!completion,assignee=c.assigned_to?names.get(c.assigned_to)||"Assigned member":"Open to everyone",doneBy=completion?names.get(completion.completed_by)||"A family member":"";return '<article class="record my-chore-record '+(isDone?"is-done":"")+'" data-chore="'+esc(c.id)+'"><div><strong>'+esc(c.title)+'</strong><p>'+esc(c.description||c.category||"Household task")+(isDone?'<br><span class="record-meta">Completed by '+esc(doneBy)+'</span>':"")+'</p><span class="record-meta">'+esc(assignee)+' · '+esc(choreRecurrenceLabel(c.recurrence))+(c.due_date?" · Starts "+esc(c.due_date):" · No start date")+' · '+Number(c.points||1)+' point(s)</span></div><label class="chore-complete-control"><input type="checkbox" data-my-chore="'+esc(c.id)+'" '+(isDone?"checked":"")+(isDone&&completion.completed_by!==state.user.id?" disabled":"")+' > <span>'+(isDone?"Done":"Mark done")+(isDone&&completion.completed_by!==state.user.id?" · "+esc(doneBy):"")+'</span></label></article>'}).join("")||'<div class="empty">No chores are assigned to you for this date. You can still help with shared chores when they appear here.</div>';
-list.querySelectorAll("[data-my-chore]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.myChore;input.disabled=true;try{if(input.checked){if(completed.has(id))throw new Error("This chore has already been marked complete today.");const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:date,completed_by:state.user.id});if(error)throw error;toast("Chore marked complete.")}else{const completion=completed.get(id);if(completion&&completion.completed_by!==state.user.id)throw new Error("Only the family member who checked off this chore can undo it.");const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",date).eq("completed_by",state.user.id);if(error)throw error;toast("Completion unchecked.")}await render()}catch(e){toast(e.message,true);input.checked=!input.checked;input.disabled=false}}));
+list.innerHTML=rows.map(c=>{const completion=completed.get(c.id),selected=completion?.completed_by||"",assignee=c.assigned_to?names.get(c.assigned_to)||"Assigned member":"Open to everyone",options=memberRows.filter(m=>canRecordForOthers||m.user_id===state.user.id).map(m=>'<option value="'+esc(m.user_id)+'" '+(selected===m.user_id?"selected":"")+'>'+esc(m.display_name)+'</option>').join("");return '<article class="record my-chore-record '+(completion?"is-done":"")+'" data-chore="'+esc(c.id)+'"><div><strong>'+esc(c.title)+'</strong><p>'+esc(c.description||c.category||"Household task")+(completion?'<br><span class="record-meta">Completed by '+esc(names.get(completion.completed_by)||"A family member")+'</span>':"")+'</p><span class="record-meta">'+esc(assignee)+' · '+esc(choreRecurrenceLabel(c.recurrence))+(c.due_date?" · Starts "+esc(c.due_date):" · No start date")+' · '+Number(c.points||1)+' point(s)</span></div><label class="chore-complete-control"><span>Who did it?</span><select data-my-chore="'+esc(c.id)+'"><option value="">Not completed</option>'+options+'</select></label></article>'}).join("")||'<div class="empty">No chores are assigned to you for this date. You can still help with shared chores when they appear here.</div>';
+list.querySelectorAll("[data-my-chore]").forEach(select=>select.addEventListener("change",async()=>{
+const id=select.dataset.myChore,chosen=select.value,previous=completed.get(id);select.disabled=true;
+try{
+if(chosen===(previous?.completed_by||""))return;
+if(previous){const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",date);if(error)throw error;completed.delete(id)}
+if(chosen){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:date,completed_by:chosen});if(error)throw error;completed.set(id,{completed_by:chosen})}
+toast(chosen?"Chore completion saved.":"Chore marked not completed.");await render();
+}catch(e){toast(e.message,true);select.value=previous?.completed_by||"";select.disabled=false}
+}));
 }
-dateInput.addEventListener("change",render);$("#my-chore-today").addEventListener("click",()=>{dateInput.value=localDate();render()});
-await render();
+dateInput.addEventListener("change",render);$("#my-chore-today").addEventListener("click",()=>{dateInput.value=localDate();render()});await render();
 }
 async function renderWeeklyDinners(){
 const area=$("#module-area");if(!area)return;
