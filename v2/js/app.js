@@ -193,7 +193,7 @@ function choreRecurrenceLabel(value){
  return ({one_time:"One time",daily:"Daily",weekdays:"Weekdays",weekends:"Weekends",weekly:"Weekly",biweekly:"Every 2 weeks",monthly:"Monthly",bimonthly:"Every 2 months",quarterly:"Every 3 months",yearly:"Yearly",as_needed:"As needed"})[String(value||"one_time").toLowerCase()]||"One time";
 }
 function choreCompletionMarkup(chore, completionRows, members, canRecordForOthers) {
- const visibleMembers=members.filter(m=>canRecordForOthers||m.user_id===state.user.id);
+ const visibleMembers=members.filter(m=>(!chore.assigned_to||m.user_id===chore.assigned_to)&&(canRecordForOthers||m.user_id===state.user.id));
  const target=Math.max(1,Number(chore.times_per_day||1));
  return visibleMembers.map(member=>{
   const rows=completionRows.filter(x=>x.chore_id===chore.id&&x.completed_by===member.user_id).sort((a,b)=>Number(a.completion_number)-Number(b.completion_number));
@@ -233,7 +233,7 @@ async function renderDailyChores(){
   const [done]=await Promise.all([client.from("family_chore_completions").select("id,chore_id,completed_by,completion_number").eq("family_id",state.family.id).eq("completion_date",today)]);
   if(done.error){list.innerHTML='<div class="notice error">'+esc(done.error.message)+'</div>';return}
   const completionRows=done.data||[],rows=(chores.data||[]).filter(x=>choreOccursOn(x,today));
-  const total=rows.reduce((sum,ch)=>sum+completionRows.filter(x=>x.chore_id===ch.id).length,0),target=rows.reduce((sum,ch)=>sum+Math.max(1,Number(ch.times_per_day||1))*memberRows.length,0);
+  const total=rows.reduce((sum,ch)=>sum+completionRows.filter(x=>x.chore_id===ch.id).length,0),target=rows.reduce((sum,ch)=>sum+Math.max(1,Number(ch.times_per_day||1))*(ch.assigned_to?1:memberRows.length),0);
   progress.textContent=total+" of "+target+" possible member completions recorded today";
   list.innerHTML=rows.map(ch=>'<article class="record daily-chore-row"><div><strong>'+esc(ch.title)+'</strong><p>'+esc(ch.category||"General")+' · '+esc(ch.assigned_to?(memberRows.find(m=>m.user_id===ch.assigned_to)?.display_name||"Assigned member"):"Anyone")+' · '+esc(choreRecurrenceLabel(ch.recurrence))+' · '+Math.max(1,Number(ch.times_per_day||1))+' time(s) per person/day</p></div><div class="chore-completion-people">'+choreCompletionMarkup(ch,completionRows,memberRows,canRecordForOthers)+'</div></article>').join("")||'<div class="empty">No chores scheduled for today yet.</div>';
   bindChoreCompletionControls(list,rows,memberRows,completionRows,today,canRecordForOthers,render);
