@@ -15,6 +15,8 @@ async function uploadCrowRulesFile(path,token,file,onProgress){
    headers:{"x-signature":token,"apikey":CROW_RULES_MEDIA_KEY},
    chunkSize:6*1024*1024,
    retryDelays:[0,3000,5000,10000,20000],
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
    metadata:{bucketName:"riehle-family-media",objectName:path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},
    onError:error=>reject(error),
    onProgress:(uploaded,total)=>{if(typeof onProgress==="function")onProgress(uploaded,total)},
