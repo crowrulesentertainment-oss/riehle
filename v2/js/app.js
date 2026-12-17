@@ -150,14 +150,25 @@ const area=$("#module-area");if(!area)return;
 area.innerHTML='<section class="card"><div class="eyebrow">SEARCH YOUR FAMILY ARCHIVE</div><h2>Find a person, place or memory</h2><form id="family-search-form" class="toolbar"><input class="search" id="family-search-query" placeholder="Search names, stories, events, records…" required><button class="button primary">Search family records</button></form><p class="table-note">Search respects the same family access permissions as the rest of the hub.</p><div id="family-search-results" class="record-list"><div class="empty">Enter a search term to begin.</div></div></section>';
 $("#family-search-form").addEventListener("submit",async e=>{e.preventDefault();const q=$("#family-search-query").value.trim();if(q.length<2){toast("Enter at least two characters.",true);return}const results=$("#family-search-results");results.innerHTML='<div class="empty">Searching family records…</div>';const targets=[["family_members","display_name","Family directory","./family.html"],["family_events","title","Calendar","./calendar.html"],["family_special_dates","title","Calendar","./calendar.html"],["family_announcements","title","Communication","./communication.html"],["family_memories","title","Memories","./memories.html"],["family_ancestors","full_name","Heritage","./heritage.html"],["family_history_people","full_name","Heritage","./heritage.html"],["family_stories","title","Oral history","./oral-history.html"],["family_oral_histories","title","Oral history","./oral-history.html"],["family_legacy_exhibits","title","Museum","./museum.html"],["family_pets","name","Pets","./pets.html"],["family_trips","title","Travel","./travel.html"],["family_knowledge_resources","title","Knowledge","./education.html"],["family_goals","title","Goals","./goals.html"],["family_chores","title","Household","./household.html"],["family_documents","title","Documents","./communication.html"]];const found=await Promise.all(targets.map(async t=>{const {data,error}=await client.from(t[0]).select("*").eq("family_id",state.family.id).ilike(t[1],"%"+q+"%").limit(5);return error?[]:(data||[]).map(row=>({title:row[t[1]]||"Family record",detail:row.description||row.body||row.story||row.notes||row.location||"",category:t[2],href:t[3]}))}));const rows=found.flat();results.innerHTML=rows.map(x=>'<article class="record"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.detail)+'</p><span class="record-meta">'+esc(x.category)+'</span></div><a class="button small" href="'+x.href+'">Open section</a></article>').join("")||'<div class="empty">No matching family records were found.</div>'});
 }
+function familyDateString(date=new Date()){
+ const zone=state.family?.timezone||"America/Los_Angeles";
+ const parts=new Intl.DateTimeFormat("en-US",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+ const part=type=>parts.find(x=>x.type===type)?.value||"00";
+ return part("year")+"-"+part("month")+"-"+part("day");
+}
 function choreOccursOn(chore,dateString){
  const recurrence=String(chore.recurrence||"one_time").toLowerCase();
- const due=chore.due_date;
- if(!due)return true;
- const [yy,mm,dd]=due.split("-").map(Number),[ty,tm,td]=dateString.split("-").map(Number);
- const start=new Date(Date.UTC(yy,mm-1,dd)),target=new Date(Date.UTC(ty,tm-1,td));
- const days=Math.floor((target-start)/86400000);
+ if(!chore.due_date)return true;
+ const [yy,mm,dd]=String(chore.due_date).slice(0,10).split("-").map(Number);
+ const [ty,tm,td]=String(dateString).slice(0,10).split("-").map(Number);
+ if(!yy||!mm||!dd||!ty||!tm||!td)return false;
+ const start=new Date(Date.UTC(yy,mm-1,dd));
+ const target=new Date(Date.UTC(ty,tm-1,td));
+ const days=Math.round((target-start)/86400000);
  if(days<0)return false;
+ const monthOffset=(ty-yy)*12+(tm-mm);
+ const targetMonthLastDay=new Date(Date.UTC(ty,tm,0)).getUTCDate();
+ const scheduledMonthDay=Math.min(dd,targetMonthLastDay);
  switch(recurrence){
   case "one_time":return days===0;
   case "daily":return true;
@@ -165,20 +176,26 @@ function choreOccursOn(chore,dateString){
   case "weekends":return target.getUTCDay()===0||target.getUTCDay()===6;
   case "weekly":return days%7===0;
   case "biweekly":return days%14===0;
-  case "monthly":return td===dd;
-  case "bimonthly":return (ty-yy)*12+(tm-mm)>=0&&((ty-yy)*12+(tm-mm))%2===0&&td===dd;
-  case "quarterly":return (ty-yy)*12+(tm-mm)>=0&&((ty-yy)*12+(tm-mm))%3===0&&td===dd;
-  case "yearly":return tm===mm&&td===dd;
+  case "monthly":return td===scheduledMonthDay;
+  case "bimonthly":return monthOffset>=0&&monthOffset%2===0&&td===scheduledMonthDay;
+  case "quarterly":return monthOffset>=0&&monthOffset%3===0&&td===scheduledMonthDay;
+  case "yearly":{
+   const lastDay=new Date(Date.UTC(ty,mm,0)).getUTCDate();
+   return tm===mm&&td===Math.min(dd,lastDay);
+  }
   case "as_needed":return true;
-  default:return true;
+  default:return days===0;
  }
+}
+function choreRecurrenceLabel(value){
+ return ({one_time:"One time",daily:"Daily",weekdays:"Weekdays",weekends:"Weekends",weekly:"Weekly",biweekly:"Every 2 weeks",monthly:"Monthly",bimonthly:"Every 2 months",quarterly:"Every 3 months",yearly:"Yearly",as_needed:"As needed"})[String(value||"one_time").toLowerCase()]||"One time";
 }
 async function renderDailyChores(){
 const area=$("#module-area");if(!area)return;
 const card=document.createElement("section");card.className="card";card.innerHTML='<div class="eyebrow">TODAY · HOUSEHOLD ROUTINE</div><h2>Daily chore checklist</h2><p>Check off each task when it is finished. Daily completion history is kept by date.</p><div id="daily-chore-progress" class="table-note"></div><div id="daily-chore-list" class="record-list"><div class="empty">Loading today’s chores…</div></div>';
 area.prepend(card);
 const list=card.querySelector("#daily-chore-list"),progress=card.querySelector("#daily-chore-progress");
-const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+const today=familyDateString();
 const [chores,done,members]=await Promise.all([
 client.from("family_chores").select("*").eq("family_id",state.family.id).eq("is_active",true).order("category").order("title"),
 client.from("family_chore_completions").select("chore_id,completed_by,created_at").eq("family_id",state.family.id).eq("completion_date",today),
@@ -188,7 +205,7 @@ if(chores.error||done.error||members.error){list.innerHTML='<div class="notice e
 const completed=new Map((done.data||[]).map(x=>[x.chore_id,x])),names=new Map((members.data||[]).map(x=>[x.user_id,x.display_name]));
 const rows=(chores.data||[]).filter(x=>choreOccursOn(x,today)),render=()=>{
 const count=rows.filter(x=>completed.has(x.id)).length;progress.textContent=count+" of "+rows.length+" chores completed today";
-list.innerHTML=rows.map(x=>{const isDone=completed.has(x.id),assignee=names.get(x.assigned_to)||"Anyone";return '<label class="daily-chore-row '+(isDone?"is-done":"")+'"><input type="checkbox" data-chore-id="'+esc(x.id)+'" '+(isDone?"checked":"")+'><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.category||"General")+' · '+esc(assignee)+(x.recurrence==="daily"?" · Every day":"")+'</small></span><span class="chore-state">'+(isDone?"Completed":"To do")+'</span></label>'}).join("")||'<div class="empty">No chores scheduled for today yet. Add a chore in the Chores & cleaning section above.</div>';
+list.innerHTML=rows.map(x=>{const isDone=completed.has(x.id),assignee=names.get(x.assigned_to)||"Anyone";return '<label class="daily-chore-row '+(isDone?"is-done":"")+'"><input type="checkbox" data-chore-id="'+esc(x.id)+'" '+(isDone?"checked":"")+'><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.category||"General")+' · '+esc(assignee)+(" · "+choreRecurrenceLabel(x.recurrence))+'</small></span><span class="chore-state">'+(isDone?"Completed":"To do")+'</span></label>'}).join("")||'<div class="empty">No chores scheduled for today yet. Add a chore in the Chores & cleaning section above.</div>';
 list.querySelectorAll("[data-chore-id]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.choreId;input.disabled=true;try{if(input.checked){const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:today,completed_by:state.user.id});if(error)throw error;completed.set(id,{completed_by:state.user.id})}else{const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",today);if(error)throw error;completed.delete(id)}render()}catch(e){input.checked=!input.checked;toast(e.message,true);input.disabled=false}}))
 };window.__refreshDailyChores=render;render();
 }
@@ -197,7 +214,7 @@ async function renderMyChores(){
 const area=$("#module-area");if(!area)return;
 area.innerHTML='<section class="card chore-dashboard"><div class="eyebrow">YOUR HOUSEHOLD RESPONSIBILITIES</div><h2>My chores</h2><p>See chores assigned to you and shared household tasks. Chore creation, editing and administration are managed by family administrators.</p><div id="my-chore-summary" class="tree-overview"><div><strong>—</strong><span>Assigned to me</span></div><div><strong>—</strong><span>Completed today</span></div><div><strong>—</strong><span>Still to do</span></div></div><div class="toolbar chore-toolbar"><label for="my-chore-date">Showing date</label><input id="my-chore-date" type="date"><button class="button small" id="my-chore-today" type="button">Today</button></div><div id="my-chore-list" class="record-list"><div class="empty">Loading your chores…</div></div><p class="table-note">Adult family members can add and assign chores from this checklist.</p></section>';
 const list=$("#my-chore-list"),dateInput=$("#my-chore-date"),summary=$("#my-chore-summary");
-const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+const localDate=()=>familyDateString();
 dateInput.value=localDate();
 const [chores,members]=await Promise.all([
 client.from("family_chores").select("*").eq("family_id",state.family.id).eq("is_active",true).order("due_date").order("title"),
@@ -214,7 +231,7 @@ if(error){list.innerHTML='<div class="notice error">'+esc(error.message)+'</div>
 const completed=new Map((done||[]).map(x=>[x.chore_id,x]));
 const mine=rows.filter(c=>c.assigned_to===state.user.id).length,doneCount=rows.filter(c=>completed.has(c.id)).length;
 summary.innerHTML='<div><strong>'+mine+'</strong><span>Assigned to me</span></div><div><strong>'+doneCount+'</strong><span>Completed today</span></div><div><strong>'+(rows.length-doneCount)+'</strong><span>Still to do</span></div>';
-list.innerHTML=rows.map(c=>{const completion=completed.get(c.id),isDone=!!completion,assignee=c.assigned_to?names.get(c.assigned_to)||"Assigned member":"Open to everyone",doneBy=completion?names.get(completion.completed_by)||"A family member":"";return '<article class="record my-chore-record '+(isDone?"is-done":"")+'" data-chore="'+esc(c.id)+'"><div><strong>'+esc(c.title)+'</strong><p>'+esc(c.description||c.category||"Household task")+(isDone?'<br><span class="record-meta">Completed by '+esc(doneBy)+'</span>':"")+'</p><span class="record-meta">'+esc(assignee)+' · '+esc(c.recurrence||"One time")+(c.due_date?" · Due "+esc(c.due_date):"")+' · '+Number(c.points||1)+' point(s)</span></div><label class="chore-complete-control"><input type="checkbox" data-my-chore="'+esc(c.id)+'" '+(isDone?"checked":"")+(isDone&&completion.completed_by!==state.user.id?" disabled":"")+' > <span>'+(isDone?"Done":"Mark done")+(isDone&&completion.completed_by!==state.user.id?" · "+esc(doneBy):"")+'</span></label></article>'}).join("")||'<div class="empty">No chores are assigned to you for this date. You can still help with shared chores when they appear here.</div>';
+list.innerHTML=rows.map(c=>{const completion=completed.get(c.id),isDone=!!completion,assignee=c.assigned_to?names.get(c.assigned_to)||"Assigned member":"Open to everyone",doneBy=completion?names.get(completion.completed_by)||"A family member":"";return '<article class="record my-chore-record '+(isDone?"is-done":"")+'" data-chore="'+esc(c.id)+'"><div><strong>'+esc(c.title)+'</strong><p>'+esc(c.description||c.category||"Household task")+(isDone?'<br><span class="record-meta">Completed by '+esc(doneBy)+'</span>':"")+'</p><span class="record-meta">'+esc(assignee)+' · '+esc(choreRecurrenceLabel(c.recurrence))+(c.due_date?" · Starts "+esc(c.due_date):" · No start date")+' · '+Number(c.points||1)+' point(s)</span></div><label class="chore-complete-control"><input type="checkbox" data-my-chore="'+esc(c.id)+'" '+(isDone?"checked":"")+(isDone&&completion.completed_by!==state.user.id?" disabled":"")+' > <span>'+(isDone?"Done":"Mark done")+(isDone&&completion.completed_by!==state.user.id?" · "+esc(doneBy):"")+'</span></label></article>'}).join("")||'<div class="empty">No chores are assigned to you for this date. You can still help with shared chores when they appear here.</div>';
 list.querySelectorAll("[data-my-chore]").forEach(input=>input.addEventListener("change",async()=>{const id=input.dataset.myChore;input.disabled=true;try{if(input.checked){if(completed.has(id))throw new Error("This chore has already been marked complete today.");const {error}=await client.from("family_chore_completions").insert({family_id:state.family.id,chore_id:id,completion_date:date,completed_by:state.user.id});if(error)throw error;toast("Chore marked complete.")}else{const completion=completed.get(id);if(completion&&completion.completed_by!==state.user.id)throw new Error("Only the family member who checked off this chore can undo it.");const {error}=await client.from("family_chore_completions").delete().eq("family_id",state.family.id).eq("chore_id",id).eq("completion_date",date).eq("completed_by",state.user.id);if(error)throw error;toast("Completion unchecked.")}await render()}catch(e){toast(e.message,true);input.checked=!input.checked;input.disabled=false}}));
 }
 dateInput.addEventListener("change",render);$("#my-chore-today").addEventListener("click",()=>{dateInput.value=localDate();render()});
