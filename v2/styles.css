@@ -393,3 +393,21 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
 #admin-area .card .eyebrow{letter-spacing:.14em}
 @media(max-width:720px){.admin-directory-tools{grid-template-columns:1fr}.admin-member-record{align-items:flex-start;flex-direction:column}.admin-member-record .record-actions{width:100%;justify-content:flex-start}.admin-member-record .record-actions .button{flex:1}}
 @media(max-width:420px){.admin-member-record .record-actions{display:grid;grid-template-columns:1fr 1fr}.admin-member-record .record-actions [data-member-delete]{grid-column:1/-1}}
+
+
+/* Administration 4.6 — section navigation and searchable chore operations */
+.admin-jump-nav{position:sticky;top:8px;z-index:8;display:flex;gap:7px;overflow-x:auto;padding:9px;margin:0 0 16px;border:1px solid rgba(196,160,92,.2);border-radius:14px;background:rgba(9,16,21,.92);backdrop-filter:blur(14px);scrollbar-width:thin}
+.admin-jump-nav a{flex:0 0 auto;padding:8px 12px;border:1px solid rgba(255,255,255,.08);border-radius:999px;color:var(--muted);font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}
+.admin-jump-nav a:hover,.admin-jump-nav a:focus-visible{border-color:rgba(196,160,92,.5);background:rgba(196,160,92,.1);color:var(--ink);outline:none}
+#admin-area [id^="admin-"]{scroll-margin-top:84px}
+.admin-chore-tools{display:grid;grid-template-columns:minmax(200px,1fr) minmax(170px,.38fr) auto;align-items:end;gap:12px;margin:18px 0 10px}
+.admin-chore-tools label{display:grid;gap:6px}
+.admin-chore-tools label>span{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.admin-chore-tools input,.admin-chore-tools select{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font:inherit}
+.admin-chore-tools .admin-result-count{min-width:90px;margin:0 0 10px;text-align:right}
+#admin-chore-list [data-admin-chore][hidden]{display:none!important}
+#admin-chore-list .record{transition:border-color .16s ease,background .16s ease}
+#admin-chore-list .record:hover{border-color:rgba(196,160,92,.35);background:rgba(196,160,92,.035)}
+#admin-invitations,#admin-settings,#admin-chores{scroll-margin-top:90px}
+@media(max-width:720px){.admin-jump-nav{top:4px}.admin-chore-tools{grid-template-columns:1fr 1fr}.admin-chore-tools .admin-result-count{grid-column:1/-1;text-align:left;margin:0}}
+@media(max-width:420px){.admin-jump-nav{margin-inline:-4px}.admin-jump-nav a{padding:8px 10px;font-size:10px}.admin-chore-tools{grid-template-columns:1fr}}
