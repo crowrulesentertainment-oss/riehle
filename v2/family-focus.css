@@ -397,3 +397,18 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .focus-module[data-module="journal"] #module-area .record{transition:border-color .18s ease,background .18s ease}
 .focus-module[data-module="journal"] #module-area .record:hover{border-color:rgba(226,193,124,.42);background:rgba(255,255,255,.045)}
 @media(max-width:600px){.journal-library-top{align-items:flex-start;flex-direction:column}.journal-library-filters{grid-template-columns:1fr}.journal-library-tools{padding:15px}}
+
+/* Personal dreams and goals journey reflections */
+.journal-journey{margin:22px 0;padding:clamp(20px,3vw,30px);border:1px solid rgba(226,193,124,.22);border-radius:18px;background:radial-gradient(ellipse at 90% 0%,rgba(148,105,66,.16),transparent 38%),linear-gradient(135deg,rgba(28,39,49,.97),rgba(14,22,30,.97))}
+.journal-journey-heading{max-width:780px}
+.journal-journey-heading h2{margin:7px 0 9px;font:600 clamp(25px,3.2vw,36px)/1.15 'Playfair Display',Georgia,serif;color:#f4ead5}
+.journal-journey-heading p,.journal-journey-note{color:var(--focus-muted);font-size:12px;line-height:1.8}
+.journal-journey-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:20px}
+.journal-journey-grid article{display:flex;flex-direction:column;align-items:flex-start;min-height:220px;padding:17px;border:1px solid rgba(226,193,124,.17);border-radius:13px;background:rgba(255,255,255,.035)}
+.journal-journey-grid article>span{color:var(--focus-gold);font-size:9px;font-weight:850;letter-spacing:.1em}
+.journal-journey-grid h3{margin:12px 0 7px;color:#f2eee5;font:600 17px/1.25 'Playfair Display',Georgia,serif}
+.journal-journey-grid p{flex:1;margin:0 0 14px;color:var(--focus-muted);font-size:11px;line-height:1.65}
+.journal-journey-grid .button{margin-top:auto}
+.journal-journey-note{margin:17px 0 0;padding-top:13px;border-top:1px solid rgba(255,255,255,.09)}
+@media(max-width:900px){.journal-journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.journal-journey-grid{grid-template-columns:1fr}.journal-journey-grid article{min-height:0}.journal-journey-grid p{margin-bottom:13px}}
