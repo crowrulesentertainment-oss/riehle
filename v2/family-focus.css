@@ -572,3 +572,8 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
  .focus-welcome.is-today-slide .hero-side-stack .today-plan-list{grid-template-columns:1fr;max-height:220px;overflow-y:auto}
  .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{display:block}
 }
+
+
+/* Keep the daily plan, points total, and family leaderboard exclusive to slide one. */
+.focus-welcome:not(.is-today-slide) .today-plan-card,
+.focus-welcome:not(.is-today-slide) .hero-family-leaderboard{display:none!important}
