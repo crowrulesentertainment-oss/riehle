@@ -190,14 +190,36 @@ async function createFamily(e){e.preventDefault();const name=$("#new-family-name
 async function createInvite(e){e.preventDefault();if(state.role!=="owner"){toast("Only the family owner can invite members.",true);return}try{const {data,error}=await client.rpc("create_family_name_invitation",{p_family_id:state.family.id,p_display_name:$("#invite-display-name").value.trim(),p_role:$("#invite-role").value});if(error)throw error;const url=location.origin+location.pathname.replace(/hub\.html$/,"login.html")+"#invite="+data;$("#invite-result").innerHTML='<p class="success">Invitation created. Send this private link to the relative:</p><input readonly value="'+esc(url)+'"><button class="button small" id="copy-invite">Copy invitation link</button>';$("#copy-invite").addEventListener("click",()=>navigator.clipboard.writeText(url));toast("Invitation created.")}catch(err){toast(err.message,true)}}
 async function saveFamilyName(){if(!["owner","admin"].includes(state.role)){toast("Administrator access required.",true);return}const name=$("#family-name-edit").value.trim();if(!name)return;const {error}=await client.from("families").update({name}).eq("id",state.family.id);if(error)toast(error.message,true);else{toast("Family name updated.");$("#family-name").textContent=name}}
 function renderFamilySwitcher(){const s=$("#family-switcher");s.innerHTML=state.families.map(x=>'<option value="'+esc(x.family.id)+'">'+esc(x.family.name)+'</option>').join("");s.value=state.family.id;s.addEventListener("change",()=>{localStorage.setItem("riehle-family-v2",s.value);location.reload()})}
-async function loadHomeShoutouts(){
+async async function loadHomeShoutouts(){
  const host=$("#home-shoutouts");if(!host||!state.family||!state.user)return;
- host.innerHTML='<div class="empty">Loading family videos…</div>';
+ host.innerHTML='<div class="home-reel-loading">Loading family reels…</div>';
  try{
-  const {data:rows,error}=await client.from("family_video_shoutouts").select("id,title,message,media_path,created_at,status,recipient_id").eq("family_id",state.family.id).eq("status","approved").or("recipient_id.is.null,recipient_id.eq."+state.user.id).order("created_at",{ascending:false}).limit(4);
+  const {data:rows,error}=await client.from("family_video_shoutouts").select("id,title,message,media_path,created_at,status,recipient_id").eq("family_id",state.family.id).eq("status","approved").or("recipient_id.is.null,recipient_id.eq."+state.user.id).order("created_at",{ascending:false}).limit(50);
   if(error)throw error;
-  const cards=await Promise.all((rows||[]).map(async row=>({...row,media_url:await familyMediaUrl(row.media_path,"family-shoutouts")})));
-  host.innerHTML=cards.map(row=>'<article class="shoutout-card"><div class="shoutout-video-wrap"><video controls playsinline preload="metadata" class="shoutout-video" src="'+esc(row.media_url)+'"></video></div><div class="shoutout-copy"><div class="eyebrow">'+new Date(row.created_at).toLocaleDateString()+'</div><h3>'+esc(row.title||"Family shoutout")+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'</div></article>').join("")||'<div class="empty">No approved family videos yet. Record a hello or celebration and it will appear here after review.</div>';
+  const reels=await Promise.all((rows||[]).map(async row=>({...row,media_url:await familyMediaUrl(row.media_path,"family-shoutouts")})));
+  if(!reels.length){host.innerHTML='<div class="empty">No approved family videos yet. Record a hello or celebration and it will appear here after review.</div>';return}
+  let activeIndex=0,touchStartY=0,wheelLocked=false;
+  const render=()=>{
+   const row=reels[activeIndex],date=new Date(row.created_at).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+   host.innerHTML='<div class="home-reel-player" tabindex="0" role="region" aria-label="Family video reels. Use the up and down arrow keys to change videos.">'+
+    '<button class="home-reel-arrow" type="button" data-home-reel-step="-1" aria-label="Previous shoutout" '+(activeIndex===0?'disabled':'')+'>↑</button>'+
+    '<article class="home-reel-card"><div class="home-reel-video-frame"><video class="home-reel-video" controls playsinline muted autoplay loop preload="metadata" aria-label="'+esc(row.title||"Family shoutout")+'" src="'+esc(row.media_url)+'"></video><span class="home-reel-overlay-label">RIEHLE FAMILY · REELS</span></div><div class="home-reel-copy"><div class="eyebrow">'+esc(date)+'</div><h3>'+esc(row.title||"Family shoutout")+'</h3>'+(row.message?'<p>'+esc(row.message)+'</p>':'')+'</div></article>'+
+    '<button class="home-reel-arrow" type="button" data-home-reel-step="1" aria-label="Next shoutout" '+(activeIndex===reels.length-1?'disabled':'')+'>↓</button></div>'+
+    '<div class="home-reel-controls"><button class="button ghost small" type="button" data-home-reel-step="-1" '+(activeIndex===0?'disabled':'')+'>← Previous</button><span class="home-reel-position" aria-live="polite">'+(activeIndex+1)+' / '+reels.length+'</span><button class="button primary small" type="button" data-home-reel-step="1" '+(activeIndex===reels.length-1?'disabled':'')+'>Next →</button></div>'+
+    '<div class="home-reel-dots" aria-label="Choose a shoutout">'+reels.map((_,i)=>'<button type="button" data-home-reel-index="'+i+'" class="'+(i===activeIndex?'is-active':'')+'" aria-label="Show shoutout '+(i+1)+'" aria-current="'+(i===activeIndex?'true':'false')+'"></button>').join("")+'</div>';
+   const video=host.querySelector("video");if(video){video.play().catch(()=>{});}
+  };
+  const move=step=>{const next=Math.max(0,Math.min(reels.length-1,activeIndex+step));if(next===activeIndex)return;activeIndex=next;render()};
+  host.addEventListener("click",event=>{
+   const step=event.target.closest("[data-home-reel-step]"),dot=event.target.closest("[data-home-reel-index]");
+   if(step)move(Number(step.dataset.homeReelStep));
+   else if(dot){const next=Number(dot.dataset.homeReelIndex);if(Number.isInteger(next)&&next>=0&&next<reels.length){activeIndex=next;render()}}
+  });
+  host.addEventListener("keydown",event=>{if(event.target.matches("button,video,input,textarea"))return;if(event.key==="ArrowDown"||event.key==="ArrowRight"){event.preventDefault();move(1)}else if(event.key==="ArrowUp"||event.key==="ArrowLeft"){event.preventDefault();move(-1)}});
+  host.addEventListener("touchstart",event=>{touchStartY=event.changedTouches[0]?.clientY||0},{passive:true});
+  host.addEventListener("touchend",event=>{const endY=event.changedTouches[0]?.clientY||0,diff=touchStartY-endY;if(Math.abs(diff)>45)move(diff>0?1:-1)},{passive:true});
+  host.addEventListener("wheel",event=>{if(Math.abs(event.deltaY)<25||wheelLocked)return;event.preventDefault();wheelLocked=true;move(event.deltaY>0?1:-1);setTimeout(()=>{wheelLocked=false},550)},{passive:false});
+  render();
  }catch(error){host.innerHTML='<div class="notice error">'+esc(error.message||"Family videos are temporarily unavailable.")+'</div>'}
 }
 async function loadDashboard(){
@@ -1078,9 +1100,9 @@ async function renderAdminPanel(){
 function installGlobalNavigation(){
  const inPages=location.pathname.includes("/pages/");
  const href=target=>target.startsWith("pages/")?(inPages?"./"+target.slice(6):"./"+target):(inPages?"../"+target:"./"+target);
- const primary=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chore checklist"],["pages/planner.html","◷","Daily planner"],["pages/journal.html","✎","Personal journal"],["pages/shoutouts.html","▶","Video shoutouts"],["pages/points.html","★","Points"],["pages/rewards.html","🎁","Rewards"],["pages/family-rules.html","⚖","Family Code"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))primary.push(["pages/admin.html","⚙","Admin"]);
+ const primary=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chore checklist"],["pages/planner.html","◷","Daily planner"],["pages/journal.html","✎","Personal journal"],["pages/profiles.html","◎","Family Profiles"],["pages/shoutouts.html","▶","Video shoutouts"],["pages/points.html","★","Points"],["pages/rewards.html","🎁","Rewards"],["pages/family-rules.html","⚖","Family Code"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))primary.push(["pages/admin.html","⚙","Admin"]);
  const nav=$(".site-nav");if(nav){nav.innerHTML='<div class="shell site-nav-inner">'+primary.map(x=>'<a href="'+href(x[0])+'">'+x[1]+' '+x[2]+'</a>').join("")+'</div>';const current=location.pathname.split("/").pop();nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href").split("/").pop()===current)a.setAttribute("aria-current","page")})}
- const mobile=$(".mobile-nav");if(mobile){const mobileItems=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chores"],["pages/planner.html","◷","Planner"],["pages/journal.html","✎","Journal"],["pages/shoutouts.html","▶","Shoutouts"],["pages/points.html","★","Points"],["pages/rewards.html","🎁","Rewards"],["pages/family-rules.html","⚖","Family Code"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))mobileItems.push(["pages/admin.html","⚙","Admin"]);mobile.innerHTML=mobileItems.map(x=>'<a href="'+href(x[0])+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("")}
+ const mobile=$(".mobile-nav");if(mobile){const mobileItems=[["hub.html","⌂","Home"],["pages/chores.html","✓","Chores"],["pages/planner.html","◷","Planner"],["pages/journal.html","✎","Journal"],["pages/profiles.html","◎","Profiles"],["pages/shoutouts.html","▶","Shoutouts"],["pages/points.html","★","Points"],["pages/rewards.html","🎁","Rewards"],["pages/family-rules.html","⚖","Family Code"]];if(["owner","admin"].includes(String(state.role||"").toLowerCase()))mobileItems.push(["pages/admin.html","⚙","Admin"]);mobile.innerHTML=mobileItems.map(x=>'<a href="'+href(x[0])+'"><span>'+x[1]+'</span>'+x[2]+'</a>').join("")}
  const top=$(".top-actions");if(top&&!$("#live-clock")){const c=document.createElement("span");c.className="status";c.id="live-clock";c.textContent="--:--";top.insertBefore(c,top.firstChild)}
  if(!$('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href=inPages?"../manifest.webmanifest":"./manifest.webmanifest";document.head.append(l)}
  if("serviceWorker" in navigator)navigator.serviceWorker.register(inPages?"../sw.js":"./sw.js").catch(()=>{});
