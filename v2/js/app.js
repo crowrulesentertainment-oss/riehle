@@ -315,22 +315,22 @@ await render();
 async function loadFamilyTree(){
 const box=$("#family-tree-list");if(!box)return;
 box.innerHTML='<div class="empty">Loading family tree…</div>';
-let people=[],rels=[],source="family_ancestors";
+let people=[],rels=[],source="family_history_people";
 let result=await Promise.all([
-client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),
-client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)
+client.from("family_history_people").select("*").eq("family_id",state.family.id).order("birth_date"),
+client.from("family_history_relationships").select("*").eq("family_id",state.family.id)
 ]);
 if(result[0].error||result[1].error){box.innerHTML='<div class="notice error">'+esc((result[0].error||result[1].error).message)+'</div>';return}
-people=result[0].data||[];rels=result[1].data||[];
+people=(result[0].data||[]).map(p=>({...p,photo_url:p.photo_path||"",generation_label:p.display_name||""}));
+rels=result[1].data||[];
 if(!people.length){
- source="family_history_people";
+ source="family_ancestors";
  result=await Promise.all([
- client.from("family_history_people").select("*").eq("family_id",state.family.id).order("birth_date"),
- client.from("family_history_relationships").select("*").eq("family_id",state.family.id)
+ client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),
+ client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)
  ]);
  if(result[0].error||result[1].error){box.innerHTML='<div class="notice error">'+esc((result[0].error||result[1].error).message)+'</div>';return}
- people=(result[0].data||[]).map(p=>({...p,photo_url:p.photo_path||"",generation_label:p.display_name||""}));
- rels=result[1].data||[];
+ people=result[0].data||[];rels=result[1].data||[];
 }
 if(!people.length){
 box.innerHTML='<div class="heritage-start"><h3>Your family tree starts with one person</h3><p>Use the <strong>Ancestor profiles</strong> form below to add yourself, a parent, grandparent or another known relative. Then add a relationship to connect each person.</p><ol><li><strong>Add people:</strong> enter a full name and any known birth details. You can leave unknown dates blank.</li><li><strong>Connect spouses:</strong> add a relationship with type <em>spouse</em> between the two people.</li><li><strong>Connect generations:</strong> add <em>parent</em> from parent to child (or <em>child</em> in the reverse direction).</li><li><strong>Build gradually:</strong> save what you know, then add photos, stories and sources over time.</li></ol><a class="button primary" href="#module-area">Go to ancestor profiles ↓</a><p class="table-note">The tree never invents relatives or assumes a relationship. Only the connections you record are displayed.</p></div>';
