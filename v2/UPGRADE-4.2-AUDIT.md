@@ -44,7 +44,7 @@ The Supabase Security Advisor reports outstanding items that need their own revi
 
 - `award_points_for_chore_completion()` is a `SECURITY DEFINER` trigger function with execute grants reported for `anon` and `authenticated`. Its trigger-only execution model should be reviewed and its direct execute grants narrowed in a separate migration.
 - `lookup_family_exhibit_share()` is also `SECURITY DEFINER`, but its implementation validates a hashed share token, revocation, expiry, view limits and published-exhibit status before returning a limited public payload. Keep this separate from the trigger-function finding.
-- The advisor reports duplicate permissive-policy warnings, missing foreign-key indexes, unused indexes and a duplicate index. These need query/policy review before cleanup.
+- The advisor reports 36 groups of multiple permissive policies, 119 foreign keys without supporting indexes, 113 unused indexes and one duplicate index. These need query/policy review before cleanup.
 - Leaked-password protection is not enabled in Auth.
 
 RLS remains enabled and unchanged. No policies, grants, functions, Edge Functions, buckets, Auth settings or live records were modified.
