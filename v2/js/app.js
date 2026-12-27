@@ -195,7 +195,7 @@ if(moduleId==="journal"){
   progress:"MY PROGRESS SO FAR\nWhat have I already done, learned, or overcome? What small win deserves recognition? What am I proud of, even if I am not at the finish line?\n\n",
   next:"MY NEXT STEP\nWhat is one realistic action I can take next? When could I take it? What might get in the way, and what support would help?\n\n"
  };
- area.querySelectorAll("[data-journal-prompt]").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("[data-journal-prompt]").forEach(button=>button.addEventListener("click",()=>{
   const field=area.querySelector('textarea[name="body"],textarea');
   if(!field){toast("Open a new journal entry first, then choose a reflection prompt.",true);return}
   const prompt=prompts[button.dataset.journalPrompt]||"";
