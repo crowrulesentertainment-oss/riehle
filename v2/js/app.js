@@ -571,8 +571,11 @@ const drawTreeConnections=()=>{
    const mid=(parent.bottom+child.top)/2;
    addPath("M "+parent.cx+" "+parent.bottom+" V "+mid+" H "+child.cx+" V "+child.top,"parent");
   }else if(["spouse","ex_spouse"].includes(r.relationship_type)){
-   const y=Math.max(a.top,b.top)+22;
-   addPath("M "+a.cx+" "+y+" H "+b.cx,"spouse");
+   const left=a.cx<b.cx?a:b,right=a.cx<b.cx?b:a;
+   addPath("M "+left.right+" "+((left.top+left.bottom)/2)+" H "+right.left,"spouse");
+  }else if(r.relationship_type==="sibling"){
+   const left=a.cx<b.cx?a:b,right=a.cx<b.cx?b:a;
+   addPath("M "+left.right+" "+((left.top+left.bottom)/2)+" H "+right.left,"other");
   }else{
    addPath("M "+a.cx+" "+a.cy+" L "+b.cx+" "+b.cy,"other");
   }
