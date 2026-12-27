@@ -67,20 +67,24 @@ function memberEmail(name){const x=slug(name);if(x.length<2||x.length>40)throw n
 function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
 function addCalendarDays(dateString,days){const [y,m,d]=dateString.split("-").map(Number);const date=new Date(Date.UTC(y,m-1,d+days));return date.toISOString().slice(0,10)}
 async function loadHeroTodayPlan(){
- const title=$("#hero-welcome-title"),dateEl=$("#today-plan-date"),list=$("#today-plan-list"),count=$("#today-plan-count");
+ const title=$("#hero-welcome-title"),dateEl=$("#today-plan-date"),list=$("#today-plan-list"),count=$("#today-plan-count"),pointsEl=$("#hero-points-total");
  if(title)title.innerHTML='Welcome, '+esc(state.member?.display_name||"family")+'!<br><em>Today is yours.</em>';
  const today=familyDateString(),tomorrow=addCalendarDays(today,1);
  if(dateEl)dateEl.textContent=new Date(today+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:state.family?.timezone||"America/Los_Angeles"});
  if(list)list.innerHTML='<div class="today-plan-loading">Gathering your family plans…</div>';
  try{
-  const [choresResult,doneResult,remindersResult]=await Promise.all([
+  const [choresResult,doneResult,remindersResult,pointsResult]=await Promise.all([
    client.from("family_chores").select("id,title,description,category,assigned_to,recurrence,due_date,times_per_day").eq("family_id",state.family.id).eq("is_active",true),
    client.from("family_chore_completions").select("id,chore_id,completed_by,completion_number").eq("family_id",state.family.id).eq("completion_date",today),
-   client.from("family_reminders").select("id,title,details,remind_at").eq("user_id",state.user.id).gte("remind_at",today+"T00:00:00").lt("remind_at",tomorrow+"T00:00:00").order("remind_at",{ascending:true})
+   client.from("family_reminders").select("id,title,details,remind_at").eq("user_id",state.user.id).gte("remind_at",today+"T00:00:00").lt("remind_at",tomorrow+"T00:00:00").order("remind_at",{ascending:true}),
+   client.from("family_point_transactions").select("points").eq("family_id",state.family.id).eq("member_id",state.user.id)
   ]);
   if(choresResult.error)throw choresResult.error;
   if(doneResult.error)throw doneResult.error;
   if(remindersResult.error&& !/does not exist|schema cache/i.test(remindersResult.error.message))throw remindersResult.error;
+  if(pointsResult.error)throw pointsResult.error;
+  const pointsTotal=(pointsResult.data||[]).reduce((sum,row)=>sum+(Number(row.points)||0),0);
+  if(pointsEl)pointsEl.textContent=pointsTotal.toLocaleString()+" points";
   const chores=(choresResult.data||[]).filter(ch=>(!ch.assigned_to||ch.assigned_to===state.user.id)&&choreOccursOn(ch,today));
   const completions=doneResult.data||[];
   const pendingChores=chores.filter(ch=>completions.filter(x=>x.chore_id===ch.id&&x.completed_by===state.user.id).length<Math.max(1,Number(ch.times_per_day||1)));
