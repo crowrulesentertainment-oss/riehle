@@ -445,6 +445,19 @@ return;
 }
 const byId=new Map(people.map(p=>[p.id,p])),parents=new Map(),spouses=new Map(),partnerKinds=new Map(),children=new Map();
 const formatFamilyDate=value=>{if(!value)return "";const parts=value.slice(0,10).split("-").map(Number);return parts.length===3?new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):value};
+const relationshipDetails=new Map();
+const addRelationship=(id,label,notes)=>{if(!id)return;relationshipDetails.set(id,[...(relationshipDetails.get(id)||[]),{label,notes:notes||""]])};
+rels.forEach(r=>{
+ const first=byId.get(r.person_id),second=byId.get(r.related_person_id);if(!first||!second)return;
+ const a=first.full_name||"Unknown person",b=second.full_name||"Unknown person",note=String(r.notes||"").trim();
+ if(r.relationship_type==="parent"){addRelationship(r.person_id,"Parent of "+b,note);addRelationship(r.related_person_id,"Child of "+a,note)}
+ else if(r.relationship_type==="child"){addRelationship(r.person_id,"Child of "+b,note);addRelationship(r.related_person_id,"Parent of "+a,note)}
+ else if(r.relationship_type==="step_child"){addRelationship(r.person_id,"Step-parent of "+b,note);addRelationship(r.related_person_id,"Step-child of "+a,note)}
+ else if(r.relationship_type==="spouse"){addRelationship(r.person_id,"Spouse / partner of "+b,note);addRelationship(r.related_person_id,"Spouse / partner of "+a,note)}
+ else if(r.relationship_type==="ex_spouse"){addRelationship(r.person_id,"Former spouse of "+b,note);addRelationship(r.related_person_id,"Former spouse of "+a,note)}
+ else if(r.relationship_type==="sibling"){addRelationship(r.person_id,"Sibling of "+b,note);addRelationship(r.related_person_id,"Sibling of "+a,note)}
+ else {addRelationship(r.person_id,(r.relationship_type||"Related")+" · "+b,note);addRelationship(r.related_person_id,(r.relationship_type||"Related")+" · "+a,note)}
+});
 rels.forEach(r=>{
  let parent=null,child=null;
  if(r.relationship_type==="parent"){parent=r.person_id;child=r.related_person_id}
