@@ -1,15 +1,15 @@
 {
-  "name": "Riehle Family 3.0",
+  "name": "Riehle Family Hub 4.2",
   "short_name": "Riehle Family",
   "start_url": "./hub.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d1412",
   "theme_color": "#0d1412",
-  "description": "Riehle Family 3.0 — our people, stories, planning and legacy.",
+  "description": "Riehle Family Hub 4.2 — our people, stories, planning and legacy.",
   "icons": [
     {
-      "src": "../icons/family-hub.svg",
+      "src": "./family-hub.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

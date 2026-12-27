@@ -1,1 +1,44 @@
-const CACHE="riehle-family-v5-clock-weather-7";const CORE=["./index.html","./hub.html","./styles.css","./js/app.js","./js/modules.js"];self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r.ok&&e.request.destination!=="document"){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>cached)))})
+const CACHE="riehle-family-v6-workspaces-20261226";
+const CORE=[
+ "./index.html","./login.html","./hub.html","./config.js","./family-hub.svg","./styles.css","./family-focus.css",
+ "./js/app.js","./js/modules.js","./manifest.webmanifest",
+ "./pages/admin.html","./pages/calendar.html","./pages/chores.html",
+ "./pages/communication.html","./pages/community.html","./pages/crowrules.html",
+ "./pages/education.html","./pages/emergency.html","./pages/family-rules.html",
+ "./pages/family.html","./pages/finances.html","./pages/goals.html",
+ "./pages/groceries.html","./pages/health.html","./pages/heritage.html",
+ "./pages/household.html","./pages/journal.html","./pages/meals.html",
+ "./pages/memories.html","./pages/museum.html","./pages/oral-history.html",
+ "./pages/pets.html","./pages/planner.html","./pages/points.html",
+ "./pages/resolutions.html","./pages/rewards.html","./pages/search.html",
+ "./pages/shoutouts.html","./pages/time-weather.html","./pages/travel.html",
+ "./pages/vehicles.html"
+];
+const scopePath=new URL("./",self.registration.scope).pathname;
+self.addEventListener("install",event=>{
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
+});
+self.addEventListener("activate",event=>{
+ event.waitUntil(caches.keys().then(keys=>Promise.all(
+  keys.filter(key=>key.startsWith("riehle-family-")&&key!==CACHE).map(key=>caches.delete(key))
+ )).then(()=>self.clients.claim()));
+});
+self.addEventListener("fetch",event=>{
+ const request=event.request;
+ if(request.method!=="GET")return;
+ const url=new URL(request.url);
+ if(url.origin!==self.location.origin||!url.pathname.startsWith(scopePath))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const cached=await cache.match(request,{ignoreSearch:true});
+  try{
+   const response=await fetch(request);
+   if(response.ok&&response.type!=="opaque")await cache.put(request,response.clone());
+   return response;
+  }catch(error){
+   if(cached)return cached;
+   if(request.mode==="navigate")return (await cache.match("./index.html"))||Response.error();
+   return Response.error();
+  }
+ })());
+});

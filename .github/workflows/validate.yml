@@ -1,7 +1,7 @@
 name: Validate Family Hub
 on:
   push:
-    branches: [main, phase-1-foundation, rebuild-v2]
+    branches: [main, phase-1-foundation, rebuild-v2, repair/riehle-family-hub-audit-2026-12-26]
   pull_request:
     branches: [main]
 jobs:
@@ -17,7 +17,9 @@ jobs:
       - name: Check public configuration
         run: node --check config.js
       - name: Check V2 application JavaScript
-        run: node --check v2/js/app.js && node --check v2/js/modules.js
+        run: node --check v2/config.js && node --check v2/js/app.js && node --check v2/js/modules.js && node --check v2/sw.js
+      - name: Validate V2 web manifest
+        run: python3 -m json.tool v2/manifest.webmanifest > /dev/null
       - name: Check HTML script references
         run: |
           python3 - <<'PY'
@@ -37,6 +39,54 @@ jobs:
               print("\n".join(errors))
               sys.exit(1)
           print("HTML script references are well formed.")
+          PY
+      - name: Validate V2 module registry and local routes
+        run: |
+          node - <<'JS'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          global.window = {};
+          require("./v2/js/modules.js");
+          const registry = window.RIEHLE_MODULES || {};
+          const special = new Set(["admin", "chores", "shoutouts", "points", "rewards", "search"]);
+          const pages = [path.join("v2", "index.html"), path.join("v2", "login.html"), path.join("v2", "hub.html"), ...fs.readdirSync("v2/pages").filter(x => x.endsWith(".html")).map(x => path.join("v2/pages", x))];
+          const errors = [];
+          for (const file of pages) {
+            const html = fs.readFileSync(file, "utf8");
+            const match = html.match(/<body\b[^>]*\bdata-module=["']([^"']+)["']/i);
+            if (match && !special.has(match[1]) && !Object.hasOwn(registry, match[1])) errors.push(`${file}: module "${match[1]}" has no registry entry`);
+          }
+          if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+          console.log("Every declared V2 module has a registered route.");
+          JS
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          import json, re, sys
+          pages = [Path("v2/index.html"), Path("v2/login.html"), Path("v2/hub.html"), *Path("v2/pages").glob("*.html")]
+          errors = []
+          for page in pages:
+              source = page.read_text(encoding="utf-8")
+              for attr, target in re.findall(r"\b(href|src)=[\"']([^\"']+)[\"']", source, re.I):
+                  parsed = urlsplit(target)
+                  if parsed.scheme or target.startswith("//") or not parsed.path:
+                      continue
+                  candidate = (page.parent / parsed.path).resolve()
+                  if not candidate.is_file():
+                      errors.append(f"{page}: missing local {attr} target {target}")
+          sw_source = Path("v2/sw.js").read_text(encoding="utf-8")
+          for target in re.findall(r'"(\./[^"]+)"', sw_source.split("const scopePath", 1)[0]):
+              if not (Path("v2") / target[2:]).is_file():
+                  errors.append("v2/sw.js: missing precache asset " + target)
+          manifest = json.loads(Path("v2/manifest.webmanifest").read_text(encoding="utf-8"))
+          for icon in manifest.get("icons", []):
+              target = urlsplit(icon.get("src", ""))
+              if target.scheme or target.netloc or not (Path("v2") / target.path).is_file():
+                  errors.append("v2/manifest.webmanifest: missing local icon " + icon.get("src", ""))
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("All local V2 links, assets and manifest icons resolve to repository files.")
           PY
       - name: Check whitespace errors
         run: git diff --check
