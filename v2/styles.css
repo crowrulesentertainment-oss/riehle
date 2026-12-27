@@ -318,3 +318,11 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
  .tree-card-heading small,.tree-card-status,.tree-card-bio,.tree-card-notes,.tree-card-links li span,.tree-card-no-links{color:#444!important}
  .tree-connection-lines{display:block!important}
 }
+
+
+/* Married couple grouping in the connected family tree */
+.tree-couple-cluster{display:flex;align-items:stretch;gap:12px;position:relative;padding:24px 12px 12px;border:1px solid rgba(216,137,145,.42);border-radius:16px;background:linear-gradient(145deg,rgba(216,137,145,.07),rgba(8,16,21,.35));}
+.tree-couple-label{position:absolute;top:7px;left:12px;color:#d88991;font-size:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.tree-couple-cluster .tree-person-card{flex:0 0 224px}
+@media(max-width:700px){.tree-couple-cluster{gap:10px;padding:23px 9px 9px}.tree-couple-cluster .tree-person-card{flex-basis:190px}}
+@media print{.tree-couple-cluster{background:#fff!important;border:1px solid #888!important}}
