@@ -330,11 +330,11 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 }
 @media(max-width:760px){
  .focus-welcome{
-  height:980px;
-  min-height:980px;
-  max-height:980px;
+  height:1160px;
+  min-height:1160px;
+  max-height:1160px;
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) 250px;
   gap:16px;
   padding:30px 22px 58px;
  }
@@ -343,7 +343,9 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
  .focus-welcome-copy{height:100%;min-height:0}
  .focus-welcome .hero-slide{max-height:100%;overflow-y:auto}
  .focus-welcome .hero-slider-controls{flex-wrap:wrap;gap:10px;margin-top:12px}
- .focus-welcome.is-today-slide .hero-weather-panel,
- .focus-welcome.is-family-slide .family-scene-panel{display:none}
+ .focus-welcome.is-today-slide .hero-weather-panel{display:flex;height:250px;min-height:0;max-height:250px;overflow:hidden}
+ .focus-welcome.is-family-slide .family-scene-panel{display:flex;height:250px;min-height:0;max-height:250px;overflow:hidden}
+ .focus-welcome:not(.is-today-slide):not(.is-family-slide) .hero-weather-panel,
+ .focus-welcome:not(.is-today-slide):not(.is-family-slide) .family-scene-panel{display:none}
 }
 @media(prefers-reduced-motion:reduce){.focus-welcome .hero-slide{animation:none!important}}
