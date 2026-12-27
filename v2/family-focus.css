@@ -666,3 +666,18 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .focus-welcome.is-journal-slide .hero-slider-controls{grid-column:1/-1;grid-row:2;margin-top:0}
 @media(max-width:900px){.focus-welcome.is-journal-slide{grid-template-columns:minmax(0,1fr) minmax(240px,.72fr)!important;gap:20px!important}.focus-welcome.is-journal-slide .family-scene-panel{min-height:400px}}
 @media(max-width:760px){.focus-welcome.is-journal-slide{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:20px!important;padding:34px 22px 46px!important}.focus-welcome.is-journal-slide .focus-welcome-copy{grid-column:1!important;grid-row:1!important}.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"] h1{font-size:clamp(39px,10vw,56px);margin:16px 0}.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"]>p{font-size:14px;line-height:1.72}.focus-welcome.is-journal-slide .family-scene-panel{grid-column:1!important;grid-row:2!important;min-height:300px;max-height:360px}.focus-welcome.is-journal-slide .hero-slider-controls{grid-column:1!important;grid-row:3!important;flex-wrap:wrap}}
+
+
+/* Slide four: replace the family photograph with a dedicated journaling scene. */
+.focus-welcome.is-journal-slide .family-scene-image{
+ background-image:linear-gradient(180deg,rgba(5,10,12,.03) 18%,rgba(5,10,12,.2) 48%,rgba(5,10,12,.9) 100%),url("https://images.stockcake.com/public/c/f/4/cf44ca50-e88c-42f3-ba37-e3124f8a9c9f_medium/writing-morning-moments-stockcake.jpg");
+ background-size:cover;
+ background-position:center;
+}
+.journal-scene-caption{display:none;position:relative;padding:clamp(22px,3vw,34px);color:#fff8e9}
+.journal-scene-caption>span{display:block;margin-bottom:12px;color:#e6ca8e;font-size:9px;font-weight:850;letter-spacing:.2em}
+.journal-scene-caption>strong{display:block;max-width:340px;font:500 clamp(25px,2.8vw,36px)/1.15 "Playfair Display",Georgia,serif}
+.journal-scene-caption>p{margin:12px 0 0;color:rgba(255,248,233,.82);font-size:12px;line-height:1.6}
+.journal-scene-caption>a{display:inline-block;margin-top:12px;color:#f0d99f;font-size:10px;text-underline-offset:3px}
+.focus-welcome.is-journal-slide .family-scene-caption{display:none}
+.focus-welcome.is-journal-slide .journal-scene-caption{display:block}
