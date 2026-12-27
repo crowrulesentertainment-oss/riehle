@@ -192,10 +192,10 @@ async function saveFamilyName(){if(!["owner","admin"].includes(state.role)){toas
 function renderFamilySwitcher(){const s=$("#family-switcher");s.innerHTML=state.families.map(x=>'<option value="'+esc(x.family.id)+'">'+esc(x.family.name)+'</option>').join("");s.value=state.family.id;s.addEventListener("change",()=>{localStorage.setItem("riehle-family-v2",s.value);location.reload()})}
 function mountGlobalFamilyReels(){
  if($("#global-family-reels")||!state.family||!state.user)return;
- const main=$("main");if(!main)return;
+ const main=$("main");if(!main)return;const hero=main.querySelector(".focus-welcome");if(!hero)return;
  const section=document.createElement("section");section.id="global-family-reels";section.className="global-family-reels shell";
  section.innerHTML='<div class="global-reels-heading"><div><div class="eyebrow">FAMILY CONNECTION · VIDEO MOMENTS</div><h2>Family Video Shoutouts</h2><p>Quick hellos, celebrations and messages from our family.</p></div><a class="button ghost small" href="' + (location.pathname.includes("/pages/")?"./shoutouts.html":"./pages/shoutouts.html") + '">All shoutouts →</a></div><div id="global-family-reel-player"><div class="empty">Loading family videos…</div></div>';
- main.parentNode.insertBefore(section,main);
+ hero.insertAdjacentElement("afterend",section);
  loadHomeShoutouts();
 }
 async function loadHomeShoutouts(){
