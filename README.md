@@ -172,3 +172,8 @@ The daily chore board uses date-specific completion rows in `family_chore_comple
 ## Phase 29 — Private Family Video Shoutouts
 
 Adds a family-only short-video feed for greetings, birthday wishes, congratulations and everyday updates. Active family members can upload MP4, WebM or MOV videos up to 30 seconds and 25 MB, add a title and optional short message, and watch videos using time-limited signed URLs. Media is stored in the existing private `family-memories` bucket under family/member-scoped paths. Row Level Security limits feed visibility to active family members; creators can delete their own posts and family owners/admins can moderate posts. Browser camera capture depends on device support; file selection is available on supported devices. The page is linked from the family dashboard and main navigation.
+
+
+## Phase 30 — Family Notification Reliability & Weekly Briefings
+
+Adds idempotent scheduled in-app reminder delivery and a weekly family briefing covering upcoming events, assigned chores, safety checklist tasks and reminders. Respects each member's existing notification preferences and quiet hours. Emergency-contact reads are narrowed to Owner/Admin/Adult by the reviewed Phase 30 reference SQL. Email and browser push are not included. Deployment requires a reviewed database migration, a deployed Edge Function and configured scheduler secrets; production remains unchanged until those gates pass.

@@ -7,6 +7,18 @@ on:
 jobs:
   syntax:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-ephemeral
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,7 +29,13 @@ jobs:
       - name: Check public configuration
         run: node --check config.js
       - name: Check V2 application JavaScript
-        run: node --check v2/config.js && node --check v2/js/app.js && node --check v2/js/modules.js && node --check v2/sw.js
+        run: |
+          node --check v2/config.js
+          node --check v2/js/app.js
+          node --check v2/js/modules.js
+          node --check v2/sw.js
+          cp supabase/functions/family-notification-dispatch/index.ts /tmp/family-notification-dispatch.js
+          node --check /tmp/family-notification-dispatch.js
       - name: Validate V2 web manifest
         run: python3 -m json.tool v2/manifest.webmanifest > /dev/null
       - name: Check HTML script references
@@ -88,5 +106,53 @@ jobs:
               sys.exit(1)
           print("All local V2 links, assets and manifest icons resolve to repository files.")
           PY
+      - name: Validate Phase 30 notification safeguards
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          sql = Path("database/phase30-family-notification-reliability-reference.sql").read_text()
+          fn = Path("supabase/functions/family-notification-dispatch/index.ts").read_text()
+          app = Path("v2/js/app.js").read_text()
+          modules = Path("v2/js/modules.js").read_text()
+          assert "unique (family_id, user_id, dedupe_key)" in sql
+          assert "adults read emergency contacts" in sql
+          assert 'onConflict: "family_id,user_id,dedupe_key"' in fn
+          assert "FAMILY_NOTIFICATION_CRON_SECRET" in fn
+          assert "SUPABASE_SERVICE_ROLE_KEY" in fn
+          assert "weekly_digest" in fn
+          assert "feature.hideForRoles" in app
+          assert "hideForRoles:true" in modules
+          print("Phase 30 notification safeguards are present.")
+          PY
+      - name: Validate Phase 30 isolated test harness
+        run: |
+          bash -n database/tests/run-phase30-isolated.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          test = Path("database/tests/phase30-migration-contract.sql").read_text()
+          matrix = Path("database/tests/phase30-role-permission-matrix.sql").read_text()
+          runner = Path("database/tests/run-phase30-isolated.sh").read_text()
+          fixture = Path("database/tests/phase30-disposable-fixture.sql").read_text()
+          assert "family_notifications_family_user_dedupe_key" in test
+          assert "family_smart_reminders_due_dispatch_idx" in test
+          assert "adults read emergency contacts" in test
+          assert "family members read emergency contacts" in test
+          assert all(role in matrix for role in ["Owner", "Admin", "Adult", "Member", "Relative", "Collaborator", "Public"])
+          assert "PHASE30_CONFIRM_DISPOSABLE" in runner
+          assert "localhost" in runner and "127.0.0.1" in runner
+          assert "idempotency pass" in runner
+          assert "phase30-family-notification-reliability-reference.sql" in runner
+          assert "private.has_family_role" in fixture
+          print("Phase 30 isolated migration and RLS test fixtures are present.")
+          PY
+      - name: Run Phase 30 isolated migration and role tests
+        env:
+          DATABASE_URL: "postgresql://postgres:${{ github.run_id }}-${{ github.run_attempt }}-ephemeral@localhost:5432/postgres"
+          PHASE30_CONFIRM_DISPOSABLE: YES
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f database/tests/phase30-disposable-fixture.sql
+          bash database/tests/run-phase30-isolated.sh
       - name: Check whitespace errors
         run: git diff --check

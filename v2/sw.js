@@ -1,9 +1,9 @@
-const CACHE="riehle-family-v7-communication-20261227";
+const CACHE="riehle-family-v8-reminder-dispatch-20261227";
 const CORE=[
  "./index.html","./login.html","./hub.html","./config.js","./family-hub.svg","./styles.css","./family-focus.css",
  "./js/app.js","./js/modules.js","./js/communication.js","./communication.css","./manifest.webmanifest",
  "./pages/admin.html","./pages/calendar.html","./pages/chores.html",
- "./pages/communication.html","./pages/community.html","./pages/crowrules.html",
+ "./pages/communication.html","./pages/reminders.html","./pages/community.html","./pages/crowrules.html",
  "./pages/education.html","./pages/emergency.html","./pages/family-rules.html",
  "./pages/family.html","./pages/finances.html","./pages/goals.html",
  "./pages/groceries.html","./pages/health.html","./pages/heritage.html",
