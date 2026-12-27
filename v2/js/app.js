@@ -93,7 +93,7 @@ async function loadHeroTodayPlan(){
    ...pendingChores.map(ch=>({title:ch.title,detail:ch.description||ch.category||"Household chore",kind:"Chore",href:"./pages/chores.html"})),
    ...reminders.map(row=>({title:row.title,detail:row.details||new Date(row.remind_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),kind:"Planner",href:"./pages/planner.html"}))
   ];
-  if(list)list.innerHTML=items.slice(0,6).map(item=>'<a class="today-plan-item" href="'+item.href+'"><span class="today-plan-check" aria-hidden="true">○</span><span class="today-plan-item-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.detail)+'</small></span><span class="today-plan-kind">'+esc(item.kind)+'</span></a>').join("")||'<div class="today-plan-empty">You’re all caught up. No chores or planner reminders are scheduled for you today.</div>';
+  if(list)list.innerHTML=items.map(item=>'<a class="today-plan-item" href="'+item.href+'"><span class="today-plan-check" aria-hidden="true">○</span><span class="today-plan-item-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.detail)+'</small></span><span class="today-plan-kind">'+esc(item.kind)+'</span></a>').join("")||'<div class="today-plan-empty">You’re all caught up. No chores or planner reminders are scheduled for you today.</div>';
   if(count)count.textContent=items.length?items.length+" item"+(items.length===1?"":"s")+" on your list today":"Nothing scheduled — enjoy the breathing room";
  }catch(error){if(list)list.innerHTML='<div class="today-plan-empty">Your plan could not be loaded right now. Open your planner or chore list to check today’s details.</div>';if(count)count.textContent="Your family workspace is still available";console.warn("Today plan unavailable:",error)}
 }
