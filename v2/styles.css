@@ -292,3 +292,29 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
  .tree-visual-row-people{gap:18px}
  .tree-visual-row{padding-bottom:42px}
 }
+
+
+/* Family tree 3.1 — focus, navigation and print-ready view */
+.tree-tools{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr)) auto;gap:12px;align-items:end;margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+.tree-tools label{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.04em}
+.tree-tools select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--ink);font:inherit;font-size:12px}
+.tree-tool-actions{display:flex;gap:7px;flex-wrap:wrap}
+.tree-person-card{transition:opacity .2s ease,transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.tree-person-card.is-dimmed{opacity:.24;filter:saturate(.45)}
+.tree-person-card.is-related-focus{border-color:#d88991;box-shadow:0 0 0 2px rgba(216,137,145,.18)}
+.tree-person-card.is-focused{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,185,120,.3),0 12px 32px rgba(0,0,0,.4);transform:translateY(-3px)}
+@media(max-width:760px){.tree-tools{grid-template-columns:1fr 1fr}.tree-tool-actions{grid-column:1/-1}.tree-tool-actions .button{flex:1}}
+@media(max-width:460px){.tree-tools{grid-template-columns:1fr}.tree-tool-actions{grid-column:auto}}
+@media print{
+ body{background:#fff!important;color:#111!important}
+ .topbar,.site-nav,.mobile-nav,.footer,.module-sidebar,.module-hero,.heritage-method,#family-map,.tree-controls,.tree-search,.tree-tools,.tree-help,.tree-legend,.heritage-start{display:none!important}
+ .module-page{max-width:none!important;padding:0!important}
+ .heritage-visual{border:0!important;box-shadow:none!important;padding:0!important}
+ .tree-visual-scroll{overflow:visible!important;border:0!important;background:#fff!important;padding:0!important}
+ .tree-visual-canvas{width:max-content!important;min-width:0!important}
+ .tree-visual-row{break-inside:avoid}
+ .tree-person-card{background:#fff!important;color:#111!important;box-shadow:none!important;border:1px solid #777!important;opacity:1!important;filter:none!important;break-inside:avoid}
+ .tree-card-heading strong,.tree-card-links{color:#111!important}
+ .tree-card-heading small,.tree-card-status,.tree-card-bio,.tree-card-notes,.tree-card-links li span,.tree-card-no-links{color:#444!important}
+ .tree-connection-lines{display:block!important}
+}
