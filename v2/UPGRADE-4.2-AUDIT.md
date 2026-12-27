@@ -14,7 +14,7 @@ This repair restores the registry and adds schema-backed create/read workflows a
 ## Repairs in this branch
 
 - Registered 23 V2 workspaces and retained the existing special handlers for chores, shoutouts, points, rewards, search and administration.
-- Added 64 configured forms spanning 58 distinct Supabase tables. Forms use existing column names, existing family IDs, and signed-in user/member IDs.
+- Added 64 create-first forms spanning 58 distinct Supabase tables. Forms use existing column names, existing family IDs, and signed-in user/member IDs. New generic forms do not expose destructive delete controls; inline editing is deferred until role-specific browser tests are complete. Existing planner and journal behavior is preserved.
 - Added feature-level role restrictions so adult-managed data can remain visible read-only to other family members where the database policies permit it.
 - Kept finance access limited to owner, admin and adult roles. Personal health records remain owner-scoped by the existing database policies.
 - Reconnected the calendar and family-history tree/map renderers to their workspace pages.
