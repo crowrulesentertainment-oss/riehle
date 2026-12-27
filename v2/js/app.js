@@ -144,6 +144,8 @@ if($("#page-title"))$("#page-title").textContent=def.title;if($("#page-desc"))$(
 const area=$("#module-area");area.innerHTML="";
 const currentRole=String(state.role||"").toLowerCase();if(def.allowedRoles&&!def.allowedRoles.includes(currentRole)){area.innerHTML='<section class="card admin-access-card"><div class="eyebrow">RESTRICTED FAMILY WORKSPACE</div><h2>Access restricted</h2><p>This workspace is limited to adults and family administrators. Your account remains signed in, and no records have been changed.</p><a class="button primary" href="./family.html">Return to family directory</a></section>';return}if(def.adminOnly&&!["owner","admin","family_owner","family_admin","super_admin"].includes(currentRole)){area.innerHTML='<section class="card admin-access-card"><div class="eyebrow">RESTRICTED FAMILY WORKSPACE</div><h2>Administrator access required</h2><p>This area is available to designated family owners and administrators. Your account remains signed in, and no records have been changed.</p><a class="button primary" href="./family.html">Return to family directory</a></section>';return}
 for(const feature of def.features){area.appendChild(await renderFeature(feature))}
+if(moduleId==="calendar")await loadFamilyCalendar();
+if(moduleId==="heritage"){await loadFamilyTree();await loadFamilyMap();}
 if(moduleId==="household")await renderDailyChores();
 if(moduleId==="meals")await renderWeeklyDinners();
 }
@@ -294,7 +296,8 @@ client.from("family_special_dates").select("title,occasion_date,occasion_type").
 client.from("family_celebrations").select("title,occasion_date,occasion_type").eq("family_id",state.family.id).gte("occasion_date",startIso).lt("occasion_date",endIso),
 client.from("family_traditions").select("title,tradition_date,season").eq("family_id",state.family.id).gte("tradition_date",startIso).lt("tradition_date",endIso)
 ]);
-const items={};const add=(date,item)=>{const d=fmt(date);(items[d]??=[]).push(item)};
+const queryError=[events,special,celebrations,traditions].find(result=>result.error)?.error;if(queryError){grid.innerHTML='<div class="notice error">Calendar records could not be loaded: '+esc(queryError.message)+'</div>';return}
+const items={};const add=(date,item)=>{if(!date||Number.isNaN(date.getTime()))return;const d=fmt(date);(items[d]??=[]).push(item)};
 (events.data||[]).forEach(x=>add(new Date(x.starts_at),{title:x.title,type:"event",detail:x.location||x.event_type||""}));
 (special.data||[]).forEach(x=>add(parseDate(x.occasion_date),{title:x.title,type:"special",detail:x.occasion_type||""}));
 (celebrations.data||[]).forEach(x=>add(parseDate(x.occasion_date),{title:x.title,type:"special",detail:x.occasion_type||""}));
