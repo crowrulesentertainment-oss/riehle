@@ -94,7 +94,7 @@ async function loadHeroTodayPlan(){
  }catch(error){if(list)list.innerHTML='<div class="today-plan-empty">Your plan could not be loaded right now. Open your planner or chore list to check today’s details.</div>';if(count)count.textContent="Your family workspace is still available";console.warn("Today plan unavailable:",error)}
 }
 function initFamilyHeroCarousel(){
-const root=$(".focus-welcome"),slides=$("[data-hero-slide]"),dots=$("[data-hero-go]"),count=$("#hero-slide-count"),pause=$("#hero-pause");
+const root=$(".focus-welcome"),slides=$$("[data-hero-slide]"),dots=$$("[data-hero-go]"),count=$("#hero-slide-count"),pause=$("#hero-pause");
 if(!root||!slides.length)return;
 let index=0,timer=null,paused=false;
 function show(next){index=(next+slides.length)%slides.length;root.classList.toggle("is-family-slide",index===2);root.classList.toggle("is-today-slide",index===0);slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle("is-active",active);slide.setAttribute("aria-hidden",String(!active))});dots.forEach((dot,i)=>{const active=i===index;dot.classList.toggle("is-active",active);dot.setAttribute("aria-current",String(active))});if(count)count.textContent=String(index+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0")}
