@@ -507,15 +507,28 @@ const spousePairs=new Set();
 rels.filter(r=>["spouse","ex_spouse"].includes(r.relationship_type)&&byId.has(r.person_id)&&byId.has(r.related_person_id)).forEach(r=>spousePairs.add([r.person_id,r.related_person_id].sort().join("|")));
 // Assign non-ancestry partners and recorded siblings to a known display row where possible.
 const displayLevels=new Map([...levels.entries()].filter(([,level])=>level!==null));
-let assigned=true;
-while(assigned){
- assigned=false;
+// Spouses and siblings belong on the same displayed generation, even when one person's
+// own parents have not yet been added. Then carry that aligned generation down to children.
+for(let pass=0;pass<people.length;pass++){
+ let changed=false;
  rels.forEach(r=>{
   if(!["spouse","ex_spouse","sibling"].includes(r.relationship_type))return;
   const a=displayLevels.get(r.person_id),b=displayLevels.get(r.related_person_id);
-  if(a!==undefined&&b===undefined){displayLevels.set(r.related_person_id,a);assigned=true}
-  else if(b!==undefined&&a===undefined){displayLevels.set(r.person_id,b);assigned=true}
+  if(a!==undefined&&b!==undefined){
+   const shared=Math.max(a,b);
+   if(a!==shared){displayLevels.set(r.person_id,shared);changed=true}
+   if(b!==shared){displayLevels.set(r.related_person_id,shared);changed=true}
+  }else if(a!==undefined){displayLevels.set(r.related_person_id,a);changed=true}
+  else if(b!==undefined){displayLevels.set(r.person_id,b);changed=true}
  });
+ parents.forEach((parentIds,childId)=>{
+  const childLevel=displayLevels.get(childId);
+  parentIds.forEach(parentId=>{
+   const parentLevel=displayLevels.get(parentId);
+   if(parentLevel!==undefined&&childLevel!==undefined&&childLevel<parentLevel+1){displayLevels.set(childId,parentLevel+1);changed=true}
+  });
+ });
+ if(!changed)break;
 }
 const rowGroups=new Map();
 displayLevels.forEach((level,id)=>{if(!rowGroups.has(level))rowGroups.set(level,[]);rowGroups.get(level).push(id)});
@@ -532,7 +545,17 @@ const profileCard=id=>{
  const relsForPerson=relationshipDetails.get(id)||[];
  return '<article class="tree-person-card" id="tree-person-'+esc(id)+'" data-person-id="'+esc(id)+'"><div class="tree-card-top">'+(person.photo_url?'<img src="'+esc(person.photo_url)+'" alt="">':'<span class="tree-avatar">♧</span>')+'<div class="tree-card-heading"><strong>'+esc(name)+'</strong><small>'+esc(dates||"Dates not recorded")+'</small></div></div><div class="tree-card-status">'+(person.is_living===false?"Deceased":person.is_living===true?"Living":"Life status not recorded")+'</div>'+(person.biography?'<p class="tree-card-bio">'+esc(person.biography)+'</p>':"")+(person.notes?'<p class="tree-card-notes"><strong>Notes:</strong> '+esc(person.notes)+'</p>':"")+(relsForPerson.length?'<ul class="tree-card-links">'+relsForPerson.map(item=>'<li>'+esc(item.label)+(item.notes?' <span>'+esc(item.notes)+'</span>':"")+'</li>').join("")+'</ul>':'<p class="tree-card-no-links">No relationships recorded</p>')+(person.linked_member_user_id?'<small class="tree-card-account">'+esc(memberName?"Family member account · "+memberName:"Linked account unavailable")+'</small>':"")+'</article>';
 };
-const rowMarkup=(title,ids,kind="")=>'<section class="tree-visual-row '+kind+'"><h3>'+esc(title)+'</h3><div class="tree-visual-row-people">'+sortedPeople(ids).map(profileCard).join("")+'</div></section>';
+const rowMarkup=(title,ids,kind="")=>{
+ const ordered=sortedPeople(ids),remaining=new Set(ordered);
+ const cards=ordered.map(id=>{
+  if(!remaining.has(id))return "";
+  const partner=(spouses.get(id)||[]).find(other=>remaining.has(other)&&partnerKinds.get([id,other].sort().join("|"))==="spouse");
+  remaining.delete(id);
+  if(partner){remaining.delete(partner);return '<div class="tree-couple-cluster"><div class="tree-couple-label">Married</div>'+profileCard(id)+profileCard(partner)+'</div>'}
+  return profileCard(id);
+ }).join("");
+ return '<section class="tree-visual-row '+kind+'"><h3>'+esc(title)+'</h3><div class="tree-visual-row-people">'+cards+'</div></section>';
+};
 const rows=[];
 orderedLevels.forEach(level=>{
  const ids=rowGroups.get(level).filter(id=>byId.has(id));
