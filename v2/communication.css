@@ -1,0 +1,31 @@
+/* Phase 8 — communication center */
+.comm-intro{margin-bottom:18px;background:linear-gradient(120deg,rgba(130,45,58,.2),rgba(205,173,111,.08)),var(--panel)}
+.comm-intro h2,.comm-card h2{font-family:"Playfair Display",Georgia,serif}
+.comm-privacy{margin-top:14px;color:var(--muted);font-size:11px;letter-spacing:.04em}.comm-privacy span{color:#86c99a}
+.comm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.comm-card{min-width:0}.comm-wide{grid-column:1/-1}
+.comm-form{display:grid;gap:10px;margin:15px 0}
+.comm-form textarea,.comm-form input,.comm-card>select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:12px;font:inherit}
+.comm-form textarea{min-height:92px;resize:vertical}
+.comm-form label,.comm-card>label{font-size:12px;font-weight:700;color:var(--gold)}
+.comm-form small{font-size:11px;color:var(--muted)}
+.comm-form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.comm-form-foot small{color:var(--muted)}
+.comm-feed,.comm-dm-thread,.comm-poll-feed{display:grid;gap:10px;margin-top:16px}
+.comm-message{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.comm-message-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.comm-message-head strong{color:var(--gold);font-size:13px}.comm-message-head time,.comm-dm-meta{font-size:10px;color:var(--muted)}
+.comm-message p,.comm-dm p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;line-height:1.6}
+.comm-dm-thread{max-height:330px;overflow:auto;padding:5px}
+.comm-dm{max-width:88%;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}
+.comm-dm.mine{justify-self:end;background:rgba(194,157,91,.13);border-color:rgba(194,157,91,.35)}
+.comm-dm.theirs{justify-self:start}.comm-dm small{display:block;text-align:right;color:var(--muted);font-size:10px;margin-top:5px}
+.comm-create-poll{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+.comm-create-poll summary{cursor:pointer;color:var(--gold);font-weight:800}
+.comm-poll{padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.comm-poll-head{display:grid;gap:5px}.comm-poll-head strong{font-size:15px}.comm-poll-head small{color:var(--muted);font-size:10px}
+.comm-poll-options{display:grid;gap:8px;margin:13px 0}
+.comm-poll-option{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;overflow:hidden;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:12px}
+.comm-poll-option.selected{border-color:var(--gold)}.comm-poll-option input{accent-color:var(--gold)}
+.comm-poll-result{white-space:nowrap;color:var(--muted);font-size:10px}
+.comm-poll-option i{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);opacity:.75}
+.comm-poll-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
+@media(max-width:760px){.comm-grid{grid-template-columns:1fr}.comm-wide{grid-column:auto}.comm-message-head{align-items:flex-start;flex-direction:column;gap:4px}.comm-form-foot{align-items:stretch;flex-direction:column}.comm-form-foot .button{width:100%}}

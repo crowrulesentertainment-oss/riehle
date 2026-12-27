@@ -1,7 +1,7 @@
-const CACHE="riehle-family-v6-workspaces-20261226";
+const CACHE="riehle-family-v7-communication-20261227";
 const CORE=[
  "./index.html","./login.html","./hub.html","./config.js","./family-hub.svg","./styles.css","./family-focus.css",
- "./js/app.js","./js/modules.js","./manifest.webmanifest",
+ "./js/app.js","./js/modules.js","./js/communication.js","./communication.css","./manifest.webmanifest",
  "./pages/admin.html","./pages/calendar.html","./pages/chores.html",
  "./pages/communication.html","./pages/community.html","./pages/crowrules.html",
  "./pages/education.html","./pages/emergency.html","./pages/family-rules.html",

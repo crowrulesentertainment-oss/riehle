@@ -134,6 +134,7 @@ const box=$("#recent-news");if(box)box.innerHTML=newsError?'<div class="notice e
 }
 async function loadModulePage(moduleId){
 if(moduleId==="search"){loadUniversalSearch();return}
+if(moduleId==="communication"&&window.RiehleCommunication){await window.RiehleCommunication.render({client,state,toast,renderFeature});return}
 if(moduleId==="shoutouts"){await renderVideoShoutouts();return}
 if(moduleId==="chores"){await renderMyChores();return}
 if(moduleId==="points"){await renderPointsPage();return}

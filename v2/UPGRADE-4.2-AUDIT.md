@@ -1,4 +1,4 @@
-# Riehle Family Hub 4.2 — Audit & Repair Notes
+# Riehle Family Hub 4.3 — Phase 8 Communication Upgrade
 
 **Audit date:** 2026-12-26  
 **Repository:** `crowrulesentertainment-oss/riehle`  
@@ -59,3 +59,18 @@ RLS remains enabled and unchanged. No policies, grants, functions, Edge Function
 6. Review the outstanding Security Advisor findings in a separate migration before making any database security changes.
 
 **Release status:** branch/PR only; not merged or promoted to the live GitHub Pages site.
+
+
+## Phase 8 communication implementation
+
+- Added a family message board using `family_messages`; inserts bind the signed-in sender and family ID, while reads remain protected by the existing family-membership RLS policy.
+- Added private one-to-one messaging using `family_direct_messages`; thread queries are restricted to the signed-in user and selected recipient, and read receipts update only messages addressed to the signed-in user.
+- Added family polls using `family_polls` and `family_poll_votes`; poll options are constrained to 2–8 unique entries, each member has one vote per poll, and an existing vote can be changed while the poll remains open. Database policies validate family membership, option values and poll closing time.
+- Added self-managed member biographies using `family_member_profiles`; only the signed-in user's profile is loaded and edited by this interface.
+- Retained the existing shared-notes and private-document forms.
+- Added responsive communication styles and precached the new local JavaScript/CSS assets for offline shell operation.
+- No database migrations, RLS policies, grants, functions, Auth settings, storage buckets or live records were changed.
+
+## Phase 8 validation
+
+GitHub Actions checks JavaScript syntax, module registration, local routes/assets and service-worker precache paths. Interactive message, direct-message, vote and profile tests should be repeated against the deployed site with family test accounts before further database or permission changes.

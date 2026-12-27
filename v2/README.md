@@ -1,4 +1,4 @@
-# Riehle Family Hub 4.2
+# Riehle Family Hub 4.3 — Phase 8 Communication
 
 A private, responsive family platform under `/v2/`, built with HTML, CSS and JavaScript on the existing Riehle Family Supabase project.
 
@@ -7,6 +7,8 @@ A private, responsive family platform under `/v2/`, built with HTML, CSS and Jav
 - 23 registered workspaces, plus the existing specialized chores, shoutouts, points, rewards, search and admin handlers.
 - 64 create-first forms across 58 distinct live Supabase tables.
 - Shared module rendering with role-aware read-only behavior for adult-managed collections.
+- Phase 8 Communication Center: live family message board, private one-to-one conversations, family polls with one-vote-per-member and vote updates, and self-managed member biographies.
+- Communication updates use existing RLS-protected tables; no new database schema or grants are required.
 - Family Directory, Calendar & Celebrations, Household, Goals & Achievements, Groceries, Meals, Memories & Media, Heritage & Genealogy, Oral History, Digital Museum, Communication, Adult Finance, Travel, Pets, Education & Knowledge, Emergency, Care & Wellness, Vehicles, Community & Giving, CrowRules Workspace, Daily Planner and Personal Journal.
 - 30 workspace links from the private hub.
 - PWA install manifest, local V2 browser configuration, local app icon, and offline page-shell caching.
