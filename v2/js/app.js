@@ -97,6 +97,33 @@ async function loadHeroTodayPlan(){
   if(count)count.textContent=items.length?items.length+" item"+(items.length===1?"":"s")+" on your list today":"Nothing scheduled — enjoy the breathing room";
  }catch(error){if(list)list.innerHTML='<div class="today-plan-empty">Your plan could not be loaded right now. Open your planner or chore list to check today’s details.</div>';if(count)count.textContent="Your family workspace is still available";console.warn("Today plan unavailable:",error)}
 }
+async function loadHeroFamilyLeaderboard(){
+ const host=$("#hero-family-leaderboard-list");if(!host||!state.family?.id)return;
+ try{
+  const membersResult=await client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active").order("display_name");
+  if(membersResult.error)throw membersResult.error;
+  const members=membersResult.data||[];
+  if(!members.length){host.innerHTML='<div class="hero-leaderboard-empty">Your family scoreboard will appear when members are active.</div>';return}
+  const totals=new Map(members.map(member=>[member.user_id,0]));
+  let offset=0,batch=[];
+  do{
+   const result=await client.from("family_point_transactions").select("member_id,points").eq("family_id",state.family.id).range(offset,offset+499);
+   if(result.error)throw result.error;
+   batch=result.data||[];
+   batch.forEach(row=>totals.set(row.member_id,(totals.get(row.member_id)||0)+(Number(row.points)||0)));
+   offset+=batch.length;
+  }while(batch.length===500);
+  const ranked=members.slice().sort((left,right)=>(totals.get(right.user_id)||0)-(totals.get(left.user_id)||0)||left.display_name.localeCompare(right.display_name));
+  const medal=index=>index===0?"♛":index===1?"②":index===2?"③":String(index+1).padStart(2,"0");
+  host.innerHTML=ranked.map((member,index)=>{
+   const points=totals.get(member.user_id)||0;
+   return '<article class="hero-leaderboard-row'+(member.user_id===state.user?.id?' is-you':'')+'"><span class="hero-leaderboard-rank">'+medal(index)+'</span><strong>'+esc(member.display_name)+(member.user_id===state.user?.id?' <small>YOU</small>':'')+'</strong><b>'+points.toLocaleString()+' <small>PTS</small></b></article>';
+  }).join("");
+ }catch(error){
+  host.innerHTML='<div class="hero-leaderboard-empty">The family leaderboard could not load right now. Your points page is still available.</div>';
+  console.warn("Family leaderboard unavailable:",error);
+ }
+}
 function initFamilyHeroCarousel(){
 const root=$(".focus-welcome"),slides=$$("[data-hero-slide]"),dots=$$("[data-hero-go]"),count=$("#hero-slide-count"),pause=$("#hero-pause");
 if(!root||!slides.length)return;
@@ -127,6 +154,7 @@ localStorage.setItem("riehle-family-v2",state.family.id);
 if($("#member-name"))$("#member-name").textContent=state.member.display_name;
 if($("#family-name"))$("#family-name").textContent=state.family.name;
 loadHeroTodayPlan();
+loadHeroFamilyLeaderboard();
 if($("#family-switcher"))renderFamilySwitcher();
 
 if(document.body.dataset.module){const moduleId=document.body.dataset.module;const specialModules=["chores","planner","journal","shoutouts","admin","points","rewards","search"];const registered=Object.prototype.hasOwnProperty.call(window.RIEHLE_MODULES||{},moduleId);if(!specialModules.includes(moduleId)&&!registered){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}if(moduleId==="admin"){if(!["owner","admin"].includes(String(state.role||"").toLowerCase())){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}await renderAdminPanel()}else{try{await loadModulePage(moduleId)}catch(moduleError){const area=$("#module-area");if(area)area.innerHTML='<section class="card"><h2>Unable to load this section</h2><p class="notice error">'+esc(moduleError?.message||"An unexpected error occurred while opening this section.")+'</p><button class="button small" type="button" id="retry-module-load">Try again</button></section>';$("#retry-module-load")?.addEventListener("click",()=>loadModulePage(moduleId).catch(err=>toast(err.message,true)));console.error("Family module initialization failed:",moduleError);}}}
