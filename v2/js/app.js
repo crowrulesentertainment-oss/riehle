@@ -224,7 +224,7 @@ async function loadHomeShoutouts(){
    modal.addEventListener("click",event=>{if(event.target.closest("[data-reels-dismiss]"))closeModal();else handleControls(event);});
    modal.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();closeModal();}else if(!event.target.matches("button,video,input,textarea")&&["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"].includes(event.key)){event.preventDefault();move(event.key==="ArrowDown"||event.key==="ArrowRight"?1:-1);}});
    let touchY=0;modal.addEventListener("touchstart",event=>{touchY=event.changedTouches[0]?.clientY||0},{passive:true});modal.addEventListener("touchend",event=>{const d=touchY-(event.changedTouches[0]?.clientY||0);if(Math.abs(d)>45)move(d>0?1:-1)},{passive:true});
-   render();modal.querySelector(".family-reels-close")?.focus();};
+   render(true);modal.querySelector(".family-reels-close")?.focus();};
   openButton.addEventListener("click",openModal);render();
  }catch(error){console.error("Family reels failed to load:",error);host.innerHTML='<div class="notice error">'+esc(error.message||"Family videos are temporarily unavailable.")+' <button type="button" class="button small" data-retry-family-reels>Try again</button></div>';host.querySelector("[data-retry-family-reels]")?.addEventListener("click",()=>loadHomeShoutouts());}
 }
