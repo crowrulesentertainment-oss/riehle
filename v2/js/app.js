@@ -188,6 +188,22 @@ if($("#page-title"))$("#page-title").textContent=def.title;if($("#page-desc"))$(
 const area=$("#module-area");area.innerHTML="";
 const currentRole=String(state.role||"").toLowerCase();if(def.allowedRoles&&!def.allowedRoles.includes(currentRole)){area.innerHTML='<section class="card admin-access-card"><div class="eyebrow">RESTRICTED FAMILY WORKSPACE</div><h2>Access restricted</h2><p>This workspace is limited to adults and family administrators. Your account remains signed in, and no records have been changed.</p><a class="button primary" href="./family.html">Return to family directory</a></section>';return}if(def.adminOnly&&!["owner","admin","family_owner","family_admin","super_admin"].includes(currentRole)){area.innerHTML='<section class="card admin-access-card"><div class="eyebrow">RESTRICTED FAMILY WORKSPACE</div><h2>Administrator access required</h2><p>This area is available to designated family owners and administrators. Your account remains signed in, and no records have been changed.</p><a class="button primary" href="./family.html">Return to family directory</a></section>';return}
 for(const feature of def.features){area.appendChild(await renderFeature(feature))}
+if(moduleId==="journal"){
+ const prompts={
+  dream:"MY DREAM\nWhat do I truly want for my life? What would I love to experience, create, learn, or become? Why does this dream matter to me?\n\n",
+  position:"WHERE I AM TODAY\nWhich stage am I at: dreaming, exploring, planning, beginning, building momentum, facing a setback, or celebrating progress? What makes me say that?\n\n",
+  progress:"MY PROGRESS SO FAR\nWhat have I already done, learned, or overcome? What small win deserves recognition? What am I proud of, even if I am not at the finish line?\n\n",
+  next:"MY NEXT STEP\nWhat is one realistic action I can take next? When could I take it? What might get in the way, and what support would help?\n\n"
+ };
+ area.querySelectorAll("[data-journal-prompt]").forEach(button=>button.addEventListener("click",()=>{
+  const field=area.querySelector('textarea[name="body"],textarea');
+  if(!field){toast("Open a new journal entry first, then choose a reflection prompt.",true);return}
+  const prompt=prompts[button.dataset.journalPrompt]||"";
+  field.value=(field.value?field.value.trimEnd()+"\n\n":"")+prompt;
+  field.focus();field.dispatchEvent(new Event("input",{bubbles:true}));
+  field.scrollIntoView({behavior:"smooth",block:"center"});
+ }));
+}
 if(moduleId==="calendar")await loadFamilyCalendar();
 if(moduleId==="heritage"){await loadFamilyTree();await loadFamilyMap();}
 if(moduleId==="household")await renderDailyChores();
