@@ -148,7 +148,7 @@
 <div id="toast" class="toast hidden" role="status"></div>
 <script>
 (()=>{
-const heroSlides=[...document.querySelectorAll("[data-hero-slide]")],heroDots=[...document.querySelectorAll("[data-hero-go]")],heroCount=document.getElementById("hero-slide-count");let heroIndex=0,heroTimer,heroPaused=false;const heroPause=document.getElementById("hero-pause");function showHeroSlide(next){if(!heroSlides.length)return;heroIndex=(next+heroSlides.length)%heroSlides.length;heroSlides.forEach((slide,i)=>{const active=i===heroIndex;slide.classList.toggle("is-active",active);slide.setAttribute("aria-hidden",String(!active))});heroDots.forEach((dot,i)=>{const active=i===heroIndex;dot.classList.toggle("is-active",active);dot.setAttribute("aria-current",String(active))});if(heroCount)heroCount.textContent=String(heroIndex+1).padStart(2,"0")+" / "+String(heroSlides.length).padStart(2,"0")}function restartHeroTimer(){clearInterval(heroTimer);if(!heroPaused&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)heroTimer=setInterval(()=>showHeroSlide(heroIndex+1),10000)}heroPause?.addEventListener("click",()=>{heroPaused=!heroPaused;heroPause.textContent=heroPaused?"Resume":"Pause";heroPause.setAttribute("aria-pressed",String(heroPaused));restartHeroTimer()});document.getElementById("hero-prev")?.addEventListener("click",()=>{showHeroSlide(heroIndex-1);restartHeroTimer()});document.getElementById("hero-next")?.addEventListener("click",()=>{showHeroSlide(heroIndex+1);restartHeroTimer()});heroDots.forEach(dot=>dot.addEventListener("click",()=>{showHeroSlide(Number(dot.dataset.heroGo));restartHeroTimer()}));showHeroSlide(0);restartHeroTimer();
+
 
 })();
 </script>
