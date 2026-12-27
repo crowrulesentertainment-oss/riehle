@@ -254,3 +254,41 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
 .tree-search span{font-size:.82rem;color:var(--muted);white-space:nowrap}
 .tree-couple[hidden],.tree-generation-group[hidden]{display:none!important}
 @media(max-width:560px){.tree-search{grid-template-columns:1fr}.tree-search span{white-space:normal}}
+
+/* Multigenerational family tree — connected diagram, all profiles visible */
+.tree-visual-scroll{width:100%;overflow:auto;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(18,29,31,.94),rgba(7,13,19,.96));padding:22px 12px;margin:18px 0;overscroll-behavior-x:contain}
+.tree-visual-canvas{position:relative;isolation:isolate;width:max-content;min-width:100%;padding:8px 12px 24px}
+.tree-connection-lines{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+.tree-line{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.tree-line-parent{stroke:var(--gold)}
+.tree-line-spouse{stroke:#d88991;stroke-width:2.5}
+.tree-line-other{stroke:#9aa8b4;stroke-width:1.8;stroke-dasharray:5 5}
+.tree-visual-row{position:relative;z-index:2;width:max-content;min-width:100%;padding:12px 8px 52px}
+.tree-visual-row h3{margin:0 0 18px;text-align:center;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.tree-visual-row-people{display:flex;justify-content:center;align-items:stretch;gap:26px;width:max-content;min-width:100%}
+.tree-person-card{position:relative;z-index:2;flex:0 0 224px;width:224px;max-width:224px;min-height:118px;padding:13px;border:1px solid rgba(196,160,92,.55);border-radius:13px;background:linear-gradient(145deg,rgba(26,37,40,.98),rgba(9,17,23,.99));box-shadow:0 8px 22px rgba(0,0,0,.22);text-align:left;overflow-wrap:anywhere}
+.tree-card-top{display:flex;align-items:center;gap:10px;min-width:0}
+.tree-card-top img,.tree-card-top .tree-avatar{flex:0 0 48px;width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.tree-card-top .tree-avatar{display:grid;place-items:center;background:#24352a;color:var(--gold);font-size:23px}
+.tree-card-heading{display:grid;gap:4px;min-width:0}
+.tree-card-heading strong{font:600 14px/1.25 'Playfair Display',serif;color:var(--ink)}
+.tree-card-heading small,.tree-card-account{font-size:10px;line-height:1.35;color:var(--muted)}
+.tree-card-status{display:inline-block;margin-top:9px;padding:3px 7px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted);font-size:9px}
+.tree-card-bio,.tree-card-notes{margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.45}
+.tree-card-links{display:grid;gap:5px;margin:9px 0 0;padding:8px 0 0 14px;border-top:1px solid var(--line);color:var(--ink);font-size:10px;line-height:1.4}
+.tree-card-links li span{display:block;color:var(--muted);font-size:9px}
+.tree-card-no-links{margin:8px 0 0;color:var(--muted);font-size:9px}
+.tree-card-account{display:block;margin-top:8px}
+.tree-review-row h3{color:#e5a2a2}
+.tree-unplaced-row h3{color:var(--muted)}
+.tree-legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:12px 0;color:var(--muted);font-size:10px}
+.tree-legend span{display:inline-block;width:22px;height:0;border-top:2px solid var(--gold);vertical-align:middle}
+.tree-legend .tree-legend-spouse{border-color:#d88991}
+.tree-legend .tree-legend-other{border-color:#9aa8b4;border-top-style:dashed}
+.tree-person-card[hidden],.tree-visual-row[hidden]{display:none!important}
+@media(max-width:700px){
+ .tree-visual-scroll{padding:14px 8px}
+ .tree-person-card{flex-basis:190px;width:190px;max-width:190px;padding:10px}
+ .tree-visual-row-people{gap:18px}
+ .tree-visual-row{padding-bottom:42px}
+}
