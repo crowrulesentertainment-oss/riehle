@@ -465,3 +465,17 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
  .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{height:230px;max-height:230px;min-height:0;overflow:hidden}
  .focus-welcome.is-today-slide .hero-side-stack .hero-leaderboard-list{max-height:145px}
 }
+
+
+/* Slide-one right rail: keep the live clock, forecast and leaderboard together. */
+.focus-welcome.is-today-slide .hero-side-stack{display:flex;flex-direction:column;align-self:center;justify-content:center;gap:14px;min-width:0;width:100%;max-height:100%}
+.focus-welcome.is-today-slide .hero-side-stack .hero-weather-panel{display:flex;width:100%;min-height:0;align-self:stretch}
+.focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{display:block;width:100%;max-width:none;max-height:300px;min-height:0;margin:0;overflow:hidden}
+.focus-welcome.is-today-slide .hero-side-stack .hero-leaderboard-list{grid-template-columns:1fr;max-height:170px;overflow-y:auto}
+@media(max-width:900px) and (min-width:761px){.focus-welcome.is-today-slide .hero-side-stack{gap:10px}.focus-welcome.is-today-slide .hero-side-stack .hero-weather-panel{padding:17px}.focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{padding:12px}}
+@media(max-width:760px){
+ .focus-welcome.is-today-slide .hero-side-stack{display:flex;height:auto;max-height:none;gap:12px;align-self:stretch}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-weather-panel{height:250px;min-height:250px;max-height:250px;overflow:hidden}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{height:230px;max-height:230px;min-height:0;overflow:hidden}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-leaderboard-list{max-height:145px}
+}
