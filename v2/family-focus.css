@@ -157,3 +157,43 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .points-admin-card{border-color:rgba(212,177,107,.32)!important}
 .points-admin-card>p{color:var(--focus-muted);font-size:13px;line-height:1.7}
 @media(max-width:600px){.points-stats{gap:7px}.points-stats strong{font-size:17px}.points-stats span{font-size:9px}.points-section-heading{align-items:flex-start;flex-direction:column}.points-rank-top{align-items:flex-start;flex-direction:column;gap:4px}.points-activity{align-items:flex-start}.points-activity .record-meta{white-space:normal}}
+
+/* Reward catalog — goal-oriented cards and clear request states */
+.rewards-summary{position:relative;overflow:hidden;background:radial-gradient(ellipse at 88% 15%,rgba(212,177,107,.2),transparent 42%),linear-gradient(145deg,#263545,#111923)!important}
+.rewards-summary-top{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.rewards-summary-top h2{font:600 clamp(38px,6vw,58px)/1.05 'Playfair Display',Georgia,serif;color:var(--focus-gold);margin:12px 0}
+.rewards-summary-top p{max-width:600px;line-height:1.7}
+.rewards-summary-mark{width:76px;height:76px;flex:0 0 76px;border:1px solid rgba(212,177,107,.45);border-radius:50%;display:grid;place-items:center;color:var(--focus-gold);font-size:42px;background:rgba(212,177,107,.08)}
+.rewards-summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--focus-line);padding-top:17px;margin-top:18px}
+.rewards-summary-stats>div{display:flex;flex-direction:column;gap:4px}
+.rewards-summary-stats strong{font-size:23px;font-variant-numeric:tabular-nums}
+.rewards-summary-stats span{font-size:11px;color:var(--focus-muted)}
+.rewards-heading{display:flex;align-items:end;justify-content:space-between;gap:15px}
+.rewards-heading h2{margin-bottom:4px}
+.reward-filter-label{font-size:11px;color:var(--focus-muted);display:flex;align-items:center;gap:8px}
+.reward-filter-label select{background:#111923;color:#f3f1ec;border:1px solid var(--focus-line);border-radius:9px;padding:9px}
+.rewards-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.reward-tile{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:19px;border:1px solid var(--focus-line);border-radius:15px;background:linear-gradient(145deg,rgba(34,46,60,.85),rgba(17,25,35,.9))}
+.reward-tile-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reward-category{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--focus-gold);font-weight:800}
+.reward-cost{font-size:12px;font-weight:800;white-space:nowrap}
+.reward-tile h3{font:600 22px 'Playfair Display',Georgia,serif;margin:17px 0 7px}
+.reward-tile>p{font-size:12px;line-height:1.65;min-height:40px;overflow-wrap:anywhere}
+.reward-progress{width:100%;margin:12px 0 15px}
+.reward-progress>div{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--focus-muted);margin-bottom:7px}
+.reward-progress>div b{color:var(--focus-gold)}
+.reward-progress-track{display:block;height:6px;border-radius:20px;background:#ffffff16;overflow:hidden}
+.reward-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--focus-crimson),var(--focus-gold))}
+.reward-tile button{margin-top:auto}
+.reward-tile .reward-disable{margin-top:8px;background:transparent}
+.rewards-request-list{display:grid;gap:9px;margin-top:14px}
+.rewards-request-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1px solid var(--focus-line);border-radius:11px;background:rgba(255,255,255,.025)}
+.rewards-request-row>div:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rewards-request-row>div:first-child strong{overflow-wrap:anywhere}
+.rewards-request-row>div:first-child span{font-size:10px;color:var(--focus-muted)}
+.reward-status{padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.08);font-size:9px;font-weight:800;text-transform:uppercase;white-space:nowrap}
+.reward-status.status-approved{color:#8dd6a8;background:rgba(75,174,112,.13)}
+.reward-status.status-pending{color:var(--focus-gold);background:rgba(212,177,107,.13)}
+.reward-status.status-rejected{color:#e59aa3;background:rgba(168,60,75,.14)}
+.rewards-admin-card{border-color:rgba(212,177,107,.3)!important}
+@media(max-width:620px){.rewards-catalog{grid-template-columns:1fr}.rewards-heading{align-items:flex-start;flex-direction:column}.rewards-summary-mark{width:54px;height:54px;flex-basis:54px;font-size:29px}.rewards-summary-stats{gap:7px}.rewards-summary-stats strong{font-size:18px}.rewards-summary-stats span{font-size:9px}.rewards-request-row{align-items:flex-start;flex-direction:column}.reward-filter-label{width:100%;justify-content:space-between}.reward-filter-label select{flex:1}}
