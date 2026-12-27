@@ -479,3 +479,33 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
  .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{height:230px;max-height:230px;min-height:0;overflow:hidden}
  .focus-welcome.is-today-slide .hero-side-stack .hero-leaderboard-list{max-height:145px}
 }
+
+
+/* Place the leaderboard BESIDE the clock/weather panel on the welcome slide. */
+@media(min-width:1101px){
+ .focus-welcome.is-today-slide{
+  grid-template-columns:minmax(0,1fr) minmax(270px,320px) minmax(230px,275px)!important;
+  gap:clamp(16px,2vw,30px)!important;
+ }
+ .focus-welcome.is-today-slide .hero-side-stack{display:contents!important}
+ .focus-welcome.is-today-slide .hero-weather-panel,
+ .focus-welcome.is-today-slide .hero-family-leaderboard{align-self:center;width:100%;min-width:0}
+ .focus-welcome.is-today-slide .hero-family-leaderboard{max-height:440px;margin:0;padding:17px 14px}
+ .focus-welcome.is-today-slide .hero-leaderboard-list{grid-template-columns:1fr;max-height:330px;overflow-y:auto}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .focus-welcome.is-today-slide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:18px!important}
+ .focus-welcome.is-today-slide .focus-welcome-copy{grid-column:1/-1}
+ .focus-welcome.is-today-slide .hero-side-stack{display:contents!important}
+ .focus-welcome.is-today-slide .hero-weather-panel,
+ .focus-welcome.is-today-slide .hero-family-leaderboard{width:100%;min-width:0;align-self:stretch}
+ .focus-welcome.is-today-slide .hero-family-leaderboard{max-height:390px;margin:0;padding:16px}
+ .focus-welcome.is-today-slide .hero-leaderboard-list{grid-template-columns:1fr;max-height:285px;overflow-y:auto}
+}
+@media(max-width:760px){
+ .focus-welcome.is-today-slide .hero-side-stack{display:flex!important;flex-direction:column!important;gap:12px}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-weather-panel,
+ .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{width:100%;height:auto;min-height:0;max-height:300px}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{margin:0}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-leaderboard-list{max-height:170px}
+}
