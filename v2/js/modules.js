@@ -2,7 +2,7 @@
    All writes use the signed-in Supabase client and remain subject to database RLS. */
 const ADULTS=["owner","admin","adult"];
 const collection=(table,title,description,titleField)=>({table,title,description,readOnly:true,allowDelete:false,...(titleField?{titleField}:{})});
-const form=(table,title,description,fields,auto={},extra={})=>({table,title,description,fields,auto,...extra});
+const form=(table,title,description,fields,auto={},extra={})=>({table,title,description,fields,auto,allowDelete:false,...extra});
 const workspace=(title,description,...features)=>({title,description,features});
 window.RIEHLE_MODULES={
   planner:{title:"Daily Planner",description:"A personal space to organize your own tasks, priorities and reminders.",features:[{table:"family_reminders",title:"My daily tasks & reminders",description:"Only reminders belonging to your signed-in account are shown here.",orderBy:"remind_at",fields:[{name:"title",label:"Task or reminder",required:true},{name:"details",label:"Notes",type:"textarea",full:true},{name:"remind_at",label:"Date & time",type:"datetime-local"}],auto:{user_id:"USER_ID"},createdBy:false,summaryFields:["details","remind_at"]}]},
