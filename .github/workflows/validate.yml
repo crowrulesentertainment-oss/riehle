@@ -1,7 +1,7 @@
 name: Validate Family Hub
 on:
   push:
-    branches: [main, phase-1-foundation, rebuild-v2]
+    branches: [main, phase-1-foundation, rebuild-v2, repair/riehle-family-hub-audit-2026-12-26]
   pull_request:
     branches: [main]
 jobs:
