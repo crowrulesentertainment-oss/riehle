@@ -106,7 +106,7 @@ function restart(){clearInterval(timer);if(!paused&&!window.matchMedia("(prefers
 pause?.addEventListener("click",()=>{paused=!paused;if(pause){pause.textContent=paused?"Resume":"Pause";pause.setAttribute("aria-pressed",String(paused))}restart()});
 $("#hero-prev")?.addEventListener("click",()=>{show(index-1);restart()});$("#hero-next")?.addEventListener("click",()=>{show(index+1);restart()});dots.forEach(dot=>dot.addEventListener("click",()=>{show(Number(dot.dataset.heroGo));restart()}));show(0);restart();
 }
-function boot(){
+async function boot(){
 themeInit();
 initFamilyHeroCarousel();
 installGlobalNavigation();
