@@ -170,8 +170,8 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .rewards-summary-stats span{font-size:11px;color:var(--focus-muted)}
 .rewards-heading{display:flex;align-items:end;justify-content:space-between;gap:15px}
 .rewards-heading h2{margin-bottom:4px}
-.reward-filter-label{font-size:11px;color:var(--focus-muted);display:flex;align-items:center;gap:8px}
-.reward-filter-label select{background:#111923;color:#f3f1ec;border:1px solid var(--focus-line);border-radius:9px;padding:9px}
+.rewards-filter-label{font-size:11px;color:var(--focus-muted);display:flex;align-items:center;gap:8px}
+.rewards-filter-label select{background:#111923;color:#f3f1ec;border:1px solid var(--focus-line);border-radius:9px;padding:9px}
 .rewards-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
 .reward-tile{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:19px;border:1px solid var(--focus-line);border-radius:15px;background:linear-gradient(145deg,rgba(34,46,60,.85),rgba(17,25,35,.9))}
 .reward-tile-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -196,4 +196,4 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .reward-status.status-pending{color:var(--focus-gold);background:rgba(212,177,107,.13)}
 .reward-status.status-rejected{color:#e59aa3;background:rgba(168,60,75,.14)}
 .rewards-admin-card{border-color:rgba(212,177,107,.3)!important}
-@media(max-width:620px){.rewards-catalog{grid-template-columns:1fr}.rewards-heading{align-items:flex-start;flex-direction:column}.rewards-summary-mark{width:54px;height:54px;flex-basis:54px;font-size:29px}.rewards-summary-stats{gap:7px}.rewards-summary-stats strong{font-size:18px}.rewards-summary-stats span{font-size:9px}.rewards-request-row{align-items:flex-start;flex-direction:column}.reward-filter-label{width:100%;justify-content:space-between}.reward-filter-label select{flex:1}}
+@media(max-width:620px){.rewards-catalog{grid-template-columns:1fr}.rewards-heading{align-items:flex-start;flex-direction:column}.rewards-summary-mark{width:54px;height:54px;flex-basis:54px;font-size:29px}.rewards-summary-stats{gap:7px}.rewards-summary-stats strong{font-size:18px}.rewards-summary-stats span{font-size:9px}.rewards-request-row{align-items:flex-start;flex-direction:column}.rewards-filter-label{width:100%;justify-content:space-between}.rewards-filter-label select{flex:1}}
