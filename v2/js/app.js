@@ -7,10 +7,25 @@ const state={user:null,family:null,member:null,role:null,families:[],module:null
 const CROW_RULES_MEDIA_URL="https://cevylpnoexugwgygvtgu.supabase.co";
 const CROW_RULES_MEDIA_KEY="sb_publishable_AdfM5y6RqvF3tbvEVzDZSg_JuGTQLD-";
 const crowRulesMediaClient=window.supabase.createClient(CROW_RULES_MEDIA_URL,CROW_RULES_MEDIA_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+let tusClientLoading=null;
+async function ensureTusClient(){
+ if(window.tus?.Upload)return window.tus;
+ if(!tusClientLoading){
+  tusClientLoading=new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js";
+   script.async=true;
+   script.onload=()=>window.tus?.Upload?resolve(window.tus):reject(new Error("The resumable upload library loaded but its upload interface was unavailable."));
+   script.onerror=()=>{tusClientLoading=null;reject(new Error("Could not load the secure upload library. Check your connection or browser content blocker, then try again."))};
+   document.head.appendChild(script);
+  });
+ }
+ return tusClientLoading;
+}
 async function uploadCrowRulesFile(path,token,file,onProgress){
- if(!window.tus?.Upload)throw new Error("The resumable upload service did not load. Refresh the page and try again.");
+ const tusClient=await ensureTusClient();
  return await new Promise((resolve,reject)=>{
-  const upload=new window.tus.Upload(file,{
+  const upload=new tusClient.Upload(file,{
    endpoint:"https://cevylpnoexugwgygvtgu.storage.supabase.co/storage/v1/upload/resumable",
    headers:{"x-signature":token,"apikey":CROW_RULES_MEDIA_KEY},
    chunkSize:6*1024*1024,
