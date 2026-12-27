@@ -114,3 +114,18 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .shoutout-recorder h2{font-size:clamp(24px,3vw,32px)}
 .shoutout-recorder .shoutout-recorder-controls .button{min-height:46px}
 .shoutout-recorder .shoutout-camera-stage{min-height:240px}
+
+
+/* Family shoutouts — vertical short-form reel presentation */
+.shoutout-reel-count{grid-column:1/-1;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 2px 10px}
+.shoutout-grid:has(.shoutout-reel){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),390px));justify-content:center;align-items:start;gap:22px}
+.shoutout-reel{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,var(--panel2),var(--panel));box-shadow:0 14px 36px #0005;scroll-snap-align:start}
+.shoutout-reel-frame{position:relative;aspect-ratio:9/16;max-height:690px;background:#05070a;overflow:hidden;border-radius:0}
+.shoutout-reel-frame .shoutout-video{display:block;width:100%;height:100%;max-height:690px;object-fit:contain;background:#05070a}
+.shoutout-reel-tag{position:absolute;top:14px;left:14px;padding:6px 9px;border:1px solid #ffffff50;border-radius:999px;background:#080b10b8;color:#fff;font-size:9px;font-weight:800;letter-spacing:.16em;pointer-events:none}
+.shoutout-reel-copy{padding:17px 18px 19px}
+.shoutout-reel-copy h3{font:600 20px 'Playfair Display',serif;margin:8px 0}
+.shoutout-reel-copy p{color:var(--muted);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.shoutout-reel-copy .record-actions{margin-top:12px}
+.shoutout-reel-unavailable{height:100%;display:grid;place-items:center;padding:24px;color:var(--muted);text-align:center}
+@media(max-width:640px){.shoutout-grid:has(.shoutout-reel){grid-template-columns:minmax(0,1fr);gap:16px}.shoutout-reel{width:100%;max-width:430px;margin-inline:auto}.shoutout-reel-frame{max-height:75vh}.shoutout-reel-frame .shoutout-video{max-height:75vh}}
