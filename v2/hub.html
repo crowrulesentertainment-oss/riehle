@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10151b"><meta name="description" content="The Riehle Family Hub: heading into 2027 with shared responsibility, support, appreciation and a stronger family.">
 <title>Riehle Family | Daily Life</title>
-<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css"><style>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css?v=20261227-leaderboard1"><style>
 .home-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}
 .home-link-card{display:flex;flex-direction:column;gap:8px;min-height:130px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none}
 .home-link-card:hover{border-color:#c9a45c}
@@ -45,7 +45,7 @@
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
-<script src="./config.js"></script><script defer src="./js/modules.js"></script><script defer src="./js/app.js?v=20261215-6"></script>
+<script src="./config.js"></script><script defer src="./js/modules.js"></script><script defer src="./js/app.js?v=20261227-leaderboard1"></script>
 <link rel="icon" type="image/svg+xml" href="../assets/riehle-favicon.svg"><link rel="apple-touch-icon" href="../assets/riehle-favicon.svg"></head>
 <body class="focus-hub" data-protected="true" data-version="4.0">
 <header class="topbar"><div class="shell topbar-inner">
@@ -64,6 +64,10 @@
 <div id="today-plan-list" class="today-plan-list" aria-live="polite"><div class="today-plan-loading">Gathering your family plans…</div></div>
 <div class="today-plan-footer"><span id="today-plan-count">Getting your day organized</span><span class="today-plan-points"><strong id="hero-points-total">—</strong><small>YOUR POINTS</small></span><a href="./pages/points.html">View points →</a></div>
 </div>
+<section class="hero-family-leaderboard" aria-labelledby="hero-family-leaderboard-title">
+<div class="hero-leaderboard-heading"><div><span>TOGETHER WE GROW</span><h2 id="hero-family-leaderboard-title">Family leaderboard</h2></div><a href="./pages/points.html">All points & activity →</a></div>
+<div id="hero-family-leaderboard-list" class="hero-leaderboard-list" aria-live="polite"><div class="hero-leaderboard-loading">Gathering the family scoreboard…</div></div>
+</section>
 <div class="focus-motto">ONE DAY · ONE STEP · TOGETHER</div>
 <div class="focus-actions"><a class="button primary" href="./pages/chores.html">View my chores →</a><a class="button ghost" href="./pages/planner.html">Open my planner</a></div>
 </div>
