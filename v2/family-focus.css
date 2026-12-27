@@ -646,3 +646,23 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
  .focus-welcome.is-family-slide .family-scene-panel{grid-column:1!important;grid-row:2!important;min-height:300px;max-height:360px}
  .focus-welcome.is-family-slide .hero-slider-controls{grid-column:1!important;grid-row:3!important;flex-wrap:wrap}
 }
+
+
+/* Slide four: introduce the private-by-default Personal Journal. */
+.focus-welcome.is-journal-slide{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.12fr) minmax(300px,.78fr)!important;
+ grid-template-rows:minmax(0,1fr) auto!important;
+ align-items:center!important;
+ gap:clamp(22px,4vw,58px)!important;
+}
+.focus-welcome.is-journal-slide .focus-welcome-copy{grid-column:1!important;grid-row:1!important;width:100%;max-width:850px!important;min-width:0;align-self:center}
+.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"] h1{max-width:720px;font-size:clamp(42px,5.2vw,72px);line-height:1.02;margin:18px 0}
+.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"]>p{max-width:760px;font-size:clamp(15px,1.15vw,17px);line-height:1.8;color:rgba(255,250,241,.92)}
+.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"] .focus-motto{margin-top:22px}
+.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"] .focus-actions{margin-top:24px}
+.focus-welcome.is-journal-slide .hero-side-stack{display:none!important}
+.focus-welcome.is-journal-slide .family-scene-panel{display:flex!important;grid-column:2!important;grid-row:1!important;align-self:stretch;width:100%;min-width:0;min-height:clamp(380px,58vh,620px);max-height:680px;margin:0}
+.focus-welcome.is-journal-slide .hero-slider-controls{grid-column:1/-1;grid-row:2;margin-top:0}
+@media(max-width:900px){.focus-welcome.is-journal-slide{grid-template-columns:minmax(0,1fr) minmax(240px,.72fr)!important;gap:20px!important}.focus-welcome.is-journal-slide .family-scene-panel{min-height:400px}}
+@media(max-width:760px){.focus-welcome.is-journal-slide{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:20px!important;padding:34px 22px 46px!important}.focus-welcome.is-journal-slide .focus-welcome-copy{grid-column:1!important;grid-row:1!important}.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"] h1{font-size:clamp(39px,10vw,56px);margin:16px 0}.focus-welcome.is-journal-slide .hero-slide[data-hero-slide="3"]>p{font-size:14px;line-height:1.72}.focus-welcome.is-journal-slide .family-scene-panel{grid-column:1!important;grid-row:2!important;min-height:300px;max-height:360px}.focus-welcome.is-journal-slide .hero-slider-controls{grid-column:1!important;grid-row:3!important;flex-wrap:wrap}}
