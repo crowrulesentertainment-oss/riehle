@@ -575,60 +575,76 @@ async function renderPointsPage(){
 async function renderRewardsPage(){
  const area=$("#module-area");if(!area)return;
  const admin=["owner","admin","adult"].includes(String(state.role||"").toLowerCase());
- area.innerHTML='<section class="card rewards-summary"><div class="eyebrow">YOUR FAMILY REWARD JOURNEY</div><div class="rewards-summary-top"><div><h2 id="reward-balance">— points</h2><p>Small efforts add up. Choose a goal, earn together, and celebrate when you get there.</p></div><div class="rewards-summary-mark" aria-hidden="true">✦</div></div><div class="rewards-summary-stats"><div><strong id="reward-available-count">—</strong><span>Available rewards</span></div><div><strong id="reward-request-count">—</strong><span>Your requests</span></div><div><strong id="reward-earned-total">—</strong><span>Points earned</span></div></div></section><section class="card"><div class="rewards-heading"><div><div class="eyebrow">PICK YOUR NEXT MILESTONE</div><h2>Available rewards</h2></div><label class="rewards-filter-label">Category <select id="reward-category-filter" aria-label="Filter rewards by category"><option value="all">All rewards</option></select></label></div><div id="reward-list" class="rewards-catalog"></div></section><section class="card"><div class="eyebrow">YOUR ACTIVITY</div><h2>My reward requests</h2><p class="table-note">Track requests waiting for review, approved rewards, and declined requests.</p><div id="reward-requests" class="rewards-request-list"></div></section>'+(admin?'<section class="card rewards-admin-card"><div class="eyebrow">FAMILY ADMINISTRATION</div><h2>Review requests</h2><p class="table-note">Approving a request deducts its point cost from the member’s balance.</p><div id="reward-admin-requests" class="rewards-request-list"></div></section><section class="card rewards-admin-card"><div class="eyebrow">GROW THE CATALOG</div><h2>Add a family reward</h2><form id="reward-create-form" class="form-grid"><div class="field"><label for="reward-new-title">Reward name</label><input id="reward-new-title" name="title" required maxlength="120" placeholder="Movie night pick"></div><div class="field"><label for="reward-new-cost">Point cost</label><input id="reward-new-cost" name="point_cost" type="number" min="1" max="100000" step="1" required placeholder="100"></div><div class="field"><label for="reward-new-category">Category</label><select id="reward-new-category" name="category"><option value="treat">Treat</option><option value="activity">Activity</option><option value="privilege">Privilege</option><option value="family">Family experience</option><option value="other">Other</option></select></div><div class="field full"><label for="reward-new-description">Description</label><textarea id="reward-new-description" name="description" rows="3" maxlength="500" placeholder="What does this reward include?"></textarea></div><div class="field full"><button class="button primary" type="submit">Add reward to catalog</button><p id="reward-create-status" class="table-note" role="status"></p></div></form></section>':'');
- const [tx,rewardResult,requestResult,memberResult]=await Promise.all([
+ const cartKey="riehle-reward-cart:"+state.family.id+":"+state.user.id;
+ let cart={};try{cart=JSON.parse(localStorage.getItem(cartKey)||"{}")||{}}catch(_){cart={}}
+ const saveCart=()=>localStorage.setItem(cartKey,JSON.stringify(cart));
+ area.innerHTML='<section class="card rewards-summary"><div class="eyebrow">YOUR FAMILY REWARD JOURNEY</div><div class="rewards-summary-top"><div><h2 id="reward-balance">— points</h2><p>Find something to look forward to, add it to your cart, and check out when you’re ready. An adult will review your request.</p></div><div class="rewards-summary-mark" aria-hidden="true">✦</div></div><div class="rewards-summary-stats"><div><strong id="reward-available-count">—</strong><span>Available rewards</span></div><div><strong id="reward-request-count">—</strong><span>Your requests</span></div><div><strong id="reward-earned-total">—</strong><span>Points earned</span></div></div></section><section class="card"><div class="rewards-heading"><div><div class="eyebrow">PICK YOUR NEXT MILESTONE</div><h2>Reward shop</h2></div><label class="rewards-filter-label">Category <select id="reward-category-filter" aria-label="Filter rewards"><option value="all">All rewards</option></select></label></div><div id="reward-list" class="rewards-catalog"></div></section><section class="card rewards-cart-card"><div class="rewards-heading"><div><div class="eyebrow">SAVE YOUR PICKS</div><h2>My reward cart</h2></div><span id="reward-cart-count" class="reward-cart-count">0 items</span></div><div id="reward-cart-list"></div><div class="reward-cart-footer"><div><span>Cart total</span><strong id="reward-cart-total">0 points</strong></div><button id="reward-checkout" class="button primary" type="button" disabled>Check out · Send for review</button></div><p class="table-note">Checking out sends each reward as a separate request. Points are only deducted after an adult approves it.</p></section><section class="card"><div class="eyebrow">YOUR ACTIVITY</div><h2>My reward requests</h2><div id="reward-requests" class="rewards-request-list"></div></section><section class="card rewards-suggest-card"><div class="eyebrow">MAKE THE CATALOG BETTER</div><h2>Suggest a reward</h2><p>Have an idea for something the family could earn? Anyone in the family can suggest it. An adult can review it for the catalog.</p><form id="reward-suggest-form" class="form-grid"><div class="field"><label for="reward-suggest-title">What should we add?</label><input id="reward-suggest-title" name="title" required maxlength="120" placeholder="Example: Choose the family movie"></div><div class="field"><label for="reward-suggest-category">Category</label><select id="reward-suggest-category" name="category"><option value="treat">Treat</option><option value="activity">Activity</option><option value="privilege">Privilege</option><option value="family">Family experience</option><option value="other">Other</option></select></div><div class="field full"><label for="reward-suggest-description">Tell us more (optional)</label><textarea id="reward-suggest-description" name="description" rows="3" maxlength="500" placeholder="Describe your idea…"></textarea></div><div class="field full"><button class="button primary" type="submit">Submit reward idea</button><p id="reward-suggest-status" class="table-note" role="status"></p></div></form></section><section class="card"><div class="eyebrow">COMMUNITY IDEAS</div><h2>Family reward suggestions</h2><div id="reward-suggestions" class="rewards-request-list"></div></section>'+(admin?'<section class="card rewards-admin-card"><div class="eyebrow">ADULT REVIEW</div><h2>Checkout requests</h2><p class="table-note">Approve or decline each requested reward. Approving deducts its point cost.</p><div id="reward-admin-requests" class="rewards-request-list"></div></section><section class="card rewards-admin-card"><div class="eyebrow">FAMILY IDEAS</div><h2>Review reward suggestions</h2><div id="reward-admin-suggestions" class="rewards-request-list"></div></section><section class="card rewards-admin-card"><div class="eyebrow">GROW THE CATALOG</div><h2>Add a family reward</h2><form id="reward-create-form" class="form-grid"><div class="field"><label for="reward-new-title">Reward name</label><input id="reward-new-title" name="title" required maxlength="120"></div><div class="field"><label for="reward-new-cost">Point cost</label><input id="reward-new-cost" name="point_cost" type="number" min="1" max="100000" step="1" required></div><div class="field"><label for="reward-new-category">Category</label><select id="reward-new-category" name="category"><option value="treat">Treat</option><option value="activity">Activity</option><option value="privilege">Privilege</option><option value="family">Family experience</option><option value="other">Other</option></select></div><div class="field full"><label for="reward-new-description">Description</label><textarea id="reward-new-description" name="description" rows="3" maxlength="500"></textarea></div><div class="field full"><button class="button primary" type="submit">Add reward to catalog</button><p id="reward-create-status" class="table-note" role="status"></p></div></form></section>':'');
+ const [tx,rewardResult,requestResult,memberResult,suggestionResult]=await Promise.all([
   client.from("family_point_transactions").select("member_id,points").eq("family_id",state.family.id),
   client.from("family_rewards").select("*").eq("family_id",state.family.id).order("point_cost"),
   client.from("family_reward_redemptions").select("*").eq("family_id",state.family.id).order("requested_at",{ascending:false}),
-  client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id)
+  client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id),
+  client.from("family_reward_suggestions").select("*").eq("family_id",state.family.id).order("created_at",{ascending:false})
  ]);
- const err=tx.error||rewardResult.error||requestResult.error||memberResult.error;
+ const err=tx.error||rewardResult.error||requestResult.error||memberResult.error||suggestionResult.error;
  if(err){area.insertAdjacentHTML("beforeend",'<p class="notice error">'+esc(err.message)+'</p>');return}
- const transactions=tx.data||[],rewards=rewardResult.data||[],requests=requestResult.data||[],members=memberResult.data||[];
+ const transactions=tx.data||[],rewards=rewardResult.data||[],requests=requestResult.data||[],members=memberResult.data||[],suggestions=suggestionResult.data||[];
  const balance=transactions.filter(x=>x.member_id===state.user.id).reduce((n,x)=>n+Number(x.points||0),0);
  const earned=transactions.filter(x=>x.member_id===state.user.id&&Number(x.points)>0).reduce((n,x)=>n+Number(x.points),0);
- const mine=requests.filter(r=>r.member_id===state.user.id);
- const active=rewards.filter(r=>r.is_active);
+ const mine=requests.filter(r=>r.member_id===state.user.id),active=rewards.filter(r=>r.is_active);
+ const names=new Map(members.map(m=>[m.user_id,m.display_name]));
  $("#reward-balance").textContent=balance.toLocaleString()+" points";
  $("#reward-available-count").textContent=String(active.length);
  $("#reward-request-count").textContent=String(mine.length);
  $("#reward-earned-total").textContent=earned.toLocaleString();
- const names=new Map(members.map(m=>[m.user_id,m.display_name]));
  const categories=[...new Set(active.map(r=>String(r.category||"other").toLowerCase()))];
  $("#reward-category-filter").insertAdjacentHTML("beforeend",categories.map(c=>'<option value="'+esc(c)+'">'+esc(c.replace(/_/g," ").replace(/\b\w/g,x=>x.toUpperCase()))+'</option>').join(""));
+ const label=c=>({treat:"Treat",activity:"Activity",privilege:"Privilege",family:"Family experience",other:"Something special"}[String(c||"other").toLowerCase()]||String(c||"Other"));
  const pendingIds=new Set(mine.filter(r=>r.status==="pending").map(r=>r.reward_id));
- const categoryLabel=c=>({treat:"Treat",activity:"Activity",privilege:"Privilege",family:"Family experience",other:"Something special"}[String(c||"other").toLowerCase()]||String(c||"Other"));
+ const renderCart=()=>{
+  const entries=Object.entries(cart).map(([id,qty])=>({reward:active.find(r=>r.id===id),qty:Number(qty)||0})).filter(x=>x.reward&&x.qty>0);
+  const total=entries.reduce((n,x)=>n+Number(x.reward.point_cost)*x.qty,0),count=entries.reduce((n,x)=>n+x.qty,0);
+  $("#reward-cart-count").textContent=count+" item"+(count===1?"":"s");
+  $("#reward-cart-total").textContent=total.toLocaleString()+" points";
+  $("#reward-cart-list").innerHTML=entries.map(({reward,qty})=>'<article class="reward-cart-row"><div><strong>'+esc(reward.title)+'</strong><span>'+Number(reward.point_cost).toLocaleString()+' points each</span></div><div class="reward-cart-controls"><button type="button" data-cart-minus="'+esc(reward.id)+'" aria-label="Remove one '+esc(reward.title)+'">−</button><b>'+qty+'</b><button type="button" data-cart-plus="'+esc(reward.id)+'" aria-label="Add one '+esc(reward.title)+'">+</button><button type="button" data-cart-remove="'+esc(reward.id)+'" aria-label="Remove '+esc(reward.title)+' from cart">Remove</button></div></article>').join("")||'<div class="empty">Your cart is empty. Add a reward from the shop above.</div>';
+  $("#reward-checkout").disabled=!entries.length||total>balance;
+  $("#reward-checkout").textContent=total>balance?"You need "+(total-balance).toLocaleString()+" more points":"Check out · Send for review";
+  $("#reward-cart-list").querySelectorAll("[data-cart-minus]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cartMinus;cart[id]=Math.max(0,(Number(cart[id])||0)-1);if(!cart[id])delete cart[id];saveCart();renderCart()}));
+  $("#reward-cart-list").querySelectorAll("[data-cart-plus]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cartPlus;cart[id]=(Number(cart[id])||0)+1;saveCart();renderCart()}));
+  $("#reward-cart-list").querySelectorAll("[data-cart-remove]").forEach(b=>b.addEventListener("click",()=>{delete cart[b.dataset.cartRemove];saveCart();renderCart()}));
+ };
  const renderCatalog=filter=>{
   const visible=active.filter(r=>filter==="all"||String(r.category||"other").toLowerCase()===filter);
   $("#reward-list").innerHTML=visible.map(r=>{
-   const cost=Number(r.point_cost)||0,canAfford=balance>=cost,hasPending=pendingIds.has(r.id),pct=cost>0?Math.min(100,Math.round(balance/cost*100)):100;
-   return '<article class="reward-tile"><div class="reward-tile-top"><span class="reward-category">'+esc(categoryLabel(r.category))+'</span><span class="reward-cost">'+cost.toLocaleString()+' pts</span></div><h3>'+esc(r.title)+'</h3><p>'+esc(r.description||"A little something to look forward to.")+'</p><div class="reward-progress"><div><span>'+ (canAfford?"You have enough points":(cost-balance).toLocaleString()+" more points to go") +'</span><b>'+pct+'%</b></div><span class="reward-progress-track"><i style="width:'+pct+'%"></i></span></div><button class="button small '+(canAfford&&!hasPending?"primary":"")+'" data-redeem="'+esc(r.id)+'" '+(!canAfford||hasPending?'disabled':'')+'>'+(hasPending?"Request pending":canAfford?"Request this reward":"Keep earning")+'</button>'+(admin?'<button class="button small reward-disable" data-disable-reward="'+esc(r.id)+'" type="button">Remove from catalog</button>':'')+'</article>';
+   const cost=Number(r.point_cost)||0,canAfford=balance>=cost,qty=Number(cart[r.id])||0,alreadyPending=pendingIds.has(r.id),pct=cost>0?Math.min(100,Math.round(balance/cost*100)):100;
+   return '<article class="reward-tile"><div class="reward-tile-top"><span class="reward-category">'+esc(label(r.category))+'</span><span class="reward-cost">'+cost.toLocaleString()+' pts</span></div><h3>'+esc(r.title)+'</h3><p>'+esc(r.description||"A little something to look forward to.")+'</p><div class="reward-progress"><div><span>'+(canAfford?"You have enough points":(cost-balance).toLocaleString()+" more points to go")+'</span><b>'+pct+'%</b></div><span class="reward-progress-track"><i style="width:'+pct+'%"></i></span></div><button class="button small '+(qty?"primary":"")+'" data-cart-add="'+esc(r.id)+'" '+(!canAfford||alreadyPending?'disabled':'')+'>'+(alreadyPending?"Already requested":qty?"Add another · "+qty+" in cart":"Add to cart")+'</button></article>';
   }).join("")||'<div class="empty">No rewards in this category yet.</div>';
-  $("#reward-list").querySelectorAll("[data-redeem]").forEach(b=>b.addEventListener("click",async()=>{
-   const reward=active.find(x=>x.id===b.dataset.redeem);if(!reward||Number(reward.point_cost)>balance)return;
-   b.disabled=true;
-   const {error}=await client.from("family_reward_redemptions").insert({family_id:state.family.id,reward_id:reward.id,member_id:state.user.id,points_cost:reward.point_cost,status:"pending"});
-   if(error){b.disabled=false;return toast(error.message,true)}
-   toast("Request sent for adult review.");await renderRewardsPage();
-  }));
-  $("#reward-list").querySelectorAll("[data-disable-reward]").forEach(b=>b.addEventListener("click",async()=>{
-   if(!confirm("Remove this reward from the active catalog? Existing requests will remain in the history."))return;
-   b.disabled=true;const {error}=await client.from("family_rewards").update({is_active:false}).eq("id",b.dataset.disableReward).eq("family_id",state.family.id);
-   if(error){b.disabled=false;return toast(error.message,true)}toast("Reward removed from the active catalog.");await renderRewardsPage();
-  }));
+  $("#reward-list").querySelectorAll("[data-cart-add]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cartAdd;cart[id]=(Number(cart[id])||0)+1;saveCart();renderCart();renderCatalog($("#reward-category-filter").value)}));
  };
- renderCatalog("all");
+ renderCatalog("all");renderCart();
  $("#reward-category-filter").addEventListener("change",e=>renderCatalog(e.target.value));
- $("#reward-requests").innerHTML=mine.map(r=>{
-  const reward=rewards.find(x=>x.id===r.reward_id),status=String(r.status||"pending").toLowerCase();
-  return '<article class="rewards-request-row"><div><strong>'+esc(reward?.title||"Family reward")+'</strong><span>'+Number(r.points_cost||0).toLocaleString()+' points · '+(r.requested_at?new Date(r.requested_at).toLocaleDateString():"Date unavailable")+'</span></div><span class="reward-status status-'+esc(status)+'">'+esc(status.replace(/_/g," "))+'</span></article>';
- }).join("")||'<div class="empty">No requests yet. When you find a reward you like, send a request and it will appear here.</div>';
+ $("#reward-checkout").addEventListener("click",async()=>{
+  const lines=Object.entries(cart).map(([id,qty])=>({reward:active.find(r=>r.id===id),qty:Number(qty)||0})).filter(x=>x.reward&&x.qty>0);
+  const total=lines.reduce((n,x)=>n+Number(x.reward.point_cost)*x.qty,0);
+  if(!lines.length||total>balance)return toast("Your cart is empty or exceeds your available points.",true);
+  const payload=lines.flatMap(x=>Array.from({length:x.qty},()=>({family_id:state.family.id,reward_id:x.reward.id,member_id:state.user.id,points_cost:x.reward.point_cost,status:"pending"})));
+  const button=$("#reward-checkout");button.disabled=true;button.textContent="Sending requests…";
+  const {error}=await client.from("family_reward_redemptions").insert(payload);
+  if(error){button.disabled=false;return toast(error.message,true)}
+  cart={};saveCart();toast("Checkout complete. Your reward requests are waiting for adult review.");await renderRewardsPage();
+ });
+ $("#reward-requests").innerHTML=mine.map(r=>'<article class="rewards-request-row"><div><strong>'+esc(rewards.find(x=>x.id===r.reward_id)?.title||"Family reward")+'</strong><span>'+Number(r.points_cost||0).toLocaleString()+' points · '+(r.requested_at?new Date(r.requested_at).toLocaleDateString():"Date unavailable")+'</span></div><span class="reward-status status-'+esc(r.status)+'">'+esc(String(r.status||"pending").replace(/_/g," "))+'</span></article>').join("")||'<div class="empty">No requests yet. Add a reward to your cart and check out when you are ready.</div>';
+ $("#reward-suggestions").innerHTML=suggestions.filter(s=>s.suggested_by===state.user.id||admin).map(s=>'<article class="rewards-request-row"><div><strong>'+esc(s.title)+'</strong><span>'+esc(label(s.category))+' · '+(s.created_at?new Date(s.created_at).toLocaleDateString():"")+(s.description?" · "+esc(s.description):"")+'</span></div><span class="reward-status status-'+esc(s.status)+'">'+esc(s.status)+'</span></article>').join("")||'<div class="empty">Your submitted ideas will appear here. Pending ideas are visible to adults for review.</div>';
+ $("#reward-suggest-form").addEventListener("submit",async e=>{
+  e.preventDefault();const fd=new FormData(e.currentTarget),status=$("#reward-suggest-status");
+  const title=String(fd.get("title")||"").trim();if(title.length<2){status.textContent="Please enter a longer reward idea.";return}
+  const {error}=await client.from("family_reward_suggestions").insert({family_id:state.family.id,suggested_by:state.user.id,title,description:String(fd.get("description")||"").trim(),category:fd.get("category"),status:"pending"});
+  if(error){status.textContent=error.message;status.className="table-note error";return}
+  toast("Your reward idea was submitted.");await renderRewardsPage();
+ });
  if(admin){
   const pending=requests.filter(r=>r.status==="pending");
-  $("#reward-admin-requests").innerHTML=pending.map(r=>{
-   const reward=rewards.find(x=>x.id===r.reward_id);
-   return '<article class="rewards-request-row"><div><strong>'+esc(names.get(r.member_id)||"Family member")+' · '+esc(reward?.title||"Reward")+'</strong><span>'+Number(r.points_cost||0).toLocaleString()+' points · '+(r.requested_at?new Date(r.requested_at).toLocaleDateString():"Date unavailable")+'</span></div><div class="record-actions"><button class="button small primary" data-approve="'+esc(r.id)+'">Approve</button><button class="button small" data-reject="'+esc(r.id)+'">Decline</button></div></article>';
-  }).join("")||'<div class="empty">All caught up. There are no pending requests.</div>';
+  $("#reward-admin-requests").innerHTML=pending.map(r=>'<article class="rewards-request-row"><div><strong>'+esc(names.get(r.member_id)||"Family member")+' · '+esc(rewards.find(x=>x.id===r.reward_id)?.title||"Reward")+'</strong><span>'+Number(r.points_cost||0).toLocaleString()+' points · '+(r.requested_at?new Date(r.requested_at).toLocaleDateString():"")+'</span></div><div class="record-actions"><button class="button small primary" data-approve="'+esc(r.id)+'">Approve</button><button class="button small" data-reject="'+esc(r.id)+'">Decline</button></div></article>').join("")||'<div class="empty">No checkout requests waiting for review.</div>';
   $("#reward-admin-requests").querySelectorAll("[data-approve],[data-reject]").forEach(b=>b.addEventListener("click",async()=>{
    const request=pending.find(x=>x.id===(b.dataset.approve||b.dataset.reject));if(!request)return;
    const approve=b.hasAttribute("data-approve");b.disabled=true;
@@ -639,16 +655,27 @@ async function renderRewardsPage(){
     if(error){b.disabled=false;return toast(error.message,true)}
    }
    const {error}=await client.from("family_reward_redemptions").update({status:approve?"approved":"rejected",reviewed_by:state.user.id,reviewed_at:new Date().toISOString()}).eq("id",request.id).eq("family_id",state.family.id).eq("status","pending");
-   if(error)return toast("The request status could not be updated. Check the ledger before retrying: "+error.message,true);
+   if(error)return toast("Request status update failed. Check the points ledger before retrying: "+error.message,true);
    toast(approve?"Reward approved and points deducted.":"Request declined.");await renderRewardsPage();
   }));
+  const pendingSuggestions=suggestions.filter(s=>s.status==="pending");
+  $("#reward-admin-suggestions").innerHTML=pendingSuggestions.map(s=>'<article class="rewards-request-row"><div><strong>'+esc(names.get(s.suggested_by)||"Family member")+' suggested '+esc(s.title)+'</strong><span>'+esc(label(s.category))+(s.description?" · "+esc(s.description):"")+'</span></div><div class="record-actions"><button class="button small primary" data-suggestion-approve="'+esc(s.id)+'">Approve &amp; add</button><button class="button small" data-suggestion-decline="'+esc(s.id)+'">Decline</button></div></article>').join("")||'<div class="empty">No new reward ideas to review.</div>';
+  $("#reward-admin-suggestions").querySelectorAll("[data-suggestion-approve],[data-suggestion-decline]").forEach(b=>b.addEventListener("click",async()=>{
+   const suggestion=pendingSuggestions.find(s=>s.id===(b.dataset.suggestionApprove||b.dataset.suggestionDecline));if(!suggestion)return;b.disabled=true;
+   if(b.hasAttribute("data-suggestion-approve")){
+    const costText=prompt("Set the point cost for "+suggestion.title+" (1–100,000):","100"),cost=Number(costText);
+    if(costText===null){b.disabled=false;return}if(!Number.isInteger(cost)||cost<1||cost>100000){b.disabled=false;return toast("Enter a whole-number cost from 1 to 100,000.",true)}
+    const {error}=await client.from("family_rewards").insert({family_id:state.family.id,title:suggestion.title,description:suggestion.description,point_cost:cost,category:suggestion.category,created_by:state.user.id});
+    if(error){b.disabled=false;return toast(error.message,true)}
+   }
+   const {error}=await client.from("family_reward_suggestions").update({status:b.hasAttribute("data-suggestion-approve")?"approved":"declined",reviewed_by:state.user.id,reviewed_at:new Date().toISOString()}).eq("id",suggestion.id).eq("status","pending");
+   if(error)return toast(error.message,true);toast("Suggestion reviewed.");await renderRewardsPage();
+  }));
   $("#reward-create-form").addEventListener("submit",async e=>{
-   e.preventDefault();const form=e.currentTarget,fd=new FormData(form),status=$("#reward-create-status");
-   const title=String(fd.get("title")||"").trim(),cost=Number(fd.get("point_cost"));
-   if(!title||!Number.isInteger(cost)||cost<1||cost>100000){status.textContent="Enter a reward name and a whole-number cost from 1 to 100,000.";return}
+   e.preventDefault();const fd=new FormData(e.currentTarget),status=$("#reward-create-status"),title=String(fd.get("title")||"").trim(),cost=Number(fd.get("point_cost"));
+   if(!title||!Number.isInteger(cost)||cost<1||cost>100000){status.textContent="Enter a reward name and whole-number cost from 1 to 100,000.";return}
    const {error}=await client.from("family_rewards").insert({family_id:state.family.id,title,description:String(fd.get("description")||"").trim(),point_cost:cost,category:fd.get("category"),created_by:state.user.id});
-   if(error){status.textContent=error.message;status.className="table-note error";return}
-   toast("Reward added to the catalog.");await renderRewardsPage();
+   if(error){status.textContent=error.message;status.className="table-note error";return}toast("Reward added.");await renderRewardsPage();
   });
  }
 }
