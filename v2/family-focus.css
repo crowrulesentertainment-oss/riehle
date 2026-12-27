@@ -129,3 +129,31 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .shoutout-reel-copy .record-actions{margin-top:12px}
 .shoutout-reel-unavailable{height:100%;display:grid;place-items:center;padding:24px;color:var(--muted);text-align:center}
 @media(max-width:640px){.shoutout-grid:has(.shoutout-reel){grid-template-columns:minmax(0,1fr);gap:16px}.shoutout-reel{width:100%;max-width:430px;margin-inline:auto}.shoutout-reel-frame{max-height:75vh}.shoutout-reel-frame .shoutout-video{max-height:75vh}}
+
+
+/* Point tracker — clearer balances, recognition and leaderboard */
+.points-overview{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 20%,rgba(212,177,107,.17),transparent 42%),linear-gradient(145deg,#202b38,#111923)!important}
+.points-balance{display:flex;flex-direction:column;align-items:flex-start;padding:12px 0 18px}
+.points-balance strong{font:600 clamp(48px,8vw,76px)/1 'Playfair Display',Georgia,serif;color:var(--focus-gold);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.points-balance span{font-size:10px;letter-spacing:.2em;font-weight:800;color:#e9e1d0;margin-top:9px}
+.points-balance small{color:var(--focus-muted);margin-top:7px}
+.points-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--focus-line);padding-top:16px}
+.points-stats>div{display:flex;flex-direction:column;gap:4px}
+.points-stats strong{font-size:20px;font-variant-numeric:tabular-nums}
+.points-stats span{font-size:10px;color:var(--focus-muted)}
+.points-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.points-section-heading h2{margin-bottom:10px}
+.points-leaderboard{display:grid;gap:12px;margin-top:18px}
+.points-rank{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;padding:13px;border:1px solid var(--focus-line);border-radius:12px;background:rgba(255,255,255,.025)}
+.points-rank.is-you{border-color:rgba(212,177,107,.55);background:rgba(212,177,107,.07)}
+.points-rank-number{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(212,177,107,.12);color:var(--focus-gold);font-weight:800}
+.points-rank-main{min-width:0}
+.points-rank-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.points-rank-top strong{overflow-wrap:anywhere}
+.points-rank-top b{font-size:13px;color:var(--focus-gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.points-progress{height:5px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:10px}
+.points-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--focus-crimson),var(--focus-gold))}
+.points-activity .record-meta{white-space:nowrap}
+.points-admin-card{border-color:rgba(212,177,107,.32)!important}
+.points-admin-card>p{color:var(--focus-muted);font-size:13px;line-height:1.7}
+@media(max-width:600px){.points-stats{gap:7px}.points-stats strong{font-size:17px}.points-stats span{font-size:9px}.points-section-heading{align-items:flex-start;flex-direction:column}.points-rank-top{align-items:flex-start;flex-direction:column;gap:4px}.points-activity{align-items:flex-start}.points-activity .record-meta{white-space:normal}}
