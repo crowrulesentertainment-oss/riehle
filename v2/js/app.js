@@ -65,8 +65,18 @@ function themeInit(){const saved=localStorage.getItem("riehle-theme-v2")||"pnw";
 function setTheme(value){const v=THEMES.includes(value)?value:"pnw";document.body.dataset.theme=resolveTheme(v);localStorage.setItem("riehle-theme-v2",v);$$("[id=theme-select],#theme-select-side").forEach(s=>s.value=v)}
 function memberEmail(name){const x=slug(name);if(x.length<2||x.length>40)throw new Error("Enter the family login name shown in your invitation.");return x+"@members.riehle.invalid"}
 function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
-async function boot(){
+async function initFamilyHeroCarousel(){
+const root=$(".focus-welcome"),slides=$("[data-hero-slide]"),dots=$("[data-hero-go]"),count=$("#hero-slide-count"),pause=$("#hero-pause");
+if(!root||!slides.length)return;
+let index=0,timer=null,paused=false;
+function show(next){index=(next+slides.length)%slides.length;root.classList.toggle("is-family-slide",index===1);slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle("is-active",active);slide.setAttribute("aria-hidden",String(!active))});dots.forEach((dot,i)=>{const active=i===index;dot.classList.toggle("is-active",active);dot.setAttribute("aria-current",String(active))});if(count)count.textContent=String(index+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0")}
+function restart(){clearInterval(timer);if(!paused&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>show(index+1),10000)}
+pause?.addEventListener("click",()=>{paused=!paused;if(pause){pause.textContent=paused?"Resume":"Pause";pause.setAttribute("aria-pressed",String(paused))}restart()});
+$("#hero-prev")?.addEventListener("click",()=>{show(index-1);restart()});$("#hero-next")?.addEventListener("click",()=>{show(index+1);restart()});dots.forEach(dot=>dot.addEventListener("click",()=>{show(Number(dot.dataset.heroGo));restart()}));show(0);restart();
+}
+function boot(){
 themeInit();
+initFamilyHeroCarousel();
 installGlobalNavigation();
 initAmbient();
 if($("#auth-form"))initAuth();
