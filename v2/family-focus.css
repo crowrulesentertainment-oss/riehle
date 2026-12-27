@@ -380,3 +380,20 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .focus-module[data-module="journal"] #module-area .record-list{gap:12px}
 @media(max-width:850px){.journal-inspiration{grid-template-columns:1fr}.journal-prompts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.journal-hero{padding:25px 20px}.journal-hero h1{font-size:42px!important}.journal-inspiration{padding:18px}.journal-prompts{grid-template-columns:1fr}.journal-prompts article{min-height:0}.journal-prompts article span{margin-bottom:7px}.focus-module[data-module="journal"] #module-area textarea{min-height:220px}}
+
+
+/* Journal archive controls */
+.journal-library-tools{margin:20px 0 14px;padding:18px 20px;border:1px solid rgba(226,193,124,.2);border-radius:14px;background:linear-gradient(135deg,rgba(35,44,53,.82),rgba(16,24,32,.9))}
+.journal-library-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}
+.journal-library-top h3{margin:4px 0;font:600 23px/1.2 'Playfair Display',Georgia,serif;color:#f4ead5}
+.journal-library-top p{margin:0}
+.journal-library-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(180px,.7fr);gap:12px}
+.journal-library-filters label{display:grid;gap:7px;color:#e9d9b8;font-size:10px;font-weight:800;letter-spacing:.04em}
+.journal-library-filters input,.journal-library-filters select{width:100%;min-height:42px;padding:10px 12px;border:1px solid rgba(226,193,124,.23);border-radius:10px;background:rgba(7,13,19,.78);color:#f5f1e9}
+.journal-library-tools button{white-space:nowrap}
+.focus-module[data-module="journal"] #module-area [data-journal-visibility="private"] .record-meta:after{content:" · PRIVATE"}
+.focus-module[data-module="journal"] #module-area [data-journal-visibility="family"] .record-meta:after{content:" · SHARED"}
+.focus-module[data-module="journal"] #module-area .record[hidden]{display:none!important}
+.focus-module[data-module="journal"] #module-area .record{transition:border-color .18s ease,background .18s ease}
+.focus-module[data-module="journal"] #module-area .record:hover{border-color:rgba(226,193,124,.42);background:rgba(255,255,255,.045)}
+@media(max-width:600px){.journal-library-top{align-items:flex-start;flex-direction:column}.journal-library-filters{grid-template-columns:1fr}.journal-library-tools{padding:15px}}
