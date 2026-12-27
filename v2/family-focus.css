@@ -681,3 +681,65 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 .journal-scene-caption>a{display:inline-block;margin-top:12px;color:#f0d99f;font-size:10px;text-underline-offset:3px}
 .focus-welcome.is-journal-slide .family-scene-caption{display:none}
 .focus-welcome.is-journal-slide .journal-scene-caption{display:block}
+
+
+/* Final shoutout reel overrides — loaded after the shared module styles */
+body[data-module="shoutouts"] #module-area .shoutout-grid,
+body[data-module="shoutouts"] #module-area .shoutout-grid:has(.shoutout-reel){
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:28px!important;
+ width:100%!important;
+ margin-top:18px!important;
+}
+body[data-module="shoutouts"] #module-area .shoutout-reel,
+body[data-module="shoutouts"] #module-area .shoutout-card.shoutout-reel{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ width:min(100%,520px)!important;
+ max-width:520px!important;
+ padding:10px!important;
+ gap:0!important;
+ margin:0 auto!important;
+ overflow:hidden!important;
+ border:1px solid var(--focus-line)!important;
+ border-radius:20px!important;
+ background:linear-gradient(160deg,var(--focus-panel-2),var(--focus-panel))!important;
+ box-shadow:0 16px 44px #0007!important;
+ scroll-snap-align:start;
+}
+body[data-module="shoutouts"] #module-area .shoutout-reel-frame{
+ position:relative!important;
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ height:auto!important;
+ aspect-ratio:9/16!important;
+ max-height:78vh!important;
+ margin:0 auto!important;
+ overflow:hidden!important;
+ border-radius:14px!important;
+ background:#05070a!important;
+}
+body[data-module="shoutouts"] #module-area .shoutout-reel-frame .shoutout-video,
+body[data-module="shoutouts"] #module-area .shoutout-reel-video{
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ max-height:none!important;
+ aspect-ratio:9/16!important;
+ object-fit:cover!important;
+}
+body[data-module="shoutouts"] #module-area .shoutout-reel-copy{padding:16px 12px 12px!important}
+body[data-module="shoutouts"] #module-area .shoutout-reel-copy h3{font-size:clamp(22px,4vw,28px)!important}
+body[data-module="shoutouts"] #module-area .shoutout-reel-count{position:static!important;display:block!important;text-align:center!important}
+body[data-module="shoutouts"] #module-area .shoutout-camera-stage{width:min(100%,390px)!important;aspect-ratio:9/16!important;max-height:72vh!important;margin:14px auto!important}
+body[data-module="shoutouts"] #module-area .shoutout-camera-stage video{object-fit:cover!important}
+body[data-module="shoutouts"] #module-area .shoutout-preview{width:min(100%,300px)!important}
+body[data-module="shoutouts"] #module-area .shoutout-preview-video{width:100%!important;aspect-ratio:9/16!important;max-height:none!important;object-fit:cover!important}
+@media(max-width:640px){
+ body[data-module="shoutouts"] #module-area .shoutout-reel{width:100%!important;max-width:460px!important}
+ body[data-module="shoutouts"] #module-area .shoutout-reel-frame{max-height:72vh!important}
+}
