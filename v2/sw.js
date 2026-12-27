@@ -1,6 +1,6 @@
 const CACHE="riehle-family-v6-workspaces-20261226";
 const CORE=[
- "./index.html","./login.html","./hub.html","./config.js","./styles.css","./family-focus.css",
+ "./index.html","./login.html","./hub.html","./config.js","./family-hub.svg","./styles.css","./family-focus.css",
  "./js/app.js","./js/modules.js","./manifest.webmanifest",
  "./pages/admin.html","./pages/calendar.html","./pages/chores.html",
  "./pages/communication.html","./pages/community.html","./pages/crowrules.html",
