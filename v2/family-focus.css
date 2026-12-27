@@ -509,3 +509,66 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
  .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{margin:0}
  .focus-welcome.is-today-slide .hero-side-stack .hero-leaderboard-list{max-height:170px}
 }
+
+
+/* Welcome slide: daily plan sits beside the live clock and weather. */
+@media(min-width:761px){
+ .focus-welcome.is-today-slide{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)!important;gap:clamp(20px,2.6vw,38px)!important}
+ .focus-welcome.is-today-slide .focus-welcome-copy{grid-column:1;min-width:0}
+ .focus-welcome.is-today-slide .hero-side-stack{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr) auto;
+  align-content:center;
+  align-self:stretch;
+  gap:14px;
+  min-width:0;
+  width:100%;
+  max-height:100%;
+ }
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-card,
+ .focus-welcome.is-today-slide .hero-side-stack .hero-weather-panel{
+  display:flex;
+  flex-direction:column;
+  align-self:stretch;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+ }
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-card{padding:clamp(14px,1.5vw,22px)}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-heading{align-items:flex-start;flex-direction:column;gap:6px}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-list{grid-template-columns:1fr;gap:7px;max-height:none;overflow-y:auto;min-height:0}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-item{padding:9px 8px}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-footer{margin-top:auto;align-items:flex-start;flex-direction:column;gap:8px}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{
+  grid-column:1/-1;
+  width:100%;
+  max-width:none;
+  max-height:190px;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+ }
+ .focus-welcome.is-today-slide .hero-side-stack .hero-leaderboard-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:120px;overflow-y:auto}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .focus-welcome.is-today-slide{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)!important}
+ .focus-welcome.is-today-slide .hero-side-stack{grid-template-columns:1fr 1fr;gap:10px}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-card,
+ .focus-welcome.is-today-slide .hero-side-stack .hero-weather-panel{padding:14px}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-weather-clock{font-size:clamp(34px,4vw,48px)}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{padding:12px}
+}
+@media(max-width:760px){
+ .focus-welcome.is-today-slide{grid-template-columns:1fr!important}
+ .focus-welcome.is-today-slide .hero-side-stack{display:flex!important;flex-direction:column!important;gap:12px;width:100%;max-height:none}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-card,
+ .focus-welcome.is-today-slide .hero-side-stack .hero-weather-panel,
+ .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{display:flex;width:100%;height:auto;min-height:0;max-height:320px;margin:0;overflow:hidden}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-card{flex-direction:column}
+ .focus-welcome.is-today-slide .hero-side-stack .today-plan-list{grid-template-columns:1fr;max-height:220px;overflow-y:auto}
+ .focus-welcome.is-today-slide .hero-side-stack .hero-family-leaderboard{display:block}
+}
