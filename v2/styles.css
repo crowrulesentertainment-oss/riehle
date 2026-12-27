@@ -221,3 +221,6 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
 .heritage-photo-preview .tree-avatar{width:76px;height:76px;flex:0 0 76px;}
 .heritage-photo-preview small{color:var(--muted);font-size:11px;overflow-wrap:anywhere;}
 .tree-node summary img{width:58px;height:58px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);}
+
+/* Former spouse relationship marker in the family tree */
+.tree-ex-spouse-link{display:inline-flex;align-items:center;justify-content:center;padding:.25rem .6rem;border:1px dashed currentColor;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;opacity:.82}
