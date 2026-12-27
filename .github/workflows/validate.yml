@@ -17,7 +17,7 @@ jobs:
       - name: Check public configuration
         run: node --check config.js
       - name: Check V2 application JavaScript
-        run: node --check v2/js/app.js && node --check v2/js/modules.js
+        run: node --check v2/config.js && node --check v2/js/app.js && node --check v2/js/modules.js
       - name: Check HTML script references
         run: |
           python3 - <<'PY'
