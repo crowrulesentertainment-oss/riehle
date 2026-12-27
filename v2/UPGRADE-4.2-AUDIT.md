@@ -22,7 +22,8 @@ This repair restores the registry and adds schema-backed create/read workflows a
 - Added private profile-photo handling through the existing family-media signing flow.
 - Corrected the video-shoutout interface to match the database constraints: 250 MiB maximum and 120 seconds maximum. The recorder stops before the database duration boundary, and uploaded files are checked before insert.
 - Expanded the hub to 30 workspace links, including Family Rules.
-- Updated the service worker to network-first navigation/assets, cache all V2 pages for offline shell access, and use a new cache version.
+- Added a V2-local copy of the public browser configuration so the scoped service worker can load it offline.
+- Updated the service worker to network-first navigation/assets, cache all V2 pages and local configuration for offline shell access, ignore script version query strings on cache fallback, and use a new cache version.
 - Added CI checks for JavaScript syntax, declared module registrations, and local V2 links/assets.
 
 ## Live schema verification
