@@ -65,7 +65,7 @@ function themeInit(){const saved=localStorage.getItem("riehle-theme-v2")||"pnw";
 function setTheme(value){const v=THEMES.includes(value)?value:"pnw";document.body.dataset.theme=resolveTheme(v);localStorage.setItem("riehle-theme-v2",v);$$("[id=theme-select],#theme-select-side").forEach(s=>s.value=v)}
 function memberEmail(name){const x=slug(name);if(x.length<2||x.length>40)throw new Error("Enter the family login name shown in your invitation.");return x+"@members.riehle.invalid"}
 function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
-async function addCalendarDays(dateString,days){const [y,m,d]=dateString.split("-").map(Number);const date=new Date(Date.UTC(y,m-1,d+days));return date.toISOString().slice(0,10)}
+function addCalendarDays(dateString,days){const [y,m,d]=dateString.split("-").map(Number);const date=new Date(Date.UTC(y,m-1,d+days));return date.toISOString().slice(0,10)}
 async function loadHeroTodayPlan(){
  const title=$("#hero-welcome-title"),dateEl=$("#today-plan-date"),list=$("#today-plan-list"),count=$("#today-plan-count");
  if(title)title.innerHTML='Welcome, '+esc(state.member?.display_name||"family")+'!<br><em>Today is yours.</em>';
