@@ -224,3 +224,25 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
 
 /* Former spouse relationship marker in the family tree */
 .tree-ex-spouse-link{display:inline-flex;align-items:center;justify-content:center;padding:.25rem .6rem;border:1px dashed currentColor;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;opacity:.82}
+
+/* Multigenerational family tree — professional, evidence-led explorer */
+.tree-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin:4px 0 16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(120deg,rgba(216,185,120,.09),rgba(10,17,15,.45))}
+.tree-controls>div:first-child{display:grid;gap:4px}.tree-controls strong{color:var(--ink);font-size:14px}.tree-controls span{color:var(--muted);font-size:11px;line-height:1.5}
+.tree-control-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tree-generation-group{margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(145deg,rgba(16,28,25,.86),rgba(7,13,19,.72))}
+.tree-generation-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 17px;min-height:58px}
+.tree-generation-group>summary::-webkit-details-marker{display:none}
+.tree-generation-group>summary:before{content:"＋";display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;color:var(--gold);font-size:14px}
+.tree-generation-group[open]>summary:before{content:"−"}
+.tree-generation-title{font-weight:800;color:var(--gold);font-size:13px;letter-spacing:.04em}
+.tree-generation-count{font-size:10px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:99px}
+.tree-generation-toggle{margin-left:auto;color:var(--muted);font-size:10px}
+.tree-generation-group[open]>.tree-level-people{padding:16px;border-top:1px solid var(--line)}
+.tree-unconnected-group{border-style:dashed}
+.tree-recorded-relationships{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);text-align:left}
+.tree-recorded-relationships>strong{font-size:10px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.tree-recorded-relationships ul{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:7px}
+.tree-recorded-relationships li{font-size:11px;color:var(--ink);line-height:1.4;padding-left:10px;border-left:2px solid var(--gold)}
+.tree-recorded-relationships li small{display:block;margin-top:3px;font-size:10px;color:var(--muted);line-height:1.45}
+.tree-no-relationships{font-size:10px!important;font-style:italic;color:var(--muted)!important}
+@media(max-width:700px){.tree-controls{align-items:flex-start;flex-direction:column}.tree-control-actions{width:100%}.tree-control-actions .button{flex:1}.tree-generation-group>summary{gap:7px;padding:12px}.tree-generation-title{font-size:11px}.tree-generation-count{font-size:9px}.tree-generation-toggle{font-size:9px}.tree-generation-group[open]>.tree-level-people{padding:10px 7px}}
