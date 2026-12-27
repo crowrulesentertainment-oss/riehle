@@ -422,34 +422,37 @@ const box=$("#family-tree-list");if(!box)return;
 box.innerHTML='<div class="empty">Loading family tree…</div>';
 let people=[],rels=[],source="family_history_people";
 const memberLookup=await client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active");
+if(memberLookup.error){box.innerHTML='<div class="notice error">'+esc(memberLookup.error.message)+'</div>';return}
 const linkedNames=new Map((memberLookup.data||[]).map(member=>[member.user_id,member.display_name]));
 let result=await Promise.all([
-client.from("family_history_people").select("*").eq("family_id",state.family.id).order("birth_date"),
-client.from("family_history_relationships").select("*").eq("family_id",state.family.id)
+ client.from("family_history_people").select("*").eq("family_id",state.family.id).order("birth_date"),
+ client.from("family_history_relationships").select("*").eq("family_id",state.family.id)
 ]);
 if(result[0].error||result[1].error){box.innerHTML='<div class="notice error">'+esc((result[0].error||result[1].error).message)+'</div>';return}
-people=await Promise.all((result[0].data||[]).map(async p=>{let photoUrl=p.photo_path||"";if(photoUrl&&!(photoUrl.startsWith("https://")||photoUrl.startsWith("http://"))){try{photoUrl=await familyMediaUrl(photoUrl,"family-memories")}catch(_){photoUrl=""}}return {...p,photo_url:photoUrl,generation_label:p.display_name||""}}));
+people=await Promise.all((result[0].data||[]).map(async p=>{let photoUrl=p.photo_path||"";if(photoUrl&&!(photoUrl.startsWith("https://")||photoUrl.startsWith("http://"))){try{photoUrl=await familyMediaUrl(photoUrl,"family-memories")}catch(_){photoUrl=""}}return {...p,photo_url:photoUrl}}));
 rels=result[1].data||[];
 if(!people.length){
  source="family_ancestors";
  result=await Promise.all([
- client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),
- client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)
+  client.from("family_ancestors").select("*").eq("family_id",state.family.id).order("birth_date"),
+  client.from("family_ancestor_relationships").select("*").eq("family_id",state.family.id)
  ]);
  if(result[0].error||result[1].error){box.innerHTML='<div class="notice error">'+esc((result[0].error||result[1].error).message)+'</div>';return}
  people=result[0].data||[];rels=result[1].data||[];
 }
 if(!people.length){
-box.innerHTML='<div class="heritage-start"><h3>Your family tree starts with one person</h3><p>Use the <strong>Ancestor profiles</strong> form below to add yourself, a parent, grandparent or another known relative. Then add a relationship to connect each person.</p><ol><li><strong>Add people:</strong> enter a full name and any known birth details. You can leave unknown dates blank.</li><li><strong>Connect spouses:</strong> add a relationship with type <em>spouse</em> between the two people.</li><li><strong>Connect generations:</strong> add <em>parent</em> from parent to child (or <em>child</em> in the reverse direction).</li><li><strong>Build gradually:</strong> save what you know, then add photos, stories and sources over time.</li></ol><a class="button primary" href="#module-area">Go to ancestor profiles ↓</a><p class="table-note">The tree never invents relatives or assumes a relationship. Only the connections you record are displayed.</p></div>';
-return;
+ box.innerHTML='<div class="heritage-start"><h3>Your family tree starts with one person</h3><p>Use the <strong>Ancestor profiles</strong> form below to add yourself, a parent, grandparent or another known relative. Then add a relationship to connect each person.</p><ol><li><strong>Add people:</strong> enter a full name and any known birth details. You can leave unknown dates blank.</li><li><strong>Connect spouses:</strong> add a relationship with type <em>spouse</em> between the two people.</li><li><strong>Connect generations:</strong> add <em>parent</em> from parent to child (or <em>child</em> in the reverse direction).</li><li><strong>Build gradually:</strong> save what you know, then add photos, stories and sources over time.</li></ol><a class="button primary" href="#module-area">Go to ancestor profiles ↓</a><p class="table-note">The tree never invents relatives or assumes a relationship. Only the connections you record are displayed.</p></div>';
+ return;
 }
-const byId=new Map(people.map(p=>[p.id,p])),parents=new Map(),spouses=new Map(),partnerKinds=new Map(),children=new Map();
-const formatFamilyDate=value=>{if(!value)return "";const parts=value.slice(0,10).split("-").map(Number);return parts.length===3?new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):value};
+const byId=new Map(people.map(p=>[p.id,p]));
+const parents=new Map(),children=new Map(),spouses=new Map(),partnerKinds=new Map(),relatedIds=new Set(),ancestryIds=new Set();
+const formatFamilyDate=value=>{if(!value)return "";const parts=String(value).slice(0,10).split("-").map(Number);return parts.length===3?new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):String(value)};
 const relationshipDetails=new Map();
 const addRelationship=(id,label,notes)=>{if(!id)return;relationshipDetails.set(id,[...(relationshipDetails.get(id)||[]),{label,notes:notes||""}])};
 rels.forEach(r=>{
  const first=byId.get(r.person_id),second=byId.get(r.related_person_id);if(!first||!second)return;
- const a=first.full_name||"Unknown person",b=second.full_name||"Unknown person",note=String(r.notes||"").trim();
+ relatedIds.add(first.id);relatedIds.add(second.id);
+ const a=first.full_name||first.display_name||"Unknown person",b=second.full_name||second.display_name||"Unknown person",note=String(r.notes||"").trim();
  if(r.relationship_type==="parent"){addRelationship(r.person_id,"Parent of "+b,note);addRelationship(r.related_person_id,"Child of "+a,note)}
  else if(r.relationship_type==="child"){addRelationship(r.person_id,"Child of "+b,note);addRelationship(r.related_person_id,"Parent of "+a,note)}
  else if(r.relationship_type==="step_child"){addRelationship(r.person_id,"Step-parent of "+b,note);addRelationship(r.related_person_id,"Step-child of "+a,note)}
@@ -460,37 +463,105 @@ rels.forEach(r=>{
 });
 rels.forEach(r=>{
  let parent=null,child=null;
+ // Only explicitly recorded parent/child links establish ancestry.
+ // Step-parent links remain visible in profiles but never alter biological generation placement.
  if(r.relationship_type==="parent"){parent=r.person_id;child=r.related_person_id}
  else if(r.relationship_type==="child"){parent=r.related_person_id;child=r.person_id}
- else if(r.relationship_type==="step_child"){parent=r.person_id;child=r.related_person_id}
- if(parent&&child&&byId.has(parent)&&byId.has(child)){parents.set(child,[...(parents.get(child)||[]),parent]);children.set(parent,[...(children.get(parent)||[]),child])}
- if(["spouse","ex_spouse"].includes(r.relationship_type)&&byId.has(r.person_id)&&byId.has(r.related_person_id)){const pair=[r.person_id,r.related_person_id].sort().join("|");partnerKinds.set(pair,r.relationship_type);spouses.set(r.person_id,[...(spouses.get(r.person_id)||[]),r.related_person_id]);spouses.set(r.related_person_id,[...(spouses.get(r.related_person_id)||[]),r.person_id])}
+ if(parent&&child&&byId.has(parent)&&byId.has(child)){
+  ancestryIds.add(parent);ancestryIds.add(child);
+  parents.set(child,[...(parents.get(child)||[]),parent]);
+  children.set(parent,[...(children.get(parent)||[]),child]);
+ }
+ if(["spouse","ex_spouse"].includes(r.relationship_type)&&byId.has(r.person_id)&&byId.has(r.related_person_id)){
+  const pair=[r.person_id,r.related_person_id].sort().join("|");
+  partnerKinds.set(pair,r.relationship_type);
+  spouses.set(r.person_id,[...(spouses.get(r.person_id)||[]),r.related_person_id]);
+  spouses.set(r.related_person_id,[...(spouses.get(r.related_person_id)||[]),r.person_id]);
+ }
 });
-const levels=new Map();
-const levelFor=(id,trail=new Set())=>{if(levels.has(id))return levels.get(id);if(trail.has(id))return 0;const nextTrail=new Set(trail);nextTrail.add(id);const value=Math.max(0,...(parents.get(id)||[]).map(parentId=>levelFor(parentId,nextTrail)+1));levels.set(id,value);return value};
-people.forEach(person=>levelFor(person.id));
-const connectedIds=new Set([...parents.keys(),...Array.from(parents.values()).flat(),...spouses.keys()]);
-const usedCouples=new Set(),couple=p=>{
- const mate=(spouses.get(p.id)||[]).find(id=>byId.has(id)&&!usedCouples.has([p.id,id].sort().join("|")));
- const ids=mate?[p.id,mate]:[p.id];if(mate)usedCouples.add([p.id,mate].sort().join("|"));const pairKey=mate?[p.id,mate].sort().join("|"):"",former=pairKey&&partnerKinds.get(pairKey)==="ex_spouse";
- const childIds=[...new Set(ids.flatMap(id=>children.get(id)||[]))];
- return '<div class="tree-couple">'+ids.map(id=>{const person=byId.get(id),years=[person.birth_date?"Born "+formatFamilyDate(person.birth_date):"",person.death_date?"Died "+formatFamilyDate(person.death_date):""].filter(Boolean).join(" · "),memberName=person.linked_member_user_id?linkedNames.get(person.linked_member_user_id):"";const accountLabel=person.linked_member_user_id?(memberName?"Site member · "+memberName:"Linked account unavailable"):"Non-member / historical relative";return '<details class="tree-node"><summary>'+(person.photo_url?'<img src="'+esc(person.photo_url)+'" alt="">':'<span class="tree-avatar">♧</span>')+'<strong>'+esc(person.full_name)+'</strong><small>'+esc(years||person.generation_label||"Dates not recorded")+'</small><span class="tree-person-type">'+esc(accountLabel)+'</span></summary>'+(person.is_living===false?'<p class="tree-life-status">Deceased</p>':person.is_living===true?'<p class="tree-life-status">Living</p>':'<p class="tree-life-status">Life status not recorded</p>')+(person.biography?'<p>'+esc(person.biography)+'</p>':"")+(person.notes?'<p><strong>Research notes:</strong> '+esc(person.notes)+'</p>':"")+(relationshipDetails.get(id)?.length?'<div class="tree-recorded-relationships"><strong>Recorded relationships</strong><ul>'+relationshipDetails.get(id).map(item=>'<li>'+esc(item.label)+(item.notes?'<small>'+esc(item.notes)+'</small>':"")+'</li>').join("")+'</ul></div>':'<p class="tree-no-relationships">No additional relationships recorded for this person.</p>')+(person.linked_member_user_id&&!memberName?'<p>Member link is not currently active.</p>':"")+'</details>'}).join(mate?(former?'<span class="tree-spouse-link tree-ex-spouse-link" aria-label="former spouses">Former spouses</span>':'<span class="tree-spouse-link" aria-label="spouses">♥</span>'):"")+(childIds.length?'<div class="tree-children"><small>Children</small><span>'+childIds.map(id=>esc(byId.get(id)?.full_name||"")).join(" · ")+'</span></div>':"")+'</div>';
+// Detect cycles only in the parent/child ancestry graph. Step-parent, spouse and sibling links are not ancestry edges.
+const cycleNodes=new Set(),visitState=new Map(),visitStack=[];
+const visitFamily=id=>{
+ const state=visitState.get(id)||0;
+ if(state===1){const start=visitStack.indexOf(id);if(start>=0)visitStack.slice(start).forEach(node=>cycleNodes.add(node));cycleNodes.add(id);return}
+ if(state===2)return;
+ visitState.set(id,1);visitStack.push(id);
+ (children.get(id)||[]).forEach(visitFamily);
+ visitStack.pop();visitState.set(id,2);
 };
-const maxLevel=Math.max(0,...levels.values()),groups=[];
-for(let level=0;level<=maxLevel;level++){
- const nodes=people.filter(p=>connectedIds.has(p.id)&&levels.get(p.id)===level).sort((a,b)=>(a.birth_date||"").localeCompare(b.birth_date||"")),seen=new Set(),cards=[];
- nodes.forEach(p=>{if(seen.has(p.id))return;const mate=(spouses.get(p.id)||[]).find(id=>nodes.some(x=>x.id===id)&&!seen.has(id));seen.add(p.id);if(mate)seen.add(mate);cards.push(couple(p))});
+ancestryIds.forEach(id=>visitFamily(id));
+const levels=new Map(),levelState=new Map(),unplacedByCycle=new Set();
+const levelFor=id=>{
+ if(cycleNodes.has(id)){unplacedByCycle.add(id);return null}
+ if(levelState.get(id)===1){unplacedByCycle.add(id);return null}
+ if(levels.has(id))return levels.get(id);
+ levelState.set(id,1);
+ const parentIds=parents.get(id)||[];
+ let level=0;
+ for(const parentId of parentIds){const parentLevel=levelFor(parentId);if(parentLevel===null){unplacedByCycle.add(id);level=null;break}level=Math.max(level,parentLevel+1)}
+ levelState.set(id,2);levels.set(id,level);return level;
+};
+ancestryIds.forEach(id=>levelFor(id));
+const connectedCount=relatedIds.size;
+const spousePairs=new Set();
+rels.filter(r=>["spouse","ex_spouse"].includes(r.relationship_type)&&byId.has(r.person_id)&&byId.has(r.related_person_id)).forEach(r=>spousePairs.add([r.person_id,r.related_person_id].sort().join("|")));
+const renderPerson=id=>{
+ const person=byId.get(id);if(!person)return "";
+ const years=[person.birth_date?"Born "+formatFamilyDate(person.birth_date):"",person.death_date?"Died "+formatFamilyDate(person.death_date):""].filter(Boolean).join(" · ");
+ const memberName=person.linked_member_user_id?linkedNames.get(person.linked_member_user_id):"";
+ const accountLabel=person.linked_member_user_id?(memberName?"Linked family account · "+memberName:"Linked account unavailable"):"Family history profile";
+ return '<details class="tree-node"><summary>'+(person.photo_url?'<img src="'+esc(person.photo_url)+'" alt="">':'<span class="tree-avatar">♧</span>')+'<strong>'+esc(person.full_name||person.display_name||"Unnamed profile")+'</strong><small>'+esc(years||"Dates not recorded")+'</small><span class="tree-person-type">'+esc(accountLabel)+'</span></summary>'+(person.is_living===false?'<p class="tree-life-status">Deceased</p>':person.is_living===true?'<p class="tree-life-status">Living</p>':'<p class="tree-life-status">Life status not recorded</p>')+(person.biography?'<p>'+esc(person.biography)+'</p>':"")+(person.notes?'<p><strong>Research notes:</strong> '+esc(person.notes)+'</p>':"")+(relationshipDetails.get(id)?.length?'<div class="tree-recorded-relationships"><strong>Recorded relationships</strong><ul>'+relationshipDetails.get(id).map(item=>'<li>'+esc(item.label)+(item.notes?'<small>'+esc(item.notes)+'</small>':"")+'</li>').join("")+'</ul></div>':'<p class="tree-no-relationships">No relationships recorded for this person.</p>')+(person.linked_member_user_id&&!memberName?'<p>Member link is not currently active.</p>':"")+'</details>';
+};
+const rendered=new Set();
+const renderCard=(person,allowPartner=true)=>{
+ if(rendered.has(person.id))return "";
+ let mate=null;
+ const candidates=(spouses.get(person.id)||[]).filter(id=>byId.has(id)&&!rendered.has(id)&&allowPartner&&levels.get(id)===levels.get(person.id)&&levels.get(person.id)!==null);
+ // Never choose arbitrarily where a person has multiple partners at the same recorded generation.
+ if(candidates.length===1&&(spouses.get(candidates[0])||[]).filter(id=>levels.get(id)===levels.get(person.id)&&levels.get(id)!==null).length===1)mate=candidates[0];
+ const ids=mate?[person.id,mate]:[person.id];ids.forEach(id=>rendered.add(id));
+ const pairKey=mate?[person.id,mate].sort().join("|"):"",former=pairKey&&partnerKinds.get(pairKey)==="ex_spouse";
+ const childIds=[...new Set(ids.flatMap(id=>children.get(id)||[]))].filter(id=>byId.has(id));
+ return '<div class="tree-couple">'+ids.map(renderPerson).join(mate?(former?'<span class="tree-spouse-link tree-ex-spouse-link" aria-label="former spouses">Former spouses</span>':'<span class="tree-spouse-link" aria-label="spouses">♥</span>'):"")+(childIds.length?'<div class="tree-children"><small>Recorded children</small><span>'+childIds.map(id=>esc(byId.get(id)?.full_name||byId.get(id)?.display_name||"")).join(" · ")+'</span></div>':"")+'</div>';
+};
+const groups=[];
+const generationLevels=[...new Set([...levels.entries()].filter(([id,level])=>ancestryIds.has(id)&&level!==null).map(([,level])=>level))].sort((a,b)=>a-b);
+for(const level of generationLevels){
+ const nodes=people.filter(p=>ancestryIds.has(p.id)&&levels.get(p.id)===level).sort((a,b)=>(a.birth_date||"").localeCompare(b.birth_date||"")||(a.full_name||"").localeCompare(b.full_name||""));
+ const cards=nodes.map(p=>renderCard(p)).filter(Boolean);
  if(cards.length)groups.push('<details class="tree-generation-group"><summary><span class="tree-generation-title">Recorded generation '+(level+1)+'</span><span class="tree-generation-count">'+nodes.length+' '+(nodes.length===1?"person":"people")+'</span><span class="tree-generation-toggle">View profiles</span></summary><div class="tree-level-people">'+cards.join("")+'</div></details>');
 }
-const unlinked=people.filter(person=>!connectedIds.has(person.id));
-if(unlinked.length)groups.push('<details class="tree-generation-group tree-unconnected-group"><summary><span class="tree-generation-title">Profiles awaiting a documented connection</span><span class="tree-generation-count">'+unlinked.length+' '+(unlinked.length===1?"person":"people")+'</span><span class="tree-generation-toggle">View profiles</span></summary><div class="tree-level-people">'+unlinked.map(couple).join("")+'</div></details>');
-const spousePairs=new Set();rels.filter(r=>["spouse","ex_spouse"].includes(r.relationship_type)).forEach(r=>spousePairs.add([r.person_id,r.related_person_id].sort().join("|")));
-const connectedCount=connectedIds.size;
-const cycleNodes=new Set(),visitState=new Map(),visitStack=[];const visitFamily=id=>{const state=visitState.get(id)||0;if(state===1){const start=visitStack.indexOf(id);visitStack.slice(start).forEach(node=>cycleNodes.add(node));cycleNodes.add(id);return}if(state===2)return;visitState.set(id,1);visitStack.push(id);(children.get(id)||[]).forEach(visitFamily);visitStack.pop();visitState.set(id,2)};people.forEach(person=>visitFamily(person.id));const cycles=[...cycleNodes];
-box.innerHTML='<div class="tree-controls"><div><strong>Family tree explorer</strong><span>Explore documented branches, search for a relative, and open a profile to review recorded connections.</span></div><div class="tree-control-actions"><button type="button" class="button small secondary" data-tree-expand>Expand all</button><button type="button" class="button small secondary" data-tree-collapse>Collapse all</button></div></div><div class="tree-search"><label for="family-tree-search">Find a family member</label><input id="family-tree-search" type="search" placeholder="Search names in this family tree" autocomplete="off"><span id="family-tree-search-count" aria-live="polite">Showing all '+people.length+' people</span></div><div class="tree-overview"><div><strong>'+people.length+'</strong><span>People recorded</span></div><div><strong>'+(maxLevel+1)+'</strong><span>Generations shown</span></div><div><strong>'+spousePairs.size+'</strong><span>Partner pairs</span></div><div><strong>'+connectedCount+'</strong><span>Connected people</span></div></div><div class="tree-help">Showing '+(source==="family_ancestors"?"Ancestor profiles":"Historical people")+'. Generation numbers are calculated only from the parent/child links recorded in this archive; they are not a claim about undocumented ancestry. Unconnected profiles remain separate until a relationship is documented. Current and former spouses are identified separately. Dates, life status, and relationships are shown only when recorded. Open a person to review their profile, research notes, and recorded connections. No relatives or relationships are inferred.</div>'+(cycles.length?'<div class="notice error"><strong>Family tree review needed.</strong> A circular parent/child path was detected among '+cycles.length+' profile(s). Generation placement may be incomplete until those existing relationships are reviewed. No new connections have been assumed.</div>':"")+groups.join('<div class="tree-generation-connector">↓</div>')+'<div class="heritage-start compact"><strong>Want to add another branch?</strong> Add a person in the Ancestor profiles form below, then connect them in Family relationships. Use <em>spouse</em>, <em>former spouse</em>, <em>parent</em> or <em>child</em> as the relationship type.</div>';
+const unplaced=people.filter(p=>relatedIds.has(p.id)&&!rendered.has(p.id));
+if(unplaced.length){
+ const cards=unplaced.map(p=>renderCard(p,false)).filter(Boolean);
+ groups.push('<details class="tree-generation-group tree-unconnected-group"><summary><span class="tree-generation-title">Related profiles · generation not established</span><span class="tree-generation-count">'+unplaced.length+' '+(unplaced.length===1?"person":"people")+'</span><span class="tree-generation-toggle">Review documented links</span></summary><div class="tree-level-people">'+cards.join("")+'</div></details>');
+}
+const unlinked=people.filter(p=>!relatedIds.has(p.id));
+if(unlinked.length){
+ const cards=unlinked.map(p=>renderCard(p,false)).filter(Boolean);
+ groups.push('<details class="tree-generation-group tree-unconnected-group"><summary><span class="tree-generation-title">Profiles awaiting a documented connection</span><span class="tree-generation-count">'+unlinked.length+' '+(unlinked.length===1?"person":"people")+'</span><span class="tree-generation-toggle">View profiles</span></summary><div class="tree-level-people">'+cards.join("")+'</div></details>');
+}
+const generationCount=generationLevels.length;
+const cycleCount=cycleNodes.size;
+const unresolvedCount=unplacedByCycle.size;
+box.innerHTML='<div class="tree-controls"><div><strong>Family tree explorer</strong><span>Explore documented ancestry, search for a relative, and open profiles to review every saved connection.</span></div><div class="tree-control-actions"><button type="button" class="button small secondary" data-tree-expand>Expand all</button><button type="button" class="button small secondary" data-tree-collapse>Collapse all</button></div></div><div class="tree-search"><label for="family-tree-search">Find a family member</label><input id="family-tree-search" type="search" placeholder="Search names in this family tree" autocomplete="off"><span id="family-tree-search-count" aria-live="polite">Showing all '+people.length+' people</span></div><div class="tree-overview"><div><strong>'+people.length+'</strong><span>People recorded</span></div><div><strong>'+generationCount+'</strong><span>Generations established</span></div><div><strong>'+spousePairs.size+'</strong><span>Spouse / former-spouse links</span></div><div><strong>'+connectedCount+'</strong><span>People with recorded links</span></div></div><div class="tree-help">Showing '+(source==="family_ancestors"?"ancestor profiles":"family history profiles")+'. Generations are calculated only from recorded parent/child relationships. Step-parent, spouse, former-spouse and sibling links are shown in each profile but do not establish biological ancestry or generation placement. Profiles with incomplete or circular ancestry are kept visible outside the numbered generations. Dates and life status appear only when recorded; no missing relatives or relationships are inferred.</div>'+(cycleCount?'<div class="notice error"><strong>Family tree review needed.</strong> A circular parent/child path was detected among '+cycleCount+' profile(s). '+unresolvedCount+' profile(s) could not be assigned a reliable generation. Review the recorded relationships before adding any new ancestry links.</div>':"")+(unresolvedCount&&!cycleCount?'<div class="notice">Some generation placements depend on an ancestry link that could not be resolved. Those profiles remain visible below the numbered generations.</div>':"")+groups.join('<div class="tree-generation-connector">↓</div>')+'<div class="heritage-start compact"><strong>Want to add another branch?</strong> Add a person in the Ancestor profiles form below, then connect them in Family relationships. Use <em>parent</em> or <em>child</em> only for recorded parentage; use <em>step-child</em> for a step-parent relationship and spouse / former spouse for partnerships.</div>';
 box.querySelector("[data-tree-expand]")?.addEventListener("click",()=>box.querySelectorAll("details").forEach(item=>item.open=true));
 box.querySelector("[data-tree-collapse]")?.addEventListener("click",()=>box.querySelectorAll("details").forEach(item=>item.open=false));
-const treeSearch=box.querySelector("#family-tree-search"),treeCount=box.querySelector("#family-tree-search-count");treeSearch?.addEventListener("input",()=>{const query=treeSearch.value.trim().toLocaleLowerCase();let shown=0;box.querySelectorAll(".tree-generation-group").forEach(group=>{let groupShown=0;group.querySelectorAll(".tree-couple").forEach(couple=>{const names=[...couple.querySelectorAll(".tree-node summary strong")];const match=!query||names.some(name=>name.textContent.toLocaleLowerCase().includes(query));couple.hidden=!match;if(match){const count=couple.querySelectorAll(".tree-node").length;groupShown+=count;shown+=count}});group.hidden=groupShown===0});if(treeCount)treeCount.textContent=query?"Showing "+shown+" matching "+(shown===1?"person":"people"):"Showing all "+people.length+" people"});
+const treeSearch=box.querySelector("#family-tree-search"),treeCount=box.querySelector("#family-tree-search-count");
+treeSearch?.addEventListener("input",()=>{
+ const query=treeSearch.value.trim().toLocaleLowerCase();let shown=0;
+ box.querySelectorAll(".tree-generation-group").forEach(group=>{
+  let groupShown=0;
+  group.querySelectorAll(".tree-couple").forEach(couple=>{
+   const names=[...couple.querySelectorAll(".tree-node summary strong")];
+   const match=!query||names.some(name=>name.textContent.toLocaleLowerCase().includes(query));
+   couple.hidden=!match;
+   if(match){const count=couple.querySelectorAll(".tree-node").length;groupShown+=count;shown+=count}
+  });
+  group.hidden=groupShown===0;
+ });
+ if(treeCount)treeCount.textContent=query?"Showing "+shown+" people in matching profile cards":"Showing all "+people.length+" people";
+});
 }
 async function loadFamilyMap(){
 const mapEl=$("#family-map");if(!mapEl)return;if(!window.L){mapEl.innerHTML='<div class="empty">Map library unavailable. Historical place records can still be saved below.</div>';return}
