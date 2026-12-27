@@ -1,4 +1,4 @@
-const CACHE="riehle-family-v11-manual-play-20261227";
+const CACHE="riehle-family-v12-reels-retry-20261227";
 const CORE=[
  "./index.html","./login.html","./hub.html","./config.js","./family-hub.svg","./styles.css","./family-focus.css",
  "./js/app.js","./js/modules.js","./js/communication.js","./communication.css","./manifest.webmanifest",
