@@ -65,11 +65,39 @@ function themeInit(){const saved=localStorage.getItem("riehle-theme-v2")||"pnw";
 function setTheme(value){const v=THEMES.includes(value)?value:"pnw";document.body.dataset.theme=resolveTheme(v);localStorage.setItem("riehle-theme-v2",v);$$("[id=theme-select],#theme-select-side").forEach(s=>s.value=v)}
 function memberEmail(name){const x=slug(name);if(x.length<2||x.length>40)throw new Error("Enter the family login name shown in your invitation.");return x+"@members.riehle.invalid"}
 function showError(el,msg){if(el){el.textContent=msg;el.classList.add("error")}}
-async function initFamilyHeroCarousel(){
+async function addCalendarDays(dateString,days){const [y,m,d]=dateString.split("-").map(Number);const date=new Date(Date.UTC(y,m-1,d+days));return date.toISOString().slice(0,10)}
+async function loadHeroTodayPlan(){
+ const title=$("#hero-welcome-title"),dateEl=$("#today-plan-date"),list=$("#today-plan-list"),count=$("#today-plan-count");
+ if(title)title.innerHTML='Welcome, '+esc(state.member?.display_name||"family")+'!<br><em>Today is yours.</em>';
+ const today=familyDateString(),tomorrow=addCalendarDays(today,1);
+ if(dateEl)dateEl.textContent=new Date(today+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:state.family?.timezone||"America/Los_Angeles"});
+ if(list)list.innerHTML='<div class="today-plan-loading">Gathering your family plans…</div>';
+ try{
+  const [choresResult,doneResult,remindersResult]=await Promise.all([
+   client.from("family_chores").select("id,title,description,category,assigned_to,recurrence,due_date,times_per_day").eq("family_id",state.family.id).eq("is_active",true),
+   client.from("family_chore_completions").select("id,chore_id,completed_by,completion_number").eq("family_id",state.family.id).eq("completion_date",today),
+   client.from("family_reminders").select("id,title,details,remind_at").eq("user_id",state.user.id).gte("remind_at",today+"T00:00:00").lt("remind_at",tomorrow+"T00:00:00").order("remind_at",{ascending:true})
+  ]);
+  if(choresResult.error)throw choresResult.error;
+  if(doneResult.error)throw doneResult.error;
+  if(remindersResult.error&& !/does not exist|schema cache/i.test(remindersResult.error.message))throw remindersResult.error;
+  const chores=(choresResult.data||[]).filter(ch=>(!ch.assigned_to||ch.assigned_to===state.user.id)&&choreOccursOn(ch,today));
+  const completions=doneResult.data||[];
+  const pendingChores=chores.filter(ch=>completions.filter(x=>x.chore_id===ch.id&&x.completed_by===state.user.id).length<Math.max(1,Number(ch.times_per_day||1)));
+  const reminders=(remindersResult.data||[]).filter(row=>familyDateString(new Date(row.remind_at))===today);
+  const items=[
+   ...pendingChores.map(ch=>({title:ch.title,detail:ch.description||ch.category||"Household chore",kind:"Chore",href:"./pages/chores.html"})),
+   ...reminders.map(row=>({title:row.title,detail:row.details||new Date(row.remind_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),kind:"Planner",href:"./pages/planner.html"}))
+  ];
+  if(list)list.innerHTML=items.slice(0,6).map(item=>'<a class="today-plan-item" href="'+item.href+'"><span class="today-plan-check" aria-hidden="true">○</span><span class="today-plan-item-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.detail)+'</small></span><span class="today-plan-kind">'+esc(item.kind)+'</span></a>').join("")||'<div class="today-plan-empty">You’re all caught up. No chores or planner reminders are scheduled for you today.</div>';
+  if(count)count.textContent=items.length?items.length+" item"+(items.length===1?"":"s")+" on your list today":"Nothing scheduled — enjoy the breathing room";
+ }catch(error){if(list)list.innerHTML='<div class="today-plan-empty">Your plan could not be loaded right now. Open your planner or chore list to check today’s details.</div>';if(count)count.textContent="Your family workspace is still available";console.warn("Today plan unavailable:",error)}
+}
+function initFamilyHeroCarousel(){
 const root=$(".focus-welcome"),slides=$("[data-hero-slide]"),dots=$("[data-hero-go]"),count=$("#hero-slide-count"),pause=$("#hero-pause");
 if(!root||!slides.length)return;
 let index=0,timer=null,paused=false;
-function show(next){index=(next+slides.length)%slides.length;root.classList.toggle("is-family-slide",index===1);slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle("is-active",active);slide.setAttribute("aria-hidden",String(!active))});dots.forEach((dot,i)=>{const active=i===index;dot.classList.toggle("is-active",active);dot.setAttribute("aria-current",String(active))});if(count)count.textContent=String(index+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0")}
+function show(next){index=(next+slides.length)%slides.length;root.classList.toggle("is-family-slide",index===2);root.classList.toggle("is-today-slide",index===0);slides.forEach((slide,i)=>{const active=i===index;slide.classList.toggle("is-active",active);slide.setAttribute("aria-hidden",String(!active))});dots.forEach((dot,i)=>{const active=i===index;dot.classList.toggle("is-active",active);dot.setAttribute("aria-current",String(active))});if(count)count.textContent=String(index+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0")}
 function restart(){clearInterval(timer);if(!paused&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>show(index+1),10000)}
 pause?.addEventListener("click",()=>{paused=!paused;if(pause){pause.textContent=paused?"Resume":"Pause";pause.setAttribute("aria-pressed",String(paused))}restart()});
 $("#hero-prev")?.addEventListener("click",()=>{show(index-1);restart()});$("#hero-next")?.addEventListener("click",()=>{show(index+1);restart()});dots.forEach(dot=>dot.addEventListener("click",()=>{show(Number(dot.dataset.heroGo));restart()}));show(0);restart();
@@ -94,6 +122,7 @@ installGlobalNavigation();
 localStorage.setItem("riehle-family-v2",state.family.id);
 if($("#member-name"))$("#member-name").textContent=state.member.display_name;
 if($("#family-name"))$("#family-name").textContent=state.family.name;
+loadHeroTodayPlan();
 if($("#family-switcher"))renderFamilySwitcher();
 
 if(document.body.dataset.module){const moduleId=document.body.dataset.module;const specialModules=["chores","planner","journal","shoutouts","admin","points","rewards","search"];const registered=Object.prototype.hasOwnProperty.call(window.RIEHLE_MODULES||{},moduleId);if(!specialModules.includes(moduleId)&&!registered){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}if(moduleId==="admin"){if(!["owner","admin"].includes(String(state.role||"").toLowerCase())){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}await renderAdminPanel()}else{try{await loadModulePage(moduleId)}catch(moduleError){const area=$("#module-area");if(area)area.innerHTML='<section class="card"><h2>Unable to load this section</h2><p class="notice error">'+esc(moduleError?.message||"An unexpected error occurred while opening this section.")+'</p><button class="button small" type="button" id="retry-module-load">Try again</button></section>';$("#retry-module-load")?.addEventListener("click",()=>loadModulePage(moduleId).catch(err=>toast(err.message,true)));console.error("Family module initialization failed:",moduleError);}}}
