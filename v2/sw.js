@@ -30,7 +30,7 @@ self.addEventListener("fetch",event=>{
  if(url.origin!==self.location.origin||!url.pathname.startsWith(scopePath))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
-  const cached=await cache.match(request);
+  const cached=await cache.match(request,{ignoreSearch:true});
   try{
    const response=await fetch(request);
    if(response.ok&&response.type!=="opaque")await cache.put(request,response.clone());
