@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10151b"><meta name="description" content="Your private family chore checklist, daily planner and personal journal.">
+<meta name="theme-color" content="#10151b"><meta name="description" content="The Riehle Family Hub: heading into 2027 with shared responsibility, support, appreciation and a stronger family.">
 <title>Riehle Family | Daily Life</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./family-focus.css"><style>
 .home-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:22px}
@@ -13,10 +13,13 @@
 .home-link-card span:last-child{margin-top:auto;color:#c9a45c;font-weight:700}
 /* Cinematic full-screen family dashboard hero */
 .focus-dashboard{max-width:none;width:100%;padding:0 0 60px}
-.focus-welcome{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,390px);align-items:center;gap:clamp(28px,5vw,76px);width:100vw;min-height:calc(100vh - 125px);min-height:calc(100svh - 125px);margin:0 0 46px calc(50% - 50vw);padding:clamp(42px,7vh,88px) clamp(28px,8vw,132px);border:0;border-bottom:1px solid rgba(216,180,105,.45);border-radius:0;background:radial-gradient(ellipse at 82% 48%,rgba(161,30,49,.24),transparent 31%),radial-gradient(ellipse at 15% 100%,rgba(49,92,71,.3),transparent 43%),linear-gradient(116deg,#090e0d 0%,#14221d 48%,#101715 100%);box-shadow:inset 0 0 120px rgba(0,0,0,.34)}
-.focus-welcome:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.2;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,black,transparent 90%)}
+.focus-welcome{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,390px);align-items:center;gap:clamp(28px,5vw,76px);width:100vw;min-height:calc(100vh - 125px);min-height:calc(100svh - 125px);margin:0 0 46px calc(50% - 50vw);padding:clamp(42px,7vh,88px) clamp(28px,8vw,132px);border:0;border-bottom:1px solid rgba(216,180,105,.45);border-radius:0;background:linear-gradient(90deg,rgba(5,11,13,.94) 0%,rgba(7,14,17,.83) 43%,rgba(7,14,17,.42) 100%),url('https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Rainier_overlooking_the_Port_of_Tacoma.jpg?width=2400') center 48%/cover no-repeat,#101715;box-shadow:inset 0 0 150px rgba(0,0,0,.48)}
+.focus-welcome:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,black,transparent 90%)}
 .focus-welcome:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:min(46vw,620px);aspect-ratio:1;right:3%;top:50%;transform:translateY(-50%);border:1px solid rgba(220,187,121,.2);border-radius:50%;box-shadow:0 0 0 22px rgba(220,187,121,.025),0 0 0 58px rgba(220,187,121,.02),0 0 90px rgba(166,35,53,.1)}
-.focus-welcome-copy{position:relative;z-index:1;max-width:760px}
+.focus-welcome-copy{position:relative;z-index:1;max-width:820px}
+.focus-welcome .hero-photo-credit{position:absolute;right:clamp(18px,3vw,42px);bottom:13px;z-index:2;color:rgba(255,255,255,.65);font-size:10px;letter-spacing:.04em}
+.focus-welcome .hero-photo-credit a{color:#f0d99f;text-decoration:underline;text-underline-offset:3px}
+.focus-welcome .focus-date-panel,.focus-welcome .focus-clock-card,.focus-welcome .focus-weather-card{background:linear-gradient(145deg,rgba(8,15,17,.78),rgba(8,15,17,.53));border-color:rgba(239,224,187,.38)}
 .focus-welcome .focus-kicker{display:inline-flex;align-items:center;gap:10px;color:#e5ca91;font-size:11px;font-weight:800;letter-spacing:.2em}
 .focus-welcome h1{font-size:clamp(48px,6.4vw,88px);line-height:.99;letter-spacing:-.055em;margin:25px 0 22px;color:#fffaf0;text-wrap:balance}
 .focus-welcome h1 em{color:#e2c17c;font-style:normal;text-shadow:0 8px 36px rgba(226,193,124,.12)}
@@ -84,7 +87,7 @@
 </div></header>
 <nav class="site-nav focus-nav" aria-label="Main navigation"><div class="shell site-nav-inner"><a href="./hub.html">⌂ Home</a><a href="./pages/chores.html">✓ Chore checklist</a><a href="./pages/planner.html">◷ Daily planner</a><a href="./pages/reminders.html">⏰ Reminders</a><a href="./pages/journal.html">✎ Personal journal</a><a href="./pages/shoutouts.html">▶ Video shoutouts</a><a href="./pages/family-rules.html">⚖ Family Code</a></div></nav>
 <main class="shell focus-dashboard" id="dashboard-root">
-<section class="focus-welcome"><div class="focus-welcome-copy"><div class="focus-kicker"><span class="focus-dot"></span> YOUR FAMILY · YOUR HOME · YOUR DAY</div><h1>Welcome home,<br><em id="welcome-member">friend.</em></h1><p>One family. One home. Everything organized. Make room for what matters, share the everyday work, and keep your family moving forward together.</p><div class="focus-motto">HOME IS A TEAM EFFORT · STRONGER TOGETHER</div><div class="focus-actions"><a class="button primary" href="./pages/chores.html">Open chore checklist →</a><a class="button ghost" href="./pages/planner.html">Plan my day</a></div></div><div class="focus-info-stack">
+<section class="focus-welcome"><div class="focus-welcome-copy"><div class="focus-kicker"><span class="focus-dot"></span> THE RIEHLE FAMILY · A NEW CHAPTER</div><h1>Heading into 2027,<br><em>let’s build a family together.</em></h1><p>Let’s help each other, support each other, and appreciate each other. A home and a family should never depend on one person carrying every responsibility. Jonathan/Dad is part of this family too—not the person expected to do everything. In 2027, let’s share the work, show up for one another, and make this a place where everyone belongs.</p><div class="focus-motto">SHARED RESPONSIBILITY · REAL SUPPORT · FAMILY</div><div class="focus-actions"><a class="button primary" href="./pages/chores.html">Share the household work →</a><a class="button ghost" href="./pages/family-rules.html">Our 2027 family commitment</a></div></div><div class="focus-info-stack">
 <div class="focus-clock-card">
 <span class="focus-kicker">YOUR LOCAL TIME · PACIFIC</span>
 <strong id="focus-clock">—:—</strong>
@@ -143,6 +146,6 @@
 const weatherIcon=document.getElementById("weather-icon"),weatherTemp=document.getElementById("weather-temp"),weatherLabel=document.getElementById("weather-label"),weatherMeta=document.getElementById("weather-meta");
 async function loadTacomaWeather(){try{const response=await fetch("https://api.open-meteo.com/v1/forecast?latitude=47.2529&longitude=-122.4443&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles");if(!response.ok)throw new Error("Weather unavailable");const data=await response.json(),now=data.current,code=now.weather_code;const conditions=code===0?["☀","Clear"]:code<=2?["🌤","Partly cloudy"]:code===3?["☁","Cloudy"]:code<=48?["🌫","Foggy"]:code<=57?["🌦","Drizzle"]:code<=67?["🌧","Rain"]:code<=77?["❄","Snow"]:code<=82?["🌧","Rain showers"]:["⛈","Thunderstorms"];if(weatherIcon)weatherIcon.textContent=conditions[0];if(weatherTemp)weatherTemp.textContent=Math.round(now.temperature_2m)+"°F";if(weatherLabel)weatherLabel.textContent=conditions[1]+" · Feels like "+Math.round(now.apparent_temperature)+"°";if(weatherMeta)weatherMeta.textContent="Tacoma, Washington · Wind "+Math.round(now.wind_speed_10m)+" mph";}catch(e){if(weatherLabel)weatherLabel.textContent="Weather currently unavailable";if(weatherMeta)weatherMeta.textContent="Tacoma, Washington";}}
 loadTacomaWeather();setInterval(loadTacomaWeather,900000);
-const member=document.getElementById("member-name");const welcome=document.getElementById("welcome-member");const observer=new MutationObserver(()=>{if(member&&welcome&&member.textContent.trim())welcome.textContent=member.textContent.trim();});if(member)observer.observe(member,{childList:true,subtree:true,characterData:true});})();
+})();
 </script>
 </body></html>
