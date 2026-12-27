@@ -17,7 +17,9 @@ jobs:
       - name: Check public configuration
         run: node --check config.js
       - name: Check V2 application JavaScript
-        run: node --check v2/config.js && node --check v2/js/app.js && node --check v2/js/modules.js
+        run: node --check v2/config.js && node --check v2/js/app.js && node --check v2/js/modules.js && node --check v2/sw.js
+      - name: Validate V2 web manifest
+        run: python3 -m json.tool v2/manifest.webmanifest > /dev/null
       - name: Check HTML script references
         run: |
           python3 - <<'PY'
@@ -60,7 +62,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           from urllib.parse import urlsplit
-          import re, sys
+          import json, re, sys
           pages = [Path("v2/index.html"), Path("v2/login.html"), Path("v2/hub.html"), *Path("v2/pages").glob("*.html")]
           errors = []
           for page in pages:
@@ -72,10 +74,15 @@ jobs:
                   candidate = (page.parent / parsed.path).resolve()
                   if not candidate.is_file():
                       errors.append(f"{page}: missing local {attr} target {target}")
+          manifest = json.loads(Path("v2/manifest.webmanifest").read_text(encoding="utf-8"))
+          for icon in manifest.get("icons", []):
+              target = urlsplit(icon.get("src", ""))
+              if target.scheme or target.netloc or not (Path("v2") / target.path).is_file():
+                  errors.append("v2/manifest.webmanifest: missing local icon " + icon.get("src", ""))
           if errors:
               print("\n".join(errors))
               sys.exit(1)
-          print("All local V2 links and assets resolve to repository files.")
+          print("All local V2 links, assets and manifest icons resolve to repository files.")
           PY
       - name: Check whitespace errors
         run: git diff --check
