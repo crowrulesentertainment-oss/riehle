@@ -321,7 +321,7 @@ client.from("family_history_people").select("*").eq("family_id",state.family.id)
 client.from("family_history_relationships").select("*").eq("family_id",state.family.id)
 ]);
 if(result[0].error||result[1].error){box.innerHTML='<div class="notice error">'+esc((result[0].error||result[1].error).message)+'</div>';return}
-people=await Promise.all((result[0].data||[]).map(async p=>{let photoUrl=p.photo_path||"";if(photoUrl&&!/^https?:\\/\\//i.test(photoUrl)){try{photoUrl=await familyMediaUrl(photoUrl,"family-memories")}catch(_){photoUrl=""}}return {...p,photo_url:photoUrl,generation_label:p.display_name||""}}));
+people=await Promise.all((result[0].data||[]).map(async p=>{let photoUrl=p.photo_path||"";if(photoUrl&&!(photoUrl.startsWith("https://")||photoUrl.startsWith("http://"))){try{photoUrl=await familyMediaUrl(photoUrl,"family-memories")}catch(_){photoUrl=""}}return {...p,photo_url:photoUrl,generation_label:p.display_name||""}}));
 rels=result[1].data||[];
 if(!people.length){
  source="family_ancestors";
