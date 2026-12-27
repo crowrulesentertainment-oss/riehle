@@ -65,7 +65,7 @@ jobs:
           errors = []
           for page in pages:
               source = page.read_text(encoding="utf-8")
-              for attr, target in re.findall(r"\\b(href|src)=[\"']([^\"']+)[\"']", source, re.I):
+              for attr, target in re.findall(r"\b(href|src)=[\"']([^\"']+)[\"']", source, re.I):
                   parsed = urlsplit(target)
                   if parsed.scheme or target.startswith("//") or not parsed.path:
                       continue
