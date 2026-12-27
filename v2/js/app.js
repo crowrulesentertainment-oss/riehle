@@ -538,15 +538,39 @@ async function renderVideoShoutouts(){
 async function renderPointsPage(){
  const area=$("#module-area");if(!area)return;
  const admin=["owner","admin","adult"].includes(String(state.role||"").toLowerCase());
- area.innerHTML='<section class="card"><h2>Available points</h2><div id="points-total" class="tree-overview">Loading…</div></section><section class="card"><h2>Family leaderboard</h2><div id="points-members" class="record-list"></div></section><section class="card"><h2>Recent point activity</h2><div id="points-history" class="record-list"></div></section>'+(admin?'<section class="card"><h2>Award or adjust points</h2><form id="points-award-form" class="form-grid"><div class="field"><label>Family member</label><select name="member_id" id="points-member-select" required></select></div><div class="field"><label>Points (+ / −)</label><input name="points" type="number" min="-10000" max="10000" required></div><div class="field full"><label>Reason</label><input name="reason" maxlength="180" required></div><div class="field full"><button class="button primary">Save point entry</button></div></form></section>':'');
- const [tx,members]=await Promise.all([client.from("family_point_transactions").select("id,member_id,points,reason,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).limit(100),client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active").order("display_name")]);
- const err=tx.error||members.error;if(err){area.insertAdjacentHTML("beforeend",'<p class="notice error">'+esc(err.message)+'</p>');return}
- const names=new Map(members.data.map(m=>[m.user_id,m.display_name])),totals=new Map(members.data.map(m=>[m.user_id,0]));
- tx.data.forEach(t=>totals.set(t.member_id,(totals.get(t.member_id)||0)+Number(t.points)));
- $("#points-total").innerHTML='<div><strong>'+Number(totals.get(state.user.id)||0).toLocaleString()+'</strong><span>Your points balance</span></div>';
- $("#points-members").innerHTML=members.data.slice().sort((a,b)=>(totals.get(b.user_id)||0)-(totals.get(a.user_id)||0)).map(m=>'<article class="record"><strong>'+esc(m.display_name)+(m.user_id===state.user.id?' · You':'')+'</strong><span class="record-meta">'+(totals.get(m.user_id)||0)+' pts</span></article>').join("");
- $("#points-history").innerHTML=tx.data.map(t=>'<article class="record"><div><strong>'+esc(names.get(t.member_id)||"Family member")+' · '+(t.points>0?'+':'')+t.points+' pts</strong><p>'+esc(t.reason)+'</p></div><span class="record-meta">'+new Date(t.created_at).toLocaleDateString()+'</span></article>').join("")||'<div class="empty">No point activity yet.</div>';
- if(admin){$("#points-member-select").innerHTML=members.data.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+'</option>').join("");$("#points-award-form").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),p=Number(fd.get("points"));if(!p)return toast("Enter a non-zero point amount.",true);const {error}=await client.from("family_point_transactions").insert({family_id:state.family.id,member_id:fd.get("member_id"),points:p,reason:String(fd.get("reason")).trim(),transaction_type:p>0?"award":"adjustment",created_by:state.user.id});if(error)return toast(error.message,true);toast("Points saved.");await renderPointsPage()})}
+ area.innerHTML='<section class="card points-overview"><div class="eyebrow">YOUR FAMILY CONTRIBUTIONS</div><h2>Your points balance</h2><div id="points-total" class="points-balance"><div class="empty">Loading your balance…</div></div><div id="points-stats" class="points-stats"></div></section><section class="card"><div class="points-section-heading"><div><div class="eyebrow">A LITTLE FRIENDLY MOTIVATION</div><h2>Family leaderboard</h2></div><span class="table-note">Based on recorded point balances</span></div><div id="points-members" class="points-leaderboard"></div></section><section class="card"><div class="eyebrow">RECOGNITION JOURNAL</div><h2>Recent point activity</h2><div id="points-history" class="record-list"></div></section>'+(admin?'<section class="card points-admin-card"><div class="eyebrow">FAMILY ADULTS & ADMINISTRATORS</div><h2>Award or adjust points</h2><p>Recognize helpful actions, kindness, effort and teamwork. Enter a positive amount to award points or a negative amount for a correction.</p><form id="points-award-form" class="form-grid"><div class="field"><label for="points-member-select">Family member</label><select name="member_id" id="points-member-select" required></select></div><div class="field"><label for="points-amount">Points (+ / −)</label><input id="points-amount" name="points" type="number" min="-10000" max="10000" step="1" required placeholder="e.g. 10"></div><div class="field full"><label for="points-reason">Why are these points being awarded or adjusted?</label><input id="points-reason" name="reason" maxlength="180" required placeholder="e.g. Helped with dinner without being asked"></div><div class="field full"><button class="button primary" type="submit">Save point entry</button></div></form><p id="points-award-status" class="table-note" role="status"></p></section>':'');
+ try{
+  const [membersResult]=await Promise.all([client.from("family_members").select("user_id,display_name").eq("family_id",state.family.id).eq("status","active").order("display_name")]);
+  if(membersResult.error)throw membersResult.error;
+  const members=membersResult.data||[],names=new Map(members.map(m=>[m.user_id,m.display_name]));
+  let transactions=[],batch=[],offset=0;
+  do{
+   const result=await client.from("family_point_transactions").select("id,member_id,points,reason,transaction_type,created_at").eq("family_id",state.family.id).order("created_at",{ascending:false}).range(offset,offset+499);
+   if(result.error)throw result.error;
+   batch=result.data||[];transactions=transactions.concat(batch);offset+=batch.length;
+  }while(batch.length===500);
+  const totals=new Map(members.map(m=>[m.user_id,0]));
+  let earned=0,adjustments=0;
+  transactions.forEach(t=>{const value=Number(t.points)||0;totals.set(t.member_id,(totals.get(t.member_id)||0)+value);if(value>0)earned+=value;else adjustments+=Math.abs(value)});
+  const balance=Number(totals.get(state.user.id)||0);
+  $("#points-total").innerHTML='<strong>'+balance.toLocaleString()+'</strong><span>POINTS AVAILABLE</span><small>'+esc(state.member?.display_name||"Your family account")+'</small>';
+  $("#points-stats").innerHTML='<div><strong>'+transactions.length.toLocaleString()+'</strong><span>Recorded entries</span></div><div><strong>'+earned.toLocaleString()+'</strong><span>Points awarded</span></div><div><strong>'+adjustments.toLocaleString()+'</strong><span>Points adjusted</span></div>';
+  const ranked=members.slice().sort((a,b)=>(totals.get(b.user_id)||0)-(totals.get(a.user_id)||0)||a.display_name.localeCompare(b.display_name));
+  const max=Math.max(1,...ranked.map(m=>Math.max(0,totals.get(m.user_id)||0)));
+  $("#points-members").innerHTML=ranked.map((m,index)=>{const value=totals.get(m.user_id)||0;const pct=Math.max(0,Math.min(100,value/max*100));const medal=index===0?"♛":index===1?"②":index===2?"③":String(index+1);return '<article class="points-rank'+(m.user_id===state.user.id?' is-you':'')+'"><span class="points-rank-number">'+medal+'</span><div class="points-rank-main"><div class="points-rank-top"><strong>'+esc(m.display_name)+(m.user_id===state.user.id?' · You':'')+'</strong><b>'+value.toLocaleString()+' pts</b></div><div class="points-progress"><span style="width:'+pct+'%"></span></div></div></article>'}).join("")||'<div class="empty">No active family members yet.</div>';
+  const recent=transactions.slice(0,12);
+  $("#points-history").innerHTML=recent.map(t=>'<article class="record points-activity"><div><strong>'+esc(names.get(t.member_id)||"Family member")+' · '+(Number(t.points)>0?'+':'')+Number(t.points||0).toLocaleString()+' pts</strong><p>'+esc(t.reason||"Point entry")+'</p></div><span class="record-meta">'+(t.created_at?new Date(t.created_at).toLocaleDateString():"")+'</span></article>').join("")||'<div class="empty">No point activity yet. When points are awarded, the history will appear here.</div>';
+  if(admin){
+   $("#points-member-select").innerHTML=members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.display_name)+'</option>').join("");
+   $("#points-award-form").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),memberId=String(fd.get("member_id")||""),points=Number(fd.get("points")),reason=String(fd.get("reason")||"").trim(),button=form.querySelector('button[type="submit"],button:not([type])'),status=$("#points-award-status");
+    if(!memberId||!Number.isInteger(points)||points===0||points>10000||points< -10000||!reason){status.textContent="Choose a member, enter a whole-number point amount, and provide a reason.";status.className="table-note error";return}
+    button.disabled=true;status.textContent="Saving point entry…";status.className="table-note";
+    const {error}=await client.from("family_point_transactions").insert({family_id:state.family.id,member_id:memberId,points,reason,transaction_type:points>0?"award":"adjustment",created_by:state.user.id});
+    if(error){status.textContent=error.message;status.className="table-note error";button.disabled=false;return}
+    toast(points>0?"Points awarded.":"Point adjustment saved.");await renderPointsPage();
+   });
+  }
+ }catch(error){area.insertAdjacentHTML("beforeend",'<p class="notice error">'+esc(error.message||"Unable to load point activity.")+'</p>')}
 }
 async function renderRewardsPage(){
  const area=$("#module-area");if(!area)return;
