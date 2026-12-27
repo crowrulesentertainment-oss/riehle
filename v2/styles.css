@@ -365,3 +365,31 @@ body[data-theme="winter"]{--bg:#0b121a;--panel:rgba(15,26,38,.9);--panel2:#1d304
  .tree-person-card{min-height:0!important}
  .tree-card-links li{color:#333!important;border-color:#bbb!important;background:#fff!important}
 }
+
+
+/* Family Administration — clearer control center and searchable directory */
+.focus-module-main:has(#admin-area){max-width:1240px}
+#admin-area>.card:first-child{position:relative;overflow:hidden;border-color:rgba(196,160,92,.28);background:linear-gradient(145deg,rgba(24,37,38,.97),rgba(9,17,23,.98))}
+#admin-area>.card:first-child:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--gold),rgba(216,137,145,.8),transparent)}
+#admin-area>.card h2{letter-spacing:-.02em}
+#admin-area .focus-shortcuts{gap:12px}
+#admin-area .focus-shortcut{min-height:94px;border-radius:14px;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+#admin-area .focus-shortcut:hover{transform:translateY(-2px);border-color:rgba(196,160,92,.5);background:rgba(196,160,92,.07)}
+.admin-directory-card>p{color:var(--muted);font-size:13px;line-height:1.65}
+.admin-directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) minmax(170px,.38fr);gap:12px;margin:16px 0 8px}
+.admin-directory-tools label{display:grid;gap:6px}
+.admin-directory-tools label>span{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.admin-directory-tools input,.admin-directory-tools select{width:100%;min-width:0;min-height:44px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font:inherit}
+.admin-directory-tools input:focus,.admin-directory-tools select:focus{outline:2px solid rgba(196,160,92,.45);outline-offset:2px}
+.admin-result-count{min-height:22px;margin:8px 0;color:var(--muted);font-size:11px}
+#admin-members [data-member-id][hidden]{display:none!important}
+.admin-member-record{align-items:center;gap:14px;padding:15px;border-radius:12px;background:rgba(255,255,255,.025)}
+.admin-member-record>div:first-child{min-width:0}
+.admin-member-record>div:first-child strong{font-size:14px}
+.admin-member-record>div:first-child p{margin:5px 0;color:var(--muted);font-size:11px;text-transform:capitalize}
+.admin-member-record .record-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.admin-member-record .record-actions .button{white-space:nowrap}
+#admin-area>section.card{margin:0 0 18px}
+#admin-area .card .eyebrow{letter-spacing:.14em}
+@media(max-width:720px){.admin-directory-tools{grid-template-columns:1fr}.admin-member-record{align-items:flex-start;flex-direction:column}.admin-member-record .record-actions{width:100%;justify-content:flex-start}.admin-member-record .record-actions .button{flex:1}}
+@media(max-width:420px){.admin-member-record .record-actions{display:grid;grid-template-columns:1fr 1fr}.admin-member-record .record-actions [data-member-delete]{grid-column:1/-1}}
