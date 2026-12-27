@@ -75,7 +75,7 @@ jobs:
                   if not candidate.is_file():
                       errors.append(f"{page}: missing local {attr} target {target}")
           sw_source = Path("v2/sw.js").read_text(encoding="utf-8")
-          for target in re.findall(r'"(\\./[^"]+)"', sw_source.split("const scopePath", 1)[0]):
+          for target in re.findall(r'"(\./[^"]+)"', sw_source.split("const scopePath", 1)[0]):
               if not (Path("v2") / target[2:]).is_file():
                   errors.append("v2/sw.js: missing precache asset " + target)
           manifest = json.loads(Path("v2/manifest.webmanifest").read_text(encoding="utf-8"))
