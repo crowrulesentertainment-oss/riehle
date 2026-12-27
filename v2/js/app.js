@@ -173,6 +173,7 @@ loadHeroFamilyLeaderboard();
 if($("#family-switcher"))renderFamilySwitcher();
 
 if(document.body.dataset.module){const moduleId=document.body.dataset.module;const specialModules=["chores","planner","journal","shoutouts","admin","points","rewards","search"];const registered=Object.prototype.hasOwnProperty.call(window.RIEHLE_MODULES||{},moduleId);if(!specialModules.includes(moduleId)&&!registered){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}if(moduleId==="admin"){if(!["owner","admin"].includes(String(state.role||"").toLowerCase())){location.replace(location.pathname.includes("/pages/")?"../hub.html":"./hub.html");return}await renderAdminPanel()}else{try{await loadModulePage(moduleId)}catch(moduleError){const area=$("#module-area");if(area)area.innerHTML='<section class="card"><h2>Unable to load this section</h2><p class="notice error">'+esc(moduleError?.message||"An unexpected error occurred while opening this section.")+'</p><button class="button small" type="button" id="retry-module-load">Try again</button></section>';$("#retry-module-load")?.addEventListener("click",()=>loadModulePage(moduleId).catch(err=>toast(err.message,true)));console.error("Family module initialization failed:",moduleError);}}}
+mountGlobalFamilyReels();
 if($("#home-shoutouts"))loadHomeShoutouts();
 if($("#sign-out"))$("#sign-out").addEventListener("click",async()=>{await client.auth.signOut();location.href=(location.pathname.includes("/pages/")?"../index.html":"./index.html")});
 if($("#invite-form"))$("#invite-form").addEventListener("submit",createInvite);
@@ -190,8 +191,16 @@ async function createFamily(e){e.preventDefault();const name=$("#new-family-name
 async function createInvite(e){e.preventDefault();if(state.role!=="owner"){toast("Only the family owner can invite members.",true);return}try{const {data,error}=await client.rpc("create_family_name_invitation",{p_family_id:state.family.id,p_display_name:$("#invite-display-name").value.trim(),p_role:$("#invite-role").value});if(error)throw error;const url=location.origin+location.pathname.replace(/hub\.html$/,"login.html")+"#invite="+data;$("#invite-result").innerHTML='<p class="success">Invitation created. Send this private link to the relative:</p><input readonly value="'+esc(url)+'"><button class="button small" id="copy-invite">Copy invitation link</button>';$("#copy-invite").addEventListener("click",()=>navigator.clipboard.writeText(url));toast("Invitation created.")}catch(err){toast(err.message,true)}}
 async function saveFamilyName(){if(!["owner","admin"].includes(state.role)){toast("Administrator access required.",true);return}const name=$("#family-name-edit").value.trim();if(!name)return;const {error}=await client.from("families").update({name}).eq("id",state.family.id);if(error)toast(error.message,true);else{toast("Family name updated.");$("#family-name").textContent=name}}
 function renderFamilySwitcher(){const s=$("#family-switcher");s.innerHTML=state.families.map(x=>'<option value="'+esc(x.family.id)+'">'+esc(x.family.name)+'</option>').join("");s.value=state.family.id;s.addEventListener("change",()=>{localStorage.setItem("riehle-family-v2",s.value);location.reload()})}
+function mountGlobalFamilyReels(){
+ if($("#global-family-reels")||!state.family||!state.user)return;
+ const main=$("main");if(!main)return;
+ const section=document.createElement("section");section.id="global-family-reels";section.className="global-family-reels shell";
+ section.innerHTML='<div class="global-reels-heading"><div><div class="eyebrow">FAMILY CONNECTION · VIDEO MOMENTS</div><h2>Family Video Shoutouts</h2><p>Quick hellos, celebrations and messages from our family.</p></div><a class="button ghost small" href="' + (location.pathname.includes("/pages/")?"./shoutouts.html":"./pages/shoutouts.html") + '">All shoutouts →</a></div><div id="global-family-reel-player"><div class="empty">Loading family videos…</div></div>';
+ main.parentNode.insertBefore(section,main);
+ loadHomeShoutouts();
+}
 async function loadHomeShoutouts(){
- const host=$("#home-shoutouts");if(!host||!state.family||!state.user)return;
+ const host=$("#global-family-reel-player")||$("#home-shoutouts");if(!host||!state.family||!state.user)return;
  host.innerHTML='<div class="home-reel-loading">Loading family reels…</div>';
  try{
   const {data:rows,error}=await client.from("family_video_shoutouts").select("id,title,message,media_path,created_at,status,recipient_id").eq("family_id",state.family.id).eq("status","approved").or("recipient_id.is.null,recipient_id.eq."+state.user.id).order("created_at",{ascending:false}).limit(50);
