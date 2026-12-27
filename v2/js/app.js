@@ -459,6 +459,12 @@ rels.forEach(r=>{
  else if(r.relationship_type==="spouse"){addRelationship(r.person_id,"Spouse / partner of "+b,note);addRelationship(r.related_person_id,"Spouse / partner of "+a,note)}
  else if(r.relationship_type==="ex_spouse"){addRelationship(r.person_id,"Former spouse of "+b,note);addRelationship(r.related_person_id,"Former spouse of "+a,note)}
  else if(r.relationship_type==="sibling"){addRelationship(r.person_id,"Sibling of "+b,note);addRelationship(r.related_person_id,"Sibling of "+a,note)}
+ else if(r.relationship_type==="mother_in_law"){addRelationship(r.person_id,"Mother-in-law of "+b,note);addRelationship(r.related_person_id,"Son/daughter-in-law of "+a,note)}
+ else if(r.relationship_type==="father_in_law"){addRelationship(r.person_id,"Father-in-law of "+b,note);addRelationship(r.related_person_id,"Son/daughter-in-law of "+a,note)}
+ else if(r.relationship_type==="son_in_law"){addRelationship(r.person_id,"Son-in-law of "+b,note);addRelationship(r.related_person_id,"Parent-in-law of "+a,note)}
+ else if(r.relationship_type==="daughter_in_law"){addRelationship(r.person_id,"Daughter-in-law of "+b,note);addRelationship(r.related_person_id,"Parent-in-law of "+a,note)}
+ else if(r.relationship_type==="brother_in_law"){addRelationship(r.person_id,"Brother-in-law of "+b,note);addRelationship(r.related_person_id,"Sibling-in-law of "+a,note)}
+ else if(r.relationship_type==="sister_in_law"){addRelationship(r.person_id,"Sister-in-law of "+b,note);addRelationship(r.related_person_id,"Sibling-in-law of "+a,note)}
  else {addRelationship(r.person_id,(r.relationship_type||"Related")+" · "+b,note);addRelationship(r.related_person_id,(r.relationship_type||"Related")+" · "+a,note)}
 });
 rels.forEach(r=>{
