@@ -577,3 +577,72 @@ body.focus-public,body.focus-hub{background:radial-gradient(ellipse at 75% 5%,rg
 /* Keep the daily plan, points total, and family leaderboard exclusive to slide one. */
 .focus-welcome:not(.is-today-slide) .today-plan-card,
 .focus-welcome:not(.is-today-slide) .hero-family-leaderboard{display:none!important}
+
+
+/* Slide three: dedicated two-panel family message layout. */
+.focus-welcome.is-family-slide{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.12fr) minmax(300px,.78fr)!important;
+ grid-template-rows:minmax(0,1fr) auto!important;
+ align-items:center!important;
+ gap:clamp(22px,4vw,58px)!important;
+}
+.focus-welcome.is-family-slide .focus-welcome-copy{
+ grid-column:1!important;
+ grid-row:1!important;
+ width:100%;
+ max-width:850px!important;
+ min-width:0;
+ align-self:center;
+}
+.focus-welcome.is-family-slide .hero-slide[data-hero-slide="2"] h1{
+ max-width:720px;
+ font-size:clamp(42px,5.2vw,72px);
+ line-height:1.02;
+ margin:18px 0 18px;
+}
+.focus-welcome.is-family-slide .hero-slide[data-hero-slide="2"]>p{
+ max-width:760px;
+ font-size:clamp(14px,1.05vw,16px);
+ line-height:1.72;
+ color:rgba(255,250,241,.9);
+}
+.focus-welcome.is-family-slide .hero-slide[data-hero-slide="2"] .focus-motto{margin-top:20px}
+.focus-welcome.is-family-slide .hero-slide[data-hero-slide="2"] .focus-actions{margin-top:22px}
+.focus-welcome.is-family-slide .hero-side-stack{display:none!important}
+.focus-welcome.is-family-slide .family-scene-panel{
+ display:flex!important;
+ grid-column:2!important;
+ grid-row:1!important;
+ align-self:stretch;
+ width:100%;
+ min-width:0;
+ min-height:clamp(380px,58vh,620px);
+ max-height:680px;
+ margin:0;
+}
+.focus-welcome.is-family-slide .hero-slider-controls{
+ grid-column:1/-1;
+ grid-row:2;
+ margin-top:0;
+}
+@media(max-width:900px){
+ .focus-welcome.is-family-slide{
+  grid-template-columns:minmax(0,1fr) minmax(240px,.72fr)!important;
+  gap:20px!important;
+ }
+ .focus-welcome.is-family-slide .family-scene-panel{min-height:400px}
+}
+@media(max-width:760px){
+ .focus-welcome.is-family-slide{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  gap:20px!important;
+  padding:34px 22px 46px!important;
+ }
+ .focus-welcome.is-family-slide .focus-welcome-copy{grid-column:1!important;grid-row:1!important}
+ .focus-welcome.is-family-slide .hero-slide[data-hero-slide="2"] h1{font-size:clamp(39px,10vw,56px);margin:16px 0}
+ .focus-welcome.is-family-slide .hero-slide[data-hero-slide="2"]>p{font-size:14px;line-height:1.68}
+ .focus-welcome.is-family-slide .family-scene-panel{grid-column:1!important;grid-row:2!important;min-height:300px;max-height:360px}
+ .focus-welcome.is-family-slide .hero-slider-controls{grid-column:1!important;grid-row:3!important;flex-wrap:wrap}
+}
