@@ -13,17 +13,8 @@
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
 body{display:grid;place-items:center;min-height:100vh;padding:28px;position:relative;isolation:isolate;overflow-x:hidden;background:#080d14 url("https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2400&q=85") center 54%/cover fixed no-repeat;color:#eeeae2;font-family:Georgia,"Times New Roman",serif}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,10,17,.63),rgba(7,12,20,.76)),linear-gradient(90deg,rgba(8,14,22,.38),rgba(8,14,22,.08),rgba(8,14,22,.48))}
-.rain{position:fixed;inset:-38vh -24vw;pointer-events:none;z-index:2;overflow:hidden;transform:translateZ(0);will-change:transform}
-.rain-back{opacity:.19;filter:blur(2.4px);transform:perspective(900px) rotateX(11deg) rotateZ(5deg) scale(1.4);background-image:repeating-linear-gradient(100deg,transparent 0 117px,rgba(183,204,224,.15) 118px,rgba(217,231,243,.34) 119px,transparent 120px 177px),repeating-linear-gradient(102deg,transparent 0 53px,rgba(194,213,231,.16) 54px,transparent 55px 139px);background-size:100% 100%;animation:rain-fall-back .9s linear infinite}
-.rain-mid{opacity:.31;filter:blur(.7px);transform:perspective(720px) rotateX(7deg) rotateZ(7deg) scale(1.25);background-image:repeating-linear-gradient(103deg,transparent 0 61px,rgba(190,211,229,.2) 62px,rgba(228,239,247,.7) 63px,rgba(188,211,231,.26) 64px,transparent 65px 97px),repeating-linear-gradient(104deg,transparent 0 149px,rgba(217,232,244,.42) 150px,transparent 151px 199px),repeating-linear-gradient(101deg,transparent 0 213px,rgba(229,239,247,.25) 214px,transparent 215px 261px);background-size:100% 100%;animation:rain-fall-mid .57s linear infinite}
-.rain-front{opacity:.36;filter:blur(.15px);transform:perspective(580px) rotateX(3deg) rotateZ(8deg) scale(1.18);background-image:repeating-linear-gradient(104deg,transparent 0 32px,rgba(187,211,231,.18) 33px,rgba(237,246,252,.8) 34px,rgba(182,208,230,.31) 35px,transparent 36px 57px),repeating-linear-gradient(106deg,transparent 0 91px,rgba(228,239,248,.58) 92px,transparent 93px 126px),repeating-linear-gradient(102deg,transparent 0 181px,rgba(235,244,250,.36) 182px,transparent 183px 224px);background-size:100% 100%;animation:rain-fall-front .38s linear infinite}
-.rain-glass{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.34;overflow:hidden;background:radial-gradient(ellipse 8px 18px at 8% 17%,rgba(226,239,249,.24),transparent 78%),radial-gradient(ellipse 4px 13px at 23% 69%,rgba(226,239,249,.2),transparent 78%),radial-gradient(ellipse 9px 20px at 76% 26%,rgba(226,239,249,.22),transparent 78%),radial-gradient(ellipse 4px 12px at 91% 76%,rgba(226,239,249,.2),transparent 78%),radial-gradient(ellipse 6px 16px at 58% 88%,rgba(226,239,249,.17),transparent 78%);filter:blur(.5px)}
-.rain-glass:before,.rain-glass:after{content:"";position:absolute;inset:-12%;background-repeat:repeat;background-image:radial-gradient(ellipse 2px 12px at 14% 18%,rgba(236,245,251,.56),transparent 82%),radial-gradient(ellipse 3px 18px at 43% 56%,rgba(211,229,242,.48),transparent 82%),radial-gradient(ellipse 2px 9px at 77% 31%,rgba(236,245,251,.5),transparent 82%),radial-gradient(ellipse 3px 15px at 88% 82%,rgba(211,229,242,.43),transparent 82%),linear-gradient(176deg,transparent 0 48%,rgba(220,236,247,.13) 49%,transparent 50%);background-size:370px 490px,510px 630px,620px 740px,430px 540px,100% 100%;animation:glass-drip 8s ease-in-out infinite alternate}
-.rain-glass:after{opacity:.48;filter:blur(1.8px);transform:translateX(5%);background-size:540px 650px,420px 510px,710px 820px,350px 430px,100% 100%;animation-duration:12s;animation-direction:alternate-reverse}
-.rain-haze{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(174,194,211,.025),transparent 34%,rgba(183,202,218,.07) 100%),radial-gradient(ellipse at 50% 100%,rgba(193,211,226,.13),transparent 58%);mix-blend-mode:screen;opacity:.72}
-.rain-haze:after{content:"";position:absolute;inset:65% -10% -8%;background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0 34px,rgba(205,222,235,.12) 35px,transparent 37px 68px);filter:blur(5px);opacity:.48;animation:puddle-ripple 7s ease-in-out infinite alternate}
-
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,10,17,.69),rgba(7,12,20,.78)),linear-gradient(90deg,rgba(8,14,22,.35),rgba(8,14,22,.1),rgba(8,14,22,.48))}
+body:after{content:"";position:fixed;inset:-35% -10%;z-index:2;pointer-events:none;opacity:.24;background-image:repeating-linear-gradient(104deg,transparent 0 17px,rgba(203,218,232,.38) 18px,transparent 19px 43px),repeating-linear-gradient(100deg,transparent 0 61px,rgba(203,218,232,.2) 62px,transparent 63px 97px);background-size:100% 100%;animation:rainfall .55s linear infinite}
 main{width:min(100%,760px);text-align:center;padding:clamp(34px,7vw,76px) 24px;border:1px solid rgba(151,166,183,.27);background:linear-gradient(145deg,rgba(8,14,22,.88),rgba(13,21,31,.84));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.035);position:relative;z-index:3;overflow:hidden}
 main:before,main:after{content:"";position:absolute;width:34px;height:34px;border-color:var(--mist);opacity:.65}
 main:before{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
@@ -38,22 +29,13 @@ p{max-width:480px;margin:0 auto;color:var(--muted);font:1rem/1.8 Arial,sans-seri
 .reflection p{color:inherit;font:inherit;margin:0 auto 13px}
 .reflection p:last-child{margin-bottom:0;color:#c5b58f}
 footer{margin-top:42px;color:#8793a1;font:600 .65rem/1.5 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase}
-@keyframes rain-fall-back{from{background-position:0 -10vh,0 0}to{background-position:-4vw 34vh,2vw 28vh}}
-@keyframes rain-fall-mid{from{background-position:0 -18vh,0 0}to{background-position:-7vw 58vh,3vw 46vh}}
-@keyframes rain-fall-front{from{background-position:0 -24vh,0 0}to{background-position:-10vw 82vh,5vw 66vh}}
-@keyframes glass-drip{0%{transform:translate3d(0,-1%,0)}50%{transform:translate3d(-1%,1%,0)}100%{transform:translate3d(1%,3%,0)}}
-@keyframes puddle-ripple{0%{transform:scaleX(.94) translateY(0);opacity:.25}100%{transform:scaleX(1.06) translateY(-7px);opacity:.6}}
-@media(prefers-reduced-motion:reduce){.rain{display:none}}
+@keyframes rainfall{from{transform:translate3d(0,-3%,0)}to{transform:translate3d(-2%,3%,0)}}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
 @media(prefers-reduced-motion:no-preference){main{animation:appear .9s ease both}@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
 @media(max-width:600px){body{padding:14px;background-attachment:scroll}main{padding:38px 18px}}
 </style>
 </head>
 <body>
-<div class="rain rain-back" aria-hidden="true"></div>
-<div class="rain rain-mid" aria-hidden="true"></div>
-<div class="rain rain-front" aria-hidden="true"></div>
-<div class="rain-glass" aria-hidden="true"></div>
-<div class="rain-haze" aria-hidden="true"></div>
 <main>
 <img class="crest" src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest">
 <div class="kicker">Riehle Family</div>
