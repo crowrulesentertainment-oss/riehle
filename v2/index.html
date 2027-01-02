@@ -45,7 +45,7 @@ background-size:180px 310px,240px 390px,310px 460px;background-position:12% 0,61
 @keyframes drop-fall{0%{translate:0 -12vh;scale:.9;opacity:0}8%{opacity:var(--alpha)}88%{opacity:var(--alpha)}100%{translate:var(--drift) 118vh;scale:1.08;opacity:0}}
 
 
-main{width:min(100%,790px);text-align:center;padding:clamp(38px,7vw,82px) clamp(22px,5vw,54px);border:1px solid rgba(205,220,233,.24);border-radius:3px;background:linear-gradient(135deg,rgba(13,21,31,.78),rgba(7,13,21,.72) 48%,rgba(14,22,31,.8));backdrop-filter:blur(15px) saturate(125%);-webkit-backdrop-filter:blur(15px) saturate(125%);box-shadow:0 35px 110px rgba(0,0,0,.62),0 0 55px rgba(142,176,201,.08),inset 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(0,0,0,.3);position:relative;z-index:3;overflow:hidden}
+main{width:min(100%,820px);margin:auto;text-align:center;padding:clamp(38px,7vw,82px) clamp(22px,5vw,54px);border:1px solid rgba(205,220,233,.24);border-radius:3px;background:linear-gradient(135deg,rgba(13,21,31,.78),rgba(7,13,21,.72) 48%,rgba(14,22,31,.8));backdrop-filter:blur(15px) saturate(125%);-webkit-backdrop-filter:blur(15px) saturate(125%);box-shadow:0 35px 110px rgba(0,0,0,.62),0 0 55px rgba(142,176,201,.08),inset 0 1px rgba(255,255,255,.13),inset 0 -1px rgba(0,0,0,.3);position:relative;z-index:3;overflow:hidden}
 main:before,main:after{content:"";position:absolute;width:34px;height:34px;border-color:var(--mist);opacity:.65}
 main:before{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
 main:after{right:12px;bottom:12px;border-right:1px solid;border-bottom:1px solid}
@@ -56,8 +56,9 @@ h1 span{display:block;margin-top:13px;color:#c2b28e;font-style:italic;font-size:
 .rule{width:72px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:28px auto}
 p{max-width:500px;margin:0 auto;color:#c1cbd4;font:400 .98rem/1.9 Arial,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .reflection{max-width:580px;margin:38px auto 0;padding:28px 18px 6px;border-top:1px solid rgba(190,207,222,.25);color:#e1e5e9;font:italic clamp(1.02rem,2.7vw,1.27rem)/1.85 Georgia,"Times New Roman",serif;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-.reflection p{color:inherit;font:inherit;margin:0 auto 13px;transition:color .35s ease,text-shadow .35s ease}
-.reflection p:last-child{margin-bottom:0;color:#d0bd94}\n.reflection p:hover{color:#fff;text-shadow:0 0 18px rgba(210,226,239,.25)}
+.reflection p{color:inherit;font:inherit;max-width:100%;margin:0 auto 13px;padding-inline:4px;overflow-wrap:anywhere;transition:color .35s ease,text-shadow .35s ease}
+.reflection p:last-child{margin-bottom:0;color:#d0bd94}
+.reflection p:hover{color:#fff;text-shadow:0 0 18px rgba(210,226,239,.25)}
 footer{margin-top:44px;padding-top:18px;border-top:1px solid rgba(190,207,222,.14);color:#a3afbb;font:600 .62rem/1.6 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase}
 @keyframes rainfall-fast{from{transform:translate3d(2%,-8%,0)}to{transform:translate3d(-5%,9%,0)}}
 @keyframes rainfall-mid{from{transform:translate3d(1%,-5%,0)}to{transform:translate3d(-3%,7%,0)}}
@@ -66,13 +67,16 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid rgba(190,207,222,.1
 @keyframes water-trails{from{transform:translateY(-2%)}to{transform:translateY(2%)}}
 @media(prefers-reduced-motion:reduce){body:after,.rain-depth:before,.rain-depth:after,.cinema-glass,.cinema-glass:after,.falling-drop{animation:none!important}.falling-drops{display:none}}
 @media(prefers-reduced-motion:no-preference){main{animation:appear .9s ease both}@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
-@media(max-width:600px){body{padding:14px;background-attachment:scroll;background-position:58% center}main{padding:38px 18px;border-radius:2px}.reflection{padding-left:4px;padding-right:4px;margin-top:28px}.crest{margin-bottom:24px}}\n@media(min-width:1000px){body{background-position:center 58%}}\n@media(prefers-reduced-transparency:reduce){main{backdrop-filter:none;background:rgba(8,14,22,.94)}}
+@media(max-width:600px){body{min-height:100svh;padding:14px;background-attachment:scroll;background-position:58% center}main{padding:38px 18px;border-radius:2px}.reflection{padding-left:4px;padding-right:4px;margin-top:28px}.crest{margin-bottom:24px}}
+@media(min-width:1000px){body{background-position:center 58%}}
+@media(prefers-reduced-transparency:reduce){main{backdrop-filter:none;background:rgba(8,14,22,.94)}}
 </style>
 </head>
 <body>
 <div class="cinema-glass" aria-hidden="true"></div>
 <div class="rain-depth" aria-hidden="true"></div>
-<div class="rain-pavement" aria-hidden="true"></div>\n<div class="falling-drops" id="falling-drops" aria-hidden="true"></div>
+<div class="rain-pavement" aria-hidden="true"></div>
+<div class="falling-drops" id="falling-drops" aria-hidden="true"></div>
 <main>
 <img class="crest" src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest">
 <div class="kicker">Riehle Family</div>
@@ -111,5 +115,6 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid rgba(190,207,222,.1
   }
 })();
 </script>
-\n</body>
+
+</body>
 </html>
