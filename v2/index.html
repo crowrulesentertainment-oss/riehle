@@ -12,9 +12,11 @@
 :root{color-scheme:dark;--gold:#b8a47e;--muted:#aab2bc;--mist:#778391}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
-body{display:grid;place-items:center;min-height:100vh;padding:28px;position:relative;isolation:isolate;overflow-x:hidden;background:#080d14 url("https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2400&q=85") center 54%/cover fixed no-repeat;color:#eeeae2;font-family:Georgia,"Times New Roman",serif}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,10,17,.69),rgba(7,12,20,.78)),linear-gradient(90deg,rgba(8,14,22,.35),rgba(8,14,22,.1),rgba(8,14,22,.48))}
+body{display:grid;place-items:center;min-height:100vh;padding:28px;position:relative;isolation:isolate;overflow-x:hidden;background:#05080e url("https://images.unsplash.com/photo-1712323374006-b29d66576909?auto=format&fit=crop&w=2600&q=90") center 56%/cover fixed no-repeat;color:#eeeae2;font-family:Georgia,"Times New Roman",serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 72%,rgba(0,0,0,.04),rgba(2,6,12,.44) 76%),linear-gradient(180deg,rgba(4,9,16,.34),rgba(5,9,16,.52)),linear-gradient(90deg,rgba(3,8,15,.38),rgba(4,9,17,.08) 48%,rgba(3,8,15,.42));box-shadow:inset 0 0 180px rgba(0,0,0,.55)}
 body:after{content:"";position:fixed;inset:-35% -10%;z-index:2;pointer-events:none;opacity:.24;background-image:repeating-linear-gradient(104deg,transparent 0 17px,rgba(203,218,232,.38) 18px,transparent 19px 43px),repeating-linear-gradient(100deg,transparent 0 61px,rgba(203,218,232,.2) 62px,transparent 63px 97px);background-size:100% 100%;animation:rainfall .55s linear infinite}
+.cinema-glass{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.22;background-image:radial-gradient(ellipse 2px 8px at 12% 21%,rgba(230,242,250,.6),transparent 78%),radial-gradient(ellipse 3px 13px at 31% 76%,rgba(222,237,248,.42),transparent 80%),radial-gradient(ellipse 2px 10px at 69% 18%,rgba(230,242,250,.5),transparent 80%),radial-gradient(ellipse 4px 16px at 87% 64%,rgba(222,237,248,.4),transparent 80%),radial-gradient(ellipse 2px 7px at 53% 48%,rgba(230,242,250,.36),transparent 80%);mix-blend-mode:screen;filter:blur(.35px)}
+.cinema-glass:after{content:"";position:absolute;inset:0;opacity:.18;background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px);mix-blend-mode:soft-light}
 main{width:min(100%,760px);text-align:center;padding:clamp(34px,7vw,76px) 24px;border:1px solid rgba(151,166,183,.27);background:linear-gradient(145deg,rgba(8,14,22,.88),rgba(13,21,31,.84));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.035);position:relative;z-index:3;overflow:hidden}
 main:before,main:after{content:"";position:absolute;width:34px;height:34px;border-color:var(--mist);opacity:.65}
 main:before{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
@@ -36,6 +38,7 @@ footer{margin-top:42px;color:#8793a1;font:600 .65rem/1.5 Arial,sans-serif;letter
 </style>
 </head>
 <body>
+<div class="cinema-glass" aria-hidden="true"></div>
 <main>
 <img class="crest" src="../assets/riehle-family-crest.jpg" alt="Riehle Family crest">
 <div class="kicker">Riehle Family</div>
